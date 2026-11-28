@@ -789,6 +789,27 @@ class TxtReaderEngine
     // paragraph, so 1.0 is only reported when the last item is at the top.
     final clamped = index.clamp(0, _lineCount - 1);
     if (clamped == _lineCount - 1) return 1.0;
+    // A short last paragraph can never reach the top, so also report the end
+    // when scrolled to the bottom. The list can have a temporary scroll limit
+    // before the tail is laid out, so confirm the last item is laid out and
+    // visible. No upper bound on its trailing edge: at fractional DPRs it can
+    // end slightly past the viewport (1.0004 at DPR 2.75) even at the true
+    // end. Likewise allow under 1px left to scroll: a restore at the end lands
+    // on a snapped pixel (177.0 of 177.36), and an exact 0 check would make a
+    // reopened finished book save back at 99%. Skipped during a restore: that
+    // viewport is temporary.
+    final scroll = _scrollPosition;
+    if (_pendingRestore == null &&
+        scroll != null &&
+        scroll.hasContentDimensions &&
+        scroll.maxScrollExtent > scroll.minScrollExtent &&
+        scroll.extentAfter < 1 &&
+        _itemPositionsListener.itemPositions.value.any((item) =>
+            item.index == _lineCount - 1 &&
+            item.itemTrailingEdge > 0 &&
+            item.itemLeadingEdge < 1)) {
+      return 1.0;
+    }
     // Labels round to whole percent; reserve 100% for the last paragraph so
     // "100%" never shows while text remains (same cap as EPUB).
     return (_paragraphOffsets[clamped] / lastOffset).clamp(0.0, .9949);
