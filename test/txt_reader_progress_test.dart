@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/reader_baseline/baseline_support.dart' show perform;
 import 'package:nyan_read/core/models/book.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
 import 'package:nyan_read/modules/reader/reader_engine/txt/txt_position.dart';
@@ -80,31 +82,7 @@ void _endOfBookTest() {
     // edge lands at 1.0004 when scrolled to the end (seen on a real device).
     await tester.runAsync(() => file
         .writeAsString([...List.filled(60, 'c' * 200), 'end', ''].join('\n')));
-    final engine = TxtReaderEngine(Book(
-      id: 'txt-end-book',
-      title: 'TXT End Test',
-      author: 'Tester',
-      filePath: file.path,
-      format: 'txt',
-    ));
-    addTearDown(engine.dispose);
-    await tester.runAsync(engine.initialize);
-    engine.setConfig(const ReaderConfig(
-      backgroundColor: Colors.white,
-      textColor: Colors.black,
-      fontSize: 18,
-      lineHeight: 1.5,
-    ));
-
-    tester.view.physicalSize = const Size(1080, 2408);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: Builder(builder: (context) => engine.buildReader(context)),
-      ),
-    ));
-    await tester.pump(const Duration(milliseconds: 50));
+    final engine = await _openTxtReader(tester, file);
 
     final list = find.byType(Scrollable).first;
     // Drag until the list stops moving: its scroll limit grows as items lay out.
@@ -115,9 +93,49 @@ void _endOfBookTest() {
       await tester.pumpAndSettle();
     }
     expect(engine.getProgress(), 1.0);
+    final saved = engine.getCurrentPosition()!;
 
-    await tester.drag(list, const Offset(0, 300));
+    // Reopening a finished book restores the same screen without a scroll; it
+    // must still read 100% or the first save demotes it back to "reading".
+    final reopened = await _openTxtReader(tester, file);
+    await perform(tester, () => reopened.goToPosition(saved));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(reopened.getProgress(), 1.0);
+
+    final reopenedList = find.byType(Scrollable).first;
+    await tester.drag(reopenedList, const Offset(0, 300));
     await tester.pumpAndSettle();
-    expect((engine.getProgress()! * 100).round(), lessThan(100));
+    expect((reopened.getProgress()! * 100).round(), lessThan(100));
   });
+}
+
+Future<TxtReaderEngine> _openTxtReader(WidgetTester tester, File file) async {
+  final engine = TxtReaderEngine(Book(
+    id: 'txt-end-book',
+    title: 'TXT End Test',
+    author: 'Tester',
+    filePath: file.path,
+    format: 'txt',
+  ));
+  addTearDown(engine.dispose);
+  await tester.runAsync(engine.initialize);
+  engine.setConfig(const ReaderConfig(
+    backgroundColor: Colors.white,
+    textColor: Colors.black,
+    fontSize: 18,
+    lineHeight: 1.5,
+  ));
+  tester.view.physicalSize = const Size(1080, 2408);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(
+    home: Scaffold(
+      // A new key so the second engine gets a fresh list, as on reopen.
+      body: Builder(
+          key: ObjectKey(engine),
+          builder: (context) => engine.buildReader(context)),
+    ),
+  ));
+  await tester.pump(const Duration(milliseconds: 50));
+  return engine;
 }
