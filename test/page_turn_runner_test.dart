@@ -88,6 +88,25 @@ void main() {
     h.runner.dispose(); // ahead of the pending-timer check
   });
 
+  testWidgets('several queued turns run back to back', (tester) async {
+    final h = _Harness();
+    h.runner.offer(forward: true);
+    for (var i = 1; i <= 3; i++) {
+      h.now = Duration(milliseconds: i * 150);
+      h.runner.offer(forward: true);
+    }
+    for (var i = 1; i <= 3; i++) {
+      h.now = Duration(milliseconds: 500 * (i + 1));
+      h.turns.last.done.complete();
+      await tester.pump();
+    }
+    expect(h.turns.map((t) => t.forward), [true, true, true, true]);
+    h.turns.last.done.complete();
+    await tester.pump();
+    expect(h.running, isFalse);
+    h.runner.dispose(); // ahead of the pending-timer check
+  });
+
   testWidgets('a blocked runner drops the queue instead of starting',
       (tester) async {
     final h = _Harness();

@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import 'reader_engine/page_turn_request.dart';
 
-/// Turns raw page-turn inputs into at most one running turn plus one queued
-/// turn, so a tap that lands during an animation is deferred, not dropped.
+/// Turns raw page-turn inputs into one running turn plus a short queue, so
+/// taps that land during an animation are deferred, not dropped.
 ///
 /// Pure (clock passed in) so the timing rules are unit-testable without
 /// pumping the whole reader page. Times are offsets on a monotonic clock
@@ -20,9 +20,17 @@ class PageTurnInputGate {
   /// Minimum spacing between turn starts so snapshot capture can settle.
   static const Duration minInterval = Duration(milliseconds: 220);
 
+  /// Most turns that may wait behind the running one. Every real tap counts
+  /// (audit N11: four fast taps used to turn two pages), but a burst from a
+  /// bouncing finger must not overshoot far: going back costs more taps than
+  /// tapping once more.
+  static const int maxQueued = 3;
+
   Duration? _lastInputAt;
   Duration? _lastStartAt;
-  bool? _queuedForward;
+  // Signed: +n forward turns waiting, -n backward. An opposite tap cancels
+  // one waiting turn instead of queuing a reversal behind it.
+  int _pending = 0;
   final ValueNotifier<bool> _running = ValueNotifier(false);
 
   /// True while a started turn is in flight. The reader shields the text
@@ -30,15 +38,15 @@ class PageTurnInputGate {
   /// holds the Scrollable, which ends the turn's animateTo halfway yet still
   /// reports success, leaving a misaligned page.
   ValueListenable<bool> get running => _running;
-  bool get hasQueued => _queuedForward != null;
+  bool get hasQueued => _pending != 0;
 
   /// Records an input. Returns false when it is a duplicate of the last one.
-  /// A newer input replaces an older queued one: only one turn ever waits.
+  /// Each accepted input queues one turn, up to [maxQueued] either way.
   bool offer({required bool forward, required Duration at}) {
     final last = _lastInputAt;
     if (last != null && at - last < dedupWindow) return false;
     _lastInputAt = at;
-    _queuedForward = forward;
+    _pending = (_pending + (forward ? 1 : -1)).clamp(-maxQueued, maxQueued);
     return true;
   }
 
@@ -46,28 +54,28 @@ class PageTurnInputGate {
   /// still queued, [retryAfter] says how long until the interval allows it
   /// (zero while a turn is running: the caller retries on completion).
   ({bool? forward, Duration retryAfter}) take(Duration now) {
-    final queued = _queuedForward;
-    if (queued == null || _running.value) {
+    if (_pending == 0 || _running.value) {
       return (forward: null, retryAfter: Duration.zero);
     }
     final last = _lastStartAt;
     final wait =
         last == null ? Duration.zero : minInterval - (now - last);
     if (wait > Duration.zero) return (forward: null, retryAfter: wait);
-    _queuedForward = null;
+    final forward = _pending > 0;
+    _pending += forward ? -1 : 1;
     _lastStartAt = now;
     _running.value = true;
-    return (forward: queued, retryAfter: Duration.zero);
+    return (forward: forward, retryAfter: Duration.zero);
   }
 
   /// Marks the running turn finished. A cancelled or failed turn also drops
   /// the queue: the layout/route that cancelled it outranks the stale tap.
   void finish({required bool succeeded}) {
     _running.value = false;
-    if (!succeeded) _queuedForward = null;
+    if (!succeeded) _pending = 0;
   }
 
-  void clearQueue() => _queuedForward = null;
+  void clearQueue() => _pending = 0;
 
   void dispose() => _running.dispose();
 }
