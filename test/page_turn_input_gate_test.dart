@@ -115,11 +115,37 @@ void main() {
     expect(gate.take(at(400)).forward, isNull);
   });
 
-  test('running is listenable and cleared on every finish', () {
+  test('busy stays true while a chained turn waits out the interval', () {
+    final gate = PageTurnInputGate();
+    addTearDown(gate.dispose);
+    gate.offer(forward: true, at: at(0));
+    gate.take(at(0));
+    gate.offer(forward: true, at: at(60));
+    gate.finish(succeeded: true); // a fast turn: landed at 100ms
+    expect(gate.take(at(100)).forward, isNull);
+    expect(gate.busy.value, isTrue, reason: 'shield must not lift (N17)');
+    expect(gate.take(at(220)).forward, isTrue);
+    gate.finish(succeeded: true);
+    expect(gate.busy.value, isFalse);
+  });
+
+  test('clearing the queue releases busy when nothing is in flight', () {
+    final gate = PageTurnInputGate();
+    addTearDown(gate.dispose);
+    gate.offer(forward: true, at: at(0));
+    gate.take(at(0));
+    gate.finish(succeeded: true);
+    gate.offer(forward: true, at: at(100)); // waits for the interval
+    expect(gate.busy.value, isTrue);
+    gate.clearQueue();
+    expect(gate.busy.value, isFalse);
+  });
+
+  test('busy is listenable and cleared on every finish', () {
     final gate = PageTurnInputGate();
     addTearDown(gate.dispose);
     final seen = <bool>[];
-    gate.running.addListener(() => seen.add(gate.running.value));
+    gate.busy.addListener(() => seen.add(gate.busy.value));
     gate.offer(forward: true, at: at(0));
     gate.take(at(0));
     gate.finish(succeeded: true);

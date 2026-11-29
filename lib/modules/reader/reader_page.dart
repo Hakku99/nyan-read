@@ -552,13 +552,13 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                     child: ValueListenableBuilder<
                                                         bool>(
                                                       valueListenable:
-                                                          _pageTurns.running,
+                                                          _pageTurns.busy,
                                                       child: controller.engine
                                                           .buildReader(context),
                                                       builder: (context,
-                                                              running, child) =>
+                                                              busy, child) =>
                                                           AbsorbPointer(
-                                                        absorbing: running &&
+                                                        absorbing: busy &&
                                                             readerPrefs
                                                                     .pageTurnMode ==
                                                                 PageTurnMode

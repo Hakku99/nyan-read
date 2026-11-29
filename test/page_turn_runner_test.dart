@@ -27,7 +27,7 @@ class _Harness {
   Duration now = Duration.zero;
   bool blocked = false;
 
-  bool get running => runner.running.value;
+  bool get running => runner.busy.value;
 }
 
 void main() {
