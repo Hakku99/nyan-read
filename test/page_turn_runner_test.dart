@@ -27,7 +27,7 @@ class _Harness {
   Duration now = Duration.zero;
   bool blocked = false;
 
-  bool get running => runner.running.value;
+  bool get running => runner.busy.value;
 }
 
 void main() {
@@ -85,6 +85,25 @@ void main() {
     await tester.pump();
     expect(h.turns, hasLength(2));
     expect(h.turns.last.forward, isFalse);
+    h.runner.dispose(); // ahead of the pending-timer check
+  });
+
+  testWidgets('several queued turns run back to back', (tester) async {
+    final h = _Harness();
+    h.runner.offer(forward: true);
+    for (var i = 1; i <= 3; i++) {
+      h.now = Duration(milliseconds: i * 150);
+      h.runner.offer(forward: true);
+    }
+    for (var i = 1; i <= 3; i++) {
+      h.now = Duration(milliseconds: 500 * (i + 1));
+      h.turns.last.done.complete();
+      await tester.pump();
+    }
+    expect(h.turns.map((t) => t.forward), [true, true, true, true]);
+    h.turns.last.done.complete();
+    await tester.pump();
+    expect(h.running, isFalse);
     h.runner.dispose(); // ahead of the pending-timer check
   });
 
