@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'nyan_colors.dart';
 import 'nyan_radius.dart';
@@ -435,3 +436,15 @@ final Map<ThemePreset, NyanTheme> themePresets = {
 NyanTheme resolveNyanTheme(ThemeData theme) {
   return theme.extension<NyanTheme>() ?? themePresets[ThemePreset.creamLight]!;
 }
+
+/// System bar style for a surface of the given [brightness]: transparent bars
+/// with contrasting icons. Shared by the app root and the reader canvas so the
+/// navigation bar never keeps the previous page's colour.
+SystemUiOverlayStyle nyanSystemOverlayStyle(Brightness brightness) =>
+    (brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark)
+        .copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    );

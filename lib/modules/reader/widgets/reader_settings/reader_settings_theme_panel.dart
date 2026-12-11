@@ -108,7 +108,11 @@ class ReaderSettingsThemePanel extends StatelessWidget {
               return _ThemeCard(
                 option: option,
                 isSelected: selected,
-                onTap: () => onSelectBackground(option.background),
+                // Re-tapping the ticked swatch must not silently switch
+                // "follow app theme" off: nothing visibly changes.
+                onTap: () {
+                  if (!selected) onSelectBackground(option.background);
+                },
                 semanticsLabel: '${loc.readerMenuTheme}: ${option.label}',
               );
             },
