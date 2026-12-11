@@ -490,8 +490,11 @@ void main() {
       final engine = await mountFixture(tester, 'epub', PageTurnMode.tap);
       final first = engine.getCurrentPosition()!;
       final height =
-          (first.paragraphTrailingEdge! - first.paragraphLeadingEdge!) * 640;
-      tester.view.physicalSize = Size(360, height / ratio);
+          (first.paragraphTrailingEdge! - first.paragraphLeadingEdge!) *
+              (640 - kEpubFooterReserve);
+      // The list viewport is the window minus the footer reserve.
+      tester.view.physicalSize =
+          Size(360, height / ratio + kEpubFooterReserve);
       await tester.pumpAndSettle();
       await perform(tester,
           () => engine.goToPosition(const ReadingPosition(paragraphIndex: 20)));

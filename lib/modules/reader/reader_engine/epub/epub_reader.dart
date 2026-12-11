@@ -25,6 +25,13 @@ import '../text_layout_anchor.dart';
 import 'epub_image_worker.dart';
 import 'epub_parse_helpers.dart';
 
+/// Space kept free below the EPUB body for the page-level progress label.
+///
+/// reader_page.dart draws that label 16pt above the bottom edge (no system
+/// inset) in a 10pt font (~13pt line), i.e. up to ~29pt; rounded to 32 on the
+/// 8pt grid. With a bottom inset the label sits lower, so 32 stays sufficient.
+const double kEpubFooterReserve = 32;
+
 /// Self-hosted EPUB renderer (2026-07, "EPUB 自研" P1).
 ///
 /// Replaces the epub_view widget with the same ScrollablePositionedList
@@ -298,14 +305,21 @@ class EpubReaderEngine
               builder: (context, _, __) {
                 return Container(
                   color: config.backgroundColor,
-                  child: ScrollablePositionedList.builder(
-                    itemCount: _paragraphCount,
-                    initialScrollIndex: _initialIndex.clamp(
-                        0, _paragraphCount > 0 ? _paragraphCount - 1 : 0),
-                    itemScrollController: _itemScrollController,
-                    itemPositionsListener: _itemPositionsListener,
-                    itemBuilder: (context, index) =>
-                        _buildParagraph(context, index, config),
+                  // The page-level progress/chapter labels are overlaid on the
+                  // body (hasBottomBar is false), so the list must stop above
+                  // them. Padding outside the list keeps scroll math intact:
+                  // paging uses the real viewportDimension.
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: kEpubFooterReserve),
+                    child: ScrollablePositionedList.builder(
+                      itemCount: _paragraphCount,
+                      initialScrollIndex: _initialIndex.clamp(
+                          0, _paragraphCount > 0 ? _paragraphCount - 1 : 0),
+                      itemScrollController: _itemScrollController,
+                      itemPositionsListener: _itemPositionsListener,
+                      itemBuilder: (context, index) =>
+                          _buildParagraph(context, index, config),
+                    ),
                   ),
                 );
               },
