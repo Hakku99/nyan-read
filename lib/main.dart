@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 
 import 'core/services/backup_recovery_service.dart';
 import 'core/services/riverpod_providers.dart';
 import 'core/services/signature_backfill_service.dart';
+import 'core/theme/theme_presets.dart';
 
 import 'core/services/service_locator.dart';
 import 'core/router/app_router.dart';
@@ -116,8 +118,10 @@ class _NyanAppState extends ConsumerState<NyanApp> with WidgetsBindingObserver {
           darkTheme: themeManager.darkTheme,
           themeMode: themeManager.themeMode,
           routerConfig: appRouter,
-          builder: (context, child) =>
-              PrivacyScreenCover(child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: nyanSystemOverlayStyle(Theme.of(context).brightness),
+            child: PrivacyScreenCover(child: child ?? const SizedBox.shrink()),
+          ),
           debugShowCheckedModeBanner: false,
         );
       },

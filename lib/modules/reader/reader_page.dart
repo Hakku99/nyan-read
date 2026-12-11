@@ -12,6 +12,7 @@ import '../../core/theme/nyan_radius.dart';
 import '../../core/theme/nyan_shadows.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
+import '../../core/theme/theme_presets.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../bookmark/bookmark_list_page.dart';
 import '../notes/notes_list_page.dart';
@@ -399,21 +400,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                               // another subscription.
                               final isDark =
                                   backgroundColor.computeLuminance() < 0.5;
-                              final transparentSystem = Theme.of(context)
-                                  .colorScheme
-                                  .surface
-                                  .withValues(alpha: 0);
-                              final systemOverlayStyle = isDark
-                                  ? SystemUiOverlayStyle.light.copyWith(
-                                      statusBarColor: transparentSystem,
-                                      systemNavigationBarColor:
-                                          transparentSystem,
-                                    )
-                                  : SystemUiOverlayStyle.dark.copyWith(
-                                      statusBarColor: transparentSystem,
-                                      systemNavigationBarColor:
-                                          transparentSystem,
-                                    );
+                              final systemOverlayStyle = nyanSystemOverlayStyle(
+                                isDark ? Brightness.dark : Brightness.light,
+                              );
 
                               return AnnotatedRegion<SystemUiOverlayStyle>(
                                 value: systemOverlayStyle,
@@ -794,11 +783,15 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                         sigmaX: 2,
                                         sigmaY: 2,
                                       ),
-                                      child: ColoredBox(
-                                        color: Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? const Color(0x94000000)
-                                            : const Color(0x57282420),
+                                      // Builder: read the canvas theme set
+                                      // above the Scaffold, not the app's.
+                                      child: Builder(
+                                        builder: (context) => ColoredBox(
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? const Color(0x94000000)
+                                              : const Color(0x57282420),
+                                        ),
                                       ),
                                     )
                                   : const SizedBox.expand(),
@@ -877,12 +870,29 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                     ],
                   ),
                 ),
-                builder: (context, bgColor, child) => Scaffold(
-                  key: readerPageScaffoldKey,
-                  backgroundColor: bgColor,
-                  resizeToAvoidBottomInset: false,
-                  body: child!,
-                ),
+                // All reader chrome takes its light/dark from the canvas,
+                // not the app: a dark canvas in a light app used to get
+                // glaring cream bars. Pushed pages keep the app theme.
+                builder: (context, bgColor, child) {
+                  final canvas = bgColor.computeLuminance() < 0.5
+                      ? Brightness.dark
+                      : Brightness.light;
+                  final appTheme = Theme.of(context);
+                  return Theme(
+                    data: appTheme.brightness == canvas
+                        ? appTheme
+                        : themePresets[canvas == Brightness.dark
+                                ? ThemePreset.sumiDark
+                                : ThemePreset.creamLight]!
+                            .themeData,
+                    child: Scaffold(
+                      key: readerPageScaffoldKey,
+                      backgroundColor: bgColor,
+                      resizeToAvoidBottomInset: false,
+                      body: child!,
+                    ),
+                  );
+                },
               ),
             ); // end PopScope
           },

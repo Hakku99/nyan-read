@@ -11,12 +11,14 @@ import 'package:nyan_read/core/services/privacy_screen_service.dart';
 import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/core/services/reading_reminder_service.dart';
 import 'package:nyan_read/core/services/riverpod_providers.dart';
+import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller_provider.dart';
 import 'package:nyan_read/modules/reader/reader_page.dart';
 import 'package:nyan_read/modules/reader/widgets/one_paper_dock.dart';
 import 'package:nyan_read/modules/reader/widgets/reader_brightness_popover.dart';
+import 'package:nyan_read/modules/reader/widgets/reader_settings/reader_settings_theme_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'reader_menu_test.dart' show MockReaderController, MockThemeManager;
@@ -32,8 +34,16 @@ class _OneBookDb extends DatabaseService {
       };
 }
 
+class _CanvasController extends MockReaderController {
+  _CanvasController(this.canvas);
+  final Color canvas;
+  @override
+  Color get backgroundColor => canvas;
+}
+
 void main() {
-  Future<void> openReader(WidgetTester tester) async {
+  Future<void> openReader(WidgetTester tester,
+      {Color canvas = Colors.white}) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
@@ -54,7 +64,7 @@ void main() {
         privacyScreenRpProvider
             .overrideWithValue(PrivacyScreenService(nativeEnabled: false)),
         readerControllerRpProvider
-            .overrideWith((ref, args) => MockReaderController()),
+            .overrideWith((ref, args) => _CanvasController(canvas)),
       ],
       child: MaterialApp(
         navigatorKey: navKey,
@@ -73,6 +83,35 @@ void main() {
 
   bool sheetOpen(WidgetTester tester) =>
       tester.widget<OnePaperDock>(find.byType(OnePaperDock)).sheetOpen;
+
+  testWidgets('chrome takes its brightness from the canvas, not the app',
+      (tester) async {
+    await openReader(tester, canvas: NyanColors.readerBgCharcoal);
+    Brightness chrome() =>
+        Theme.of(tester.element(find.byType(OnePaperDock))).brightness;
+    expect(chrome(), Brightness.dark);
+  });
+
+  testWidgets('re-tapping the ticked swatch keeps follow-theme on',
+      (tester) async {
+    var picks = 0;
+    await tester.pumpWidget(MaterialApp(
+      theme: MockThemeManager().currentThemeData,
+      home: Scaffold(
+        body: ReaderSettingsThemePanel(
+          currentBackground: NyanColors.readerPaperDefault,
+          onSelectBackground: (_) => picks++,
+          followsAppTheme: true,
+          onToggleFollowsAppTheme: (_) {},
+          loc: lookupAppLocalizations(const Locale('en')),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Cream'));
+    expect(picks, 0);
+    await tester.tap(find.text('Sepia'));
+    expect(picks, 1);
+  });
 
   testWidgets('back collapses a grown sheet before leaving the reader',
       (tester) async {
