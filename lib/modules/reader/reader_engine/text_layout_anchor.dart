@@ -175,7 +175,12 @@ class _RestoreVisibility extends RenderProxyBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (!_covered.value) super.paint(context, offset);
+    // A resize in the background forces one frame, but the frames that finish
+    // the restore wait for resume. Android can show the app before that, so a
+    // slightly misplaced page must win over a blank one.
+    if (!_covered.value || !SchedulerBinding.instance.framesEnabled) {
+      super.paint(context, offset);
+    }
   }
 
   // Keep hit testing active: a new user drag supersedes a pending restore.
