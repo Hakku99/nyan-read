@@ -8,7 +8,7 @@
 PRODUCT_NAME = nyan_read
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.nyanRead
+PRODUCT_BUNDLE_IDENTIFIER = io.github.hakku99.nyanread
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Nyan Read. All rights reserved.

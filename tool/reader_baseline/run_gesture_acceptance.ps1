@@ -4,12 +4,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $gestureAdb = $Adb
-& $gestureAdb shell am start -n com.example.nyan_read/.MainActivity | Out-Null
+& $gestureAdb shell am start -n io.github.hakku99.nyanread/com.example.nyan_read.MainActivity | Out-Null
 $gestureSent = @{}
 $gestureDeadline = [DateTime]::UtcNow.AddMinutes(6)
 while ([DateTime]::UtcNow -lt $gestureDeadline) {
   Start-Sleep -Seconds 2
-  $gesturePid = (& $gestureAdb shell pidof com.example.nyan_read).Trim()
+  $gesturePid = (& $gestureAdb shell pidof io.github.hakku99.nyanread).Trim()
   if (!$gesturePid) { throw 'Validation process stopped' }
   $gestureLines = & $gestureAdb logcat -d -v raw "--pid=$gesturePid" -s flutter:I
   $gestureLines | Set-Content -Encoding utf8 $OutputPath

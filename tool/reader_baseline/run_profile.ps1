@@ -7,11 +7,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$package = 'com.example.nyan_read'
+$package = 'io.github.hakku99.nyanread'
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
 for ($round = 1; $round -le $Rounds; $round++) {
     & $Adb -s $Device shell am force-stop $package | Out-Null
-    & $Adb -s $Device shell am start -n "$package/.MainActivity" | Out-Null
+    & $Adb -s $Device shell am start -n "$package/com.example.nyan_read.MainActivity" | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Could not start the profile application.' }
     Write-Output "Round $round started."
     $deadline = [DateTime]::UtcNow.AddMinutes($TimeoutMinutes)

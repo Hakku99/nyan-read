@@ -92,3 +92,6 @@ migrate_working_dir/
 # =========================
 app.*.symbols
 app.*.map.json
+
+# Full-size font sources (24 MB each); only assets/fonts/subset/ is bundled.
+/assets/fonts/SourceHanSerifSC-*.otf

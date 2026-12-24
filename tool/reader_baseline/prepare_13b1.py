@@ -66,7 +66,7 @@ def main():
     shutil.copy2(ROOT / 'android/local.properties', project / 'android/local.properties')
     gradle = project / 'android/app/build.gradle.kts'
     gradle.write_text(replace_once(gradle.read_text(encoding='utf-8'),
-        'applicationId = "com.example.nyan_read"',
+        'applicationId = "io.github.hakku99.nyanread"',
         'applicationId = "com.example.nyan_read.perf13a"'), encoding='utf-8')
     smooth = project / FILES[0]
     source = smooth.read_text(encoding='utf-8')
