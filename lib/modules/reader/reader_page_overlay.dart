@@ -28,6 +28,7 @@ class _ReaderTopOverlay extends StatelessWidget {
     required this.controller,
     required this.onBack,
     required this.onAddBookmark,
+    required this.onSearch,
     required this.onToggleBrightness,
     required this.brightnessActive,
     required this.onOpenSettings,
@@ -37,6 +38,7 @@ class _ReaderTopOverlay extends StatelessWidget {
   final ReaderController controller;
   final VoidCallback onBack;
   final VoidCallback onAddBookmark;
+  final VoidCallback onSearch;
   final VoidCallback onToggleBrightness;
   final bool brightnessActive;
   final VoidCallback onOpenSettings;
@@ -127,6 +129,13 @@ class _ReaderTopOverlay extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (controller.engine.searchCapability != null)
+                      _TopOverlayIconButton(
+                        icon: NyanIcons.search,
+                        color: nyan.textSecondary,
+                        iconSize: 21,
+                        onTap: onSearch,
+                      ),
                     _TopOverlayIconButton(
                       icon: NyanIcons.sun,
                       color: nyan.textSecondary,

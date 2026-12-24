@@ -511,6 +511,7 @@ class _HighlightsNotesRowState extends ConsumerState<_HighlightsNotesRow> {
         builder: (_) => NotesListPage(
           bookId: widget.book.id,
           bookTitle: widget.book.title,
+          isPdf: widget.book.format == 'pdf',
         ),
       ),
     );

@@ -18,6 +18,9 @@ import '../bookmark/bookmark_list_page.dart';
 import '../notes/notes_list_page.dart';
 import 'reader_engine/reader_engine.dart';
 import 'reader_engine/page_turn_request.dart';
+import 'reader_engine/text_search.dart';
+import 'controllers/content_meta_manager.dart';
+import 'widgets/reader_search_page.dart';
 import 'page_turn_input_gate.dart';
 import 'reader_error.dart';
 import 'reading_wake_lock.dart';
@@ -338,6 +341,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           },
           onHighlightTapped: (highlight) {
             if (!mounted) return;
+            if (highlight.id == ContentMetaManager.foundMarkId) {
+              controller.clearFound();
+              return;
+            }
             _showHighlightNoteDialog(context, controller, highlight);
           },
           onContentTap: (globalPosition) {
@@ -756,6 +763,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                             context,
                             controller,
                           ),
+                          onSearch: () => unawaited(
+                              _openSearch(context, controller)),
                           onToggleBrightness: _toggleBrightnessPopover,
                           brightnessActive: _brightnessPopoverOpen,
                           onOpenSettings: () => Navigator.push(
@@ -1167,6 +1176,28 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     }
   }
 
+  String _lastSearch = '';
+
+  Future<void> _openSearch(
+      BuildContext context, ReaderController controller) async {
+    _setControlsVisible(false);
+    _pageTurns.cancelQueue();
+    final hit = await Navigator.push<ReaderSearchHit>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderSearchPage(
+          controller: controller,
+          isPrivate: _isPrivateBook,
+          initialQuery: _lastSearch,
+          onQueryChanged: (query) => _lastSearch = query,
+        ),
+      ),
+    );
+    if (hit == null || !context.mounted) return;
+    controller.showFound(hit);
+    await jumpWithReturn(context, controller, hit.position);
+  }
+
   Future<void> _openHighlightsPage(
     BuildContext context,
     ReaderController controller,
@@ -1181,6 +1212,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         builder: (_) => NotesListPage(
           bookId: controller.book.id,
           bookTitle: controller.book.title,
+          isPdf: controller.book.format == 'pdf',
           onJumpToHighlight: (_) {},
         ),
       ),

@@ -14,6 +14,7 @@ import 'brightness_controller.dart';
 import '../reader_engine/epub/epub_reader.dart';
 import '../reader_engine/pdf/pdf_reader.dart';
 import '../reader_engine/reader_engine.dart';
+import '../reader_engine/text_search.dart';
 import '../reader_engine/page_turn_request.dart';
 import '../reader_engine/reader_factory.dart';
 import '../reader_error.dart';
@@ -275,6 +276,23 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     _safeNotifyListeners();
   }
 
+  Stream<List<ReaderSearchHit>> search(String query) =>
+      engine.searchCapability?.search(query) ?? const Stream.empty();
+
+  Timer? _foundTimer;
+
+  /// Marks [hit] on the page long enough for the eye to find it.
+  void showFound(ReaderSearchHit hit) {
+    _foundTimer?.cancel();
+    metaManager.markFound(hit);
+    _foundTimer = Timer(const Duration(seconds: 6), clearFound);
+  }
+
+  void clearFound() {
+    _foundTimer?.cancel();
+    if (!_isDisposed) metaManager.markFound(null);
+  }
+
   Future<void> previousPage({PageTurnRequest? request}) async {
     await _enqueuePageTurn(engine.previousPage, request);
   }
@@ -448,6 +466,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _isDisposed = true;
+    _foundTimer?.cancel();
     progressManager.scheduleDisposeFallbackSave();
     _brightnessControllerRef = null;
     settingsManager.dispose();

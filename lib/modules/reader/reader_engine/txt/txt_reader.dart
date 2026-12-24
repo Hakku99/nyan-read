@@ -17,6 +17,7 @@ import '../../../../core/services/reader_preferences_service.dart';
 import '../../../../core/utils/book_source_access.dart';
 import '../../widgets/highlightable_text.dart';
 import '../reader_engine.dart';
+import '../text_search.dart';
 import '../text_layout_anchor.dart';
 import 'pagination_helper.dart';
 import 'txt_position.dart';
@@ -468,6 +469,7 @@ class TxtReaderEngine
         ReaderEngine,
         TextReaderCapability,
         TextExtractionCapability,
+        TextSearchCapability,
         PageMetricsCapability {
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
     typography: CapabilityLevel.full,
@@ -750,6 +752,10 @@ class TxtReaderEngine
     _renderHighlights = List<Highlight>.unmodifiable(highlights);
     _highlightRenderVersion.value++;
   }
+
+  @override
+  Stream<List<ReaderSearchHit>> search(String query) => Stream.fromFuture(
+      searchParagraphs(_rawUtf8, _lineRanges, query, trim: true));
 
   @override
   String? getParagraphText(int paragraphIndex) {

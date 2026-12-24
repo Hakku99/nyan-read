@@ -12,6 +12,7 @@ import 'package:photo_view/src/utils/photo_view_hero_attributes.dart';
 
 export 'src/controller/photo_view_controller.dart';
 export 'src/controller/photo_view_scalestate_controller.dart';
+export 'src/core/photo_view_core.dart' show PhotoViewImageScope;
 export 'src/core/photo_view_gesture_detector.dart'
     show PhotoViewGestureDetectorScope, PhotoViewDoubleTapRegion;
 export 'src/photo_view_computed_scale.dart';

@@ -5,6 +5,8 @@ import 'package:nyan_read/core/theme/nyan_shadows.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import '../../../core/models/highlight.dart';
+import '../../../core/utils/snackbar_utils.dart';
+import '../../../core/utils/text_search_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/nyan_colors.dart';
 import '../../../core/theme/theme_presets.dart';
@@ -210,6 +212,83 @@ class _ColorButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+Color parseHighlightColor(String colorCode) {
+  final value = int.tryParse(colorCode.replaceFirst('#', ''), radix: 16);
+  return value == null
+      ? NyanColors.highlightYellow
+      : Color(0xFF000000 | value);
+}
+
+/// Looks the selection up in the browser.
+Future<void> searchSelectionInBrowser(
+    BuildContext context, String query) async {
+  var opened = false;
+  try {
+    opened = await TextSearchLauncher.search(query);
+  } catch (e) {
+    // The query is book text; log only the failure type (§2.2.4).
+    debugPrint('Selection search failed (${e.runtimeType})');
+  }
+  if (opened) return;
+  // Fallback: copy the search link so the user can paste it themselves.
+  await Clipboard.setData(
+      ClipboardData(text: TextSearchLauncher.fallbackUrl(query).toString()));
+  if (!context.mounted) return;
+  SnackBarUtils.show(
+      context, AppLocalizations.of(context)!.couldNotOpenBrowserSearchCopied,
+      tone: NyanSnackTone.error);
+}
+
+/// Positions [TextSelectionMenu] above or below the selection anchor,
+/// keeping the menu within screen bounds.
+class PositionedSelectionMenu extends StatelessWidget {
+  final TextSelectionToolbarAnchors anchors;
+  final Widget child;
+
+  const PositionedSelectionMenu({
+    super.key,
+    required this.anchors,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // menuHeight is an estimate; the real height is constrained by the child.
+    const double menuHeight = 56;
+    const double menuMargin = 8;
+
+    final primary = anchors.primaryAnchor;
+    final secondary = anchors.secondaryAnchor;
+
+    final screenSize = MediaQuery.sizeOf(context);
+
+    // Prefer above the selection; fall back to below when near top edge.
+    final double top;
+    if (primary.dy - menuHeight - menuMargin >= 0) {
+      top = primary.dy - menuHeight - menuMargin;
+    } else if (secondary != null) {
+      top = secondary.dy + menuMargin;
+    } else {
+      top = primary.dy + menuMargin;
+    }
+
+    // Clamp horizontally so the menu doesn't bleed off screen edges.
+    const double menuWidth = 300; // generous upper bound
+    final double left = (primary.dx - menuWidth / 2)
+        .clamp(menuMargin, screenSize.width - menuWidth - menuMargin);
+
+    return Stack(
+      children: [
+        Positioned(
+          top: top,
+          left: left,
+          child: child,
+        ),
+      ],
     );
   }
 }

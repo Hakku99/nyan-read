@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../../../core/utils/text_search_launcher.dart';
 import '../../../core/utils/snackbar_utils.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/models/highlight.dart';
@@ -314,7 +312,7 @@ class _HighlightableTextState extends State<HighlightableText> {
           }
           style = style.copyWith(
             backgroundColor:
-                _parseColor(highlight.colorCode).withValues(alpha: 0.4),
+                parseHighlightColor(highlight.colorCode).withValues(alpha: 0.4),
           );
           // A link inside a highlight stays a link.
           recognizer ??= _acquireRecognizer(
@@ -372,15 +370,6 @@ class _HighlightableTextState extends State<HighlightableText> {
     }
   }
 
-  Color _parseColor(String colorCode) {
-    try {
-      final hex = colorCode.replaceFirst('#', '');
-      return Color(int.parse('FF$hex', radix: 16));
-    } catch (_) {
-      return Colors.yellow;
-    }
-  }
-
   Widget _buildContextMenu(
     BuildContext context,
     EditableTextState editableTextState,
@@ -404,7 +393,7 @@ class _HighlightableTextState extends State<HighlightableText> {
     final anchors = editableTextState.contextMenuAnchors;
     // Place the menu above the selection (primaryAnchor) when space allows,
     // falling back to below (secondaryAnchor) at the top of the screen.
-    return _PositionedSelectionMenu(
+    return PositionedSelectionMenu(
       anchors: anchors,
       child: TextSelectionMenu(
         selectedText: selectedText,
@@ -431,32 +420,13 @@ class _HighlightableTextState extends State<HighlightableText> {
         },
         onSearch: () {
           if (selectedText.isNotEmpty) {
-            _searchInBrowser(selectedText);
+            unawaited(searchSelectionInBrowser(context, selectedText));
           }
           editableTextState.hideToolbar();
         },
         onDismiss: editableTextState.hideToolbar,
       ),
     );
-  }
-
-  Future<void> _searchInBrowser(String query) async {
-    var opened = false;
-    try {
-      opened = await TextSearchLauncher.search(query);
-    } catch (e) {
-      // The query is book text; log only the failure type (§2.2.4).
-      debugPrint('Selection search failed (${e.runtimeType})');
-    }
-    if (opened) return;
-    // Fallback: copy the search link so the user can paste it themselves.
-    await Clipboard.setData(
-        ClipboardData(text: TextSearchLauncher.fallbackUrl(query).toString()));
-    if (mounted) {
-      final loc = AppLocalizations.of(context)!;
-      SnackBarUtils.show(context, loc.couldNotOpenBrowserSearchCopied,
-          tone: NyanSnackTone.error);
-    }
   }
 }
 
@@ -528,53 +498,4 @@ class _RubyPainter extends CustomPainter {
       old.style != style ||
       old.prefix != prefix ||
       old.scaler != scaler;
-}
-
-/// Positions [TextSelectionMenu] above or below the selection anchor,
-/// keeping the menu within screen bounds.
-class _PositionedSelectionMenu extends StatelessWidget {
-  final TextSelectionToolbarAnchors anchors;
-  final Widget child;
-
-  const _PositionedSelectionMenu({
-    required this.anchors,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // menuHeight is an estimate; the real height is constrained by the child.
-    const double menuHeight = 56;
-    const double menuMargin = 8;
-
-    final primary = anchors.primaryAnchor;
-    final secondary = anchors.secondaryAnchor;
-
-    final screenSize = MediaQuery.sizeOf(context);
-
-    // Prefer above the selection; fall back to below when near top edge.
-    final double top;
-    if (primary.dy - menuHeight - menuMargin >= 0) {
-      top = primary.dy - menuHeight - menuMargin;
-    } else if (secondary != null) {
-      top = secondary.dy + menuMargin;
-    } else {
-      top = primary.dy + menuMargin;
-    }
-
-    // Clamp horizontally so the menu doesn't bleed off screen edges.
-    const double menuWidth = 300; // generous upper bound
-    final double left = (primary.dx - menuWidth / 2)
-        .clamp(menuMargin, screenSize.width - menuWidth - menuMargin);
-
-    return Stack(
-      children: [
-        Positioned(
-          top: top,
-          left: left,
-          child: child,
-        ),
-      ],
-    );
-  }
 }

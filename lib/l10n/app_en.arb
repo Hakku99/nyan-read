@@ -774,10 +774,30 @@
       }
     }
   },
-  "readerJumped": "Jumped to the link",
+  "readerJumped": "Jumped",
   "readerJumpBack": "Go back",
   "readerGoToNote": "Go to the note",
   "readerOpenLinkTitle": "Open this link in the browser?",
   "readerOpenLink": "Open",
-  "readerOpenLinkFailed": "Could not open the link"
+  "readerOpenLinkFailed": "Could not open the link",
+  "readerSearchHint": "Search in this book",
+  "readerSearchCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@readerSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchTooMany": "First {count} results. Add a word to narrow it down.",
+  "@readerSearchTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchNone": "Not found in this book.",
+  "readerSearchNonePdf": "Not found. Scanned PDFs contain pictures, not text, and cannot be searched.",
+  "readerSearchFailed": "Search failed. Please try again."
 }

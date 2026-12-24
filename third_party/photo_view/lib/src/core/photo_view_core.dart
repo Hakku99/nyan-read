@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:photo_view/photo_view.dart'
     show
@@ -326,7 +327,7 @@ class PhotoViewCoreState extends State<PhotoViewCore>
               ..scale(computedScale)
               ..rotateZ(value.rotation);
 
-            final Widget customChildLayout = CustomSingleChildLayout(
+            final Widget customChildLayout = _OverflowingChildLayout(
               delegate: _CenterWithOriginalSizeDelegate(
                 scaleBoundaries.childSize,
                 basePosition,
@@ -387,9 +388,8 @@ class PhotoViewCoreState extends State<PhotoViewCore>
   }
 
   Widget _buildChild() {
-    return widget.hasCustomChild
-        ? widget.customChild!
-        : Image(
+    if (widget.hasCustomChild) return widget.customChild!;
+    final image = Image(
             image: widget.imageProvider!,
             semanticLabel: widget.semanticLabel,
             gaplessPlayback: widget.gaplessPlayback ?? false,
@@ -397,7 +397,50 @@ class PhotoViewCoreState extends State<PhotoViewCore>
             width: scaleBoundaries.childSize.width * scale,
             fit: BoxFit.contain,
           );
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<PhotoViewImageScope>();
+    return scope == null
+        ? image
+        : scope.wrap(context, widget.imageProvider!, image);
   }
+}
+
+/// Wraps the image of every photo view below: the result is laid out at the
+/// image's own size and zooms and pans with it.
+class PhotoViewImageScope extends InheritedWidget {
+  const PhotoViewImageScope({
+    Key? key,
+    required this.wrap,
+    required Widget child,
+  }) : super(key: key, child: child);
+
+  final Widget Function(BuildContext, ImageProvider, Widget image) wrap;
+
+  @override
+  bool updateShouldNotify(PhotoViewImageScope oldWidget) =>
+      oldWidget.wrap != wrap;
+}
+
+/// The image overflows this box when it is larger than the screen, and the
+/// box shrinks with it. Touches must still reach all of the image.
+class _OverflowingChildLayout extends CustomSingleChildLayout {
+  const _OverflowingChildLayout({
+    required SingleChildLayoutDelegate delegate,
+    Widget? child,
+  }) : super(delegate: delegate, child: child);
+
+  @override
+  RenderCustomSingleChildLayoutBox createRenderObject(BuildContext context) =>
+      _RenderOverflowingChildLayout(delegate: delegate);
+}
+
+class _RenderOverflowingChildLayout extends RenderCustomSingleChildLayoutBox {
+  _RenderOverflowingChildLayout({required SingleChildLayoutDelegate delegate})
+      : super(delegate: delegate);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      hitTestChildren(result, position: position);
 }
 
 class _CenterWithOriginalSizeDelegate extends SingleChildLayoutDelegate {

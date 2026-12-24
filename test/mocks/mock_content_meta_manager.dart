@@ -4,6 +4,7 @@ import 'package:nyan_read/core/models/highlight.dart';
 import 'package:nyan_read/core/services/database_service.dart';
 import 'package:nyan_read/modules/reader/controllers/content_meta_manager.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
+import 'package:nyan_read/modules/reader/reader_engine/text_search.dart';
 
 class MockContentMetaManager implements ContentMetaManager {
   MockContentMetaManager({
@@ -36,6 +37,12 @@ class MockContentMetaManager implements ContentMetaManager {
 
   @override
   Highlight? findHighlightById(String highlightId) => null;
+
+  @override
+  int? chapterIndexFor(ReadingPosition position) => null;
+
+  @override
+  void markFound(ReaderSearchHit? hit) {}
 
   @override
   Future<bool> addBookmark() async => true;

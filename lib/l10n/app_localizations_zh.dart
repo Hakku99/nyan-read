@@ -1358,7 +1358,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get readerJumped => '已跳转到链接位置';
+  String get readerJumped => '已跳转';
 
   @override
   String get readerJumpBack => '返回原处';
@@ -1374,4 +1374,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerOpenLinkFailed => '无法打开链接';
+
+  @override
+  String get readerSearchHint => '搜索本书';
+
+  @override
+  String readerSearchCount(int count) {
+    return '$count 处结果';
+  }
+
+  @override
+  String readerSearchTooMany(int count) {
+    return '仅显示前 $count 处，可以多输入几个字缩小范围。';
+  }
+
+  @override
+  String get readerSearchNone => '书中没有找到。';
+
+  @override
+  String get readerSearchNonePdf => '没有找到。扫描版 PDF 只有图片没有文字，无法搜索。';
+
+  @override
+  String get readerSearchFailed => '搜索失败，请重试。';
 }

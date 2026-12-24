@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'inline_run.dart';
 import 'page_turn_request.dart';
+import 'text_search.dart';
 
 import 'package:flutter/material.dart';
 
@@ -343,6 +344,12 @@ abstract class PageMetricsCapability {
   int getCurrentPageIndex();
 }
 
+/// Full-text search. Hits arrive in book order, in batches, so a long PDF can
+/// show the first ones early; cancelling the subscription stops the work.
+abstract class TextSearchCapability {
+  Stream<List<ReaderSearchHit>> search(String query);
+}
+
 /// Optional readiness for formats whose navigation completes before painting.
 /// False means presentation should reveal the normal loader without animating it.
 abstract class PagePresentationCapability {
@@ -357,6 +364,9 @@ extension ReaderEngineCapabilityAccess on ReaderEngine {
       this is TextExtractionCapability
           ? this as TextExtractionCapability
           : null;
+
+  TextSearchCapability? get searchCapability =>
+      this is TextSearchCapability ? this as TextSearchCapability : null;
 
   PageMetricsCapability? get pageMetricsCapability =>
       this is PageMetricsCapability ? this as PageMetricsCapability : null;

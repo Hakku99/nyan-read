@@ -2555,7 +2555,7 @@ abstract class AppLocalizations {
   /// No description provided for @readerJumped.
   ///
   /// In en, this message translates to:
-  /// **'Jumped to the link'**
+  /// **'Jumped'**
   String get readerJumped;
 
   /// No description provided for @readerJumpBack.
@@ -2587,6 +2587,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open the link'**
   String get readerOpenLinkFailed;
+
+  /// No description provided for @readerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this book'**
+  String get readerSearchHint;
+
+  /// No description provided for @readerSearchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String readerSearchCount(int count);
+
+  /// No description provided for @readerSearchTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'First {count} results. Add a word to narrow it down.'**
+  String readerSearchTooMany(int count);
+
+  /// No description provided for @readerSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in this book.'**
+  String get readerSearchNone;
+
+  /// No description provided for @readerSearchNonePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found. Scanned PDFs contain pictures, not text, and cannot be searched.'**
+  String get readerSearchNonePdf;
+
+  /// No description provided for @readerSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed. Please try again.'**
+  String get readerSearchFailed;
 }
 
 class _AppLocalizationsDelegate

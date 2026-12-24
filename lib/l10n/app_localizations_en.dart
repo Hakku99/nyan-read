@@ -1454,7 +1454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get readerJumped => 'Jumped to the link';
+  String get readerJumped => 'Jumped';
 
   @override
   String get readerJumpBack => 'Go back';
@@ -1470,4 +1470,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerOpenLinkFailed => 'Could not open the link';
+
+  @override
+  String get readerSearchHint => 'Search in this book';
+
+  @override
+  String readerSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readerSearchTooMany(int count) {
+    return 'First $count results. Add a word to narrow it down.';
+  }
+
+  @override
+  String get readerSearchNone => 'Not found in this book.';
+
+  @override
+  String get readerSearchNonePdf =>
+      'Not found. Scanned PDFs contain pictures, not text, and cannot be searched.';
+
+  @override
+  String get readerSearchFailed => 'Search failed. Please try again.';
 }

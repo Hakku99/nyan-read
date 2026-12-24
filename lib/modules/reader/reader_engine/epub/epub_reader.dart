@@ -19,6 +19,7 @@ import '../../../../l10n/app_localizations.dart';
 // analysis — contract-level, not a one-off violation).
 import '../../widgets/highlightable_text.dart';
 import '../reader_engine.dart';
+import '../text_search.dart';
 import '../page_turn_request.dart';
 import '../page_presentation.dart';
 import '../text_layout_anchor.dart';
@@ -64,6 +65,7 @@ class EpubReaderEngine
         ReaderEngine,
         TextReaderCapability,
         TextExtractionCapability,
+        TextSearchCapability,
         PagePresentationCapability {
   final _imagePresentations = <int, Future<bool> Function(PageTurnRequest)>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -682,6 +684,11 @@ class EpubReaderEngine
     _renderHighlights = List<Highlight>.unmodifiable(highlights);
     _highlightRenderVersion.value++;
   }
+
+  @override
+  Stream<List<ReaderSearchHit>> search(String query) => Stream.fromFuture(
+      searchParagraphs(_paragraphBytes, _paragraphRanges, query,
+          skip: _isImageParagraph));
 
   /// Must return the EXACT string [HighlightableText] renders for the slot —
   /// highlight offsets and the AnchorHealer's context matching both address

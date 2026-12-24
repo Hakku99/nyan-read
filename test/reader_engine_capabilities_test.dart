@@ -58,9 +58,9 @@ void main() {
       engine.capabilities,
       const ReaderCapabilities(
         typography: CapabilityLevel.none,
-        theme: CapabilityLevel.none,
-        highlights: CapabilityLevel.none,
-        annotations: CapabilityLevel.none,
+        theme: CapabilityLevel.limited,
+        highlights: CapabilityLevel.limited,
+        annotations: CapabilityLevel.limited,
         pageAnimation: CapabilityLevel.none,
         chapterNavigation: ReaderChapterNavigation.synthetic,
       ),

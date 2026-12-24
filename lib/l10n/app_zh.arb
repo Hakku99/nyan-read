@@ -750,10 +750,30 @@
       }
     }
   },
-  "readerJumped": "已跳转到链接位置",
+  "readerJumped": "已跳转",
   "readerJumpBack": "返回原处",
   "readerGoToNote": "前往注释",
   "readerOpenLinkTitle": "在浏览器中打开此链接？",
   "readerOpenLink": "打开",
-  "readerOpenLinkFailed": "无法打开链接"
+  "readerOpenLinkFailed": "无法打开链接",
+  "readerSearchHint": "搜索本书",
+  "readerSearchCount": "{count} 处结果",
+  "@readerSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchTooMany": "仅显示前 {count} 处，可以多输入几个字缩小范围。",
+  "@readerSearchTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSearchNone": "书中没有找到。",
+  "readerSearchNonePdf": "没有找到。扫描版 PDF 只有图片没有文字，无法搜索。",
+  "readerSearchFailed": "搜索失败，请重试。"
 }
