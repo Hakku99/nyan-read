@@ -742,5 +742,14 @@
   "keepScreenOn": "Keep Screen On",
   "keepScreenOnSubtitle": "While reading; sleeps after 10 minutes without a touch",
   "openDocumentFailed": "Couldn't open this file",
-  "openDocumentUnsupported": "Nyan Read opens TXT, EPUB and PDF books."
+  "openDocumentUnsupported": "Nyan Read opens TXT, EPUB and PDF books.",
+  "readerFontImport": "Import…",
+  "readerFontImportFailed": "This file is not a usable font",
+  "readerMargins": "Margins",
+  "readerMarginsNarrow": "Narrow",
+  "readerMarginsWide": "Wide",
+  "readerParagraphSpacing": "Paragraph spacing",
+  "readerParagraphStyle": "Paragraphs",
+  "readerFirstLineIndent": "Indent",
+  "readerJustify": "Justify"
 }

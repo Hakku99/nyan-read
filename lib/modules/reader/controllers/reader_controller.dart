@@ -336,8 +336,6 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       settingsManager.setAppBrightness(brightness);
   void setPageTurnMode(PageTurnMode mode) =>
       settingsManager.setPageTurnMode(mode);
-  void setUseSerif(bool value) => settingsManager.setUseSerif(value);
-
   Future<void> setWarmth(double value) async {
     await _brightnessControllerRef?.setWarmth(value);
   }
@@ -359,6 +357,12 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> resetReaderAppearanceDefaults() async {
     settingsManager.setFontSize(18);
     settingsManager.setLineHeight(1.5);
+    final preferences = settingsManager.preferences;
+    unawaited(preferences.setMarginOffset(0));
+    unawaited(preferences
+        .setParagraphSpacing(ReaderConfig.defaultParagraphSpacing));
+    unawaited(preferences.setFirstLineIndent(false));
+    unawaited(preferences.setJustify(false));
     settingsManager.resetBackground();
     await setWarmth(0);
   }

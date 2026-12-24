@@ -10,7 +10,6 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../../../core/models/book.dart';
 import '../../../../core/models/highlight.dart';
 import '../../../../core/services/reader_preferences_service.dart';
-import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/utils/book_source_access.dart';
 import '../../../../l10n/app_localizations.dart';
 // Same architectural tension as the TXT engine: buildReader(BuildContext)
@@ -92,6 +91,7 @@ class EpubReaderEngine
           _config.useSerif,
           _textScaler?.scale(_config.fontSize),
           _textScaler?.scale(_config.fontSize * 1.3),
+          ..._config.typographyIdentity,
         ]);
   ReadingPosition? _committedPosition;
   double? _committedPixels;
@@ -259,14 +259,9 @@ class EpubReaderEngine
 
   @override
   void setConfig(ReaderConfig config) {
-    if (_config.fontSize != config.fontSize ||
-        _config.lineHeight != config.lineHeight ||
-        _config.useSerif != config.useSerif ||
-        _config.pageTurnMode != config.pageTurnMode) {
-      _invalidateLayout(
-          preservePaint: _config.fontSize == config.fontSize &&
-              _config.lineHeight == config.lineHeight &&
-              _config.useSerif == config.useSerif);
+    final sameText = _config.sameTextLayout(config);
+    if (!sameText || _config.pageTurnMode != config.pageTurnMode) {
+      _invalidateLayout(preservePaint: sameText);
     }
     _configNotifier.value = config;
   }
@@ -331,8 +326,10 @@ class EpubReaderEngine
   }
 
   Widget _buildParagraph(BuildContext context, int index, ReaderConfig config) {
-    // Same rhythm as the TXT canvas: 16pt gutters + fontSize*0.6 paragraph gap.
-    final padding = EdgeInsets.fromLTRB(16, 0, 16, config.fontSize * 0.6);
+    // Same rhythm as the TXT canvas, with 16pt standard gutters.
+    final gutter = 16 + config.marginOffset;
+    final padding =
+        EdgeInsets.fromLTRB(gutter, 0, gutter, config.paragraphGap);
 
     if (_isImageParagraph(index)) {
       return Padding(
@@ -356,7 +353,7 @@ class EpubReaderEngine
     if (text.isEmpty) {
       // The linearizer drops empty runs, so this is unreachable in practice;
       // keep the slot 1:1 with the parse regardless.
-      return SizedBox(height: config.fontSize * 0.6);
+      return SizedBox(height: config.paragraphGap);
     }
 
     // House heading scale: 1.3× body size, w600, extra breathing room above.
@@ -372,10 +369,12 @@ class EpubReaderEngine
         height: config.lineHeight,
         color: config.textColor,
         fontWeight: isHeading ? FontWeight.w600 : FontWeight.w400,
-        fontFamily: config.useSerif
-            ? NyanTypography.readingSerifFontFamily
-            : NyanTypography.uiFontFamily,
+        fontFamily: config.fontFamily,
       ),
+      prefix: !isHeading && config.wantsIndent(text)
+          ? ReaderConfig.indentPrefix
+          : '',
+      textAlign: config.justify && !isHeading ? TextAlign.justify : null,
       backgroundColor: config.backgroundColor,
       padding:
           isHeading ? padding.copyWith(top: config.fontSize * 0.8) : padding,

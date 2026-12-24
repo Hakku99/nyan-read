@@ -61,8 +61,5 @@ class MockReaderSettingsManager implements ReaderSettingsManager {
   void setPageTurnMode(PageTurnMode mode) {}
 
   @override
-  void setUseSerif(bool value) {}
-
-  @override
   Future<void> dispose() async {}
 }

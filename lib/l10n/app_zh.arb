@@ -718,5 +718,14 @@
   "keepScreenOn": "屏幕常亮",
   "keepScreenOnSubtitle": "阅读时保持亮屏，10 分钟无操作后恢复自动息屏",
   "openDocumentFailed": "无法打开这个文件",
-  "openDocumentUnsupported": "喵阅支持 TXT、EPUB 和 PDF。"
+  "openDocumentUnsupported": "喵阅支持 TXT、EPUB 和 PDF。",
+  "readerFontImport": "导入字体…",
+  "readerFontImportFailed": "无法使用这个字体文件",
+  "readerMargins": "页边距",
+  "readerMarginsNarrow": "窄",
+  "readerMarginsWide": "宽",
+  "readerParagraphSpacing": "段落间距",
+  "readerParagraphStyle": "段落样式",
+  "readerFirstLineIndent": "首行缩进",
+  "readerJustify": "两端对齐"
 }

@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 
+import '../../../../core/services/reader_preferences_service.dart';
 import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/ui/components/nyan_pill_button.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
+import '../../../../core/utils/snackbar_utils.dart';
+import '../../reader_engine/reader_engine.dart';
 import 'reader_settings_common.dart';
 
 /// Typography controls (Text tab).
@@ -15,7 +18,8 @@ import 'reader_settings_common.dart';
 /// Layout per spec `reader.jsx` `TextPanel`:
 ///   Font Size Knob   (slider + − / + step buttons + monospace pt label)
 ///   Line Height Knob (Compact / Standard / Comfortable pills)
-///   Font Family Knob (Sans / Serif pills + live preview)
+///   Font Family Knob (Sans / Serif / own font pills + live preview)
+/// plus Margins, Paragraph Spacing and Paragraph Style in the same pill idiom.
 class ReaderSettingsTextPanel extends StatelessWidget {
   const ReaderSettingsTextPanel({
     super.key,
@@ -25,8 +29,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
     required this.backgroundColor,
     required this.onSetFontSize,
     required this.onSetLineHeight,
-    required this.useSerif,
-    required this.onSetUseSerif,
+    required this.preferences,
     required this.loc,
     this.denseLayout = false,
   });
@@ -37,17 +40,59 @@ class ReaderSettingsTextPanel extends StatelessWidget {
   final Color backgroundColor;
   final ValueChanged<double> onSetFontSize;
   final ValueChanged<double> onSetLineHeight;
-  final bool useSerif;
-  final ValueChanged<bool> onSetUseSerif;
+
+  /// Font and paragraph options. Not listened to here: the reader menu
+  /// rebuilds this panel when a layout option changes.
+  final ReaderPreferencesService preferences;
   final AppLocalizations loc;
   final bool denseLayout;
 
   // Spec line-height presets (reader.jsx TextPanel): 1.45 / 1.75 / 2.05.
   static const _lhPresets = [1.45, 1.75, 2.05];
+  // Around each format's standard margin (24 TXT, 16 EPUB).
+  static const _marginPresets = [-8.0, 0.0, 12.0];
+  static const _spacingPresets = [
+    0.2,
+    ReaderConfig.defaultParagraphSpacing,
+    1.2,
+  ];
+
+  Future<void> _importFont(BuildContext context) async {
+    try {
+      await preferences.importCustomFont();
+    } catch (e) {
+      debugPrint('Reader font import failed (${e.runtimeType})');
+      if (context.mounted) {
+        SnackBarUtils.show(context, loc.readerFontImportFailed,
+            tone: NyanSnackTone.error);
+      }
+    }
+  }
+
+  Widget _pills(List<({String label, bool selected, VoidCallback onPressed})>
+          options) =>
+      Row(
+        children: [
+          for (var i = 0; i < options.length; i++) ...[
+            if (i > 0) const SizedBox(width: NyanSpacing.space8),
+            Expanded(
+              child: NyanPillButton(
+                label: options[i].label,
+                selected: options[i].selected,
+                onPressed: options[i].onPressed,
+                horizontalPadding: 6.0,
+              ),
+            ),
+          ],
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
+    final useSerif = preferences.useSerif;
+    final customFamily = preferences.customFontFamily;
+    final customName = preferences.customFontName;
     final gap = denseLayout ? NyanSpacing.space8 : NyanSpacing.space12;
     final fs = fontSize.clamp(kReaderFontSizeMin, kReaderFontSizeMax);
     final lh = lineHeight.clamp(kReaderLineHeightMin, kReaderLineHeightMax);
@@ -149,28 +194,32 @@ class ReaderSettingsTextPanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: NyanPillButton(
-                      label: loc.readerFontFamilySans,
-                      selected: !useSerif,
-                      onPressed: () => onSetUseSerif(false),
-                    ),
-                  ),
-                  const SizedBox(width: NyanSpacing.space8),
-                  Expanded(
-                    child: NyanPillButton(
-                      label: loc.readerFontFamilySerif,
-                      selected: useSerif,
-                      onPressed: () => onSetUseSerif(true),
-                    ),
-                  ),
-                ],
-              ),
+              _pills([
+                (
+                  label: loc.readerFontFamilySans,
+                  selected: !useSerif && customFamily == null,
+                  onPressed: () => preferences.setUseSerif(false),
+                ),
+                (
+                  label: loc.readerFontFamilySerif,
+                  selected: useSerif && customFamily == null,
+                  onPressed: () => preferences.setUseSerif(true),
+                ),
+                (
+                  // Tapping the selected font again picks another file.
+                  label: customName ?? loc.readerFontImport,
+                  selected: customFamily != null,
+                  onPressed: () => customName == null || customFamily != null
+                      ? _importFont(context)
+                      : preferences.selectCustomFont(),
+                ),
+              ]),
               const SizedBox(height: NyanSpacing.space12),
               _FontPreviewTile(
-                useSerif: useSerif,
+                fontFamily: customFamily ??
+                    (useSerif
+                        ? NyanTypography.readingSerifFontFamily
+                        : NyanTypography.uiFontFamily),
                 textColor: textColor,
                 backgroundColor: backgroundColor,
                 fontSize: fs,
@@ -178,6 +227,52 @@ class ReaderSettingsTextPanel extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        SizedBox(height: gap),
+        ReaderSettingsKnob(
+          label: loc.readerMargins,
+          child: _pills([
+            for (final (i, label) in [
+              loc.readerMarginsNarrow,
+              loc.readerTypographyStandard,
+              loc.readerMarginsWide,
+            ].indexed)
+              (
+                label: label,
+                selected: preferences.marginOffset == _marginPresets[i],
+                onPressed: () => preferences.setMarginOffset(_marginPresets[i]),
+              ),
+          ]),
+        ),
+        SizedBox(height: gap),
+        ReaderSettingsKnob(
+          label: loc.readerParagraphSpacing,
+          child: _pills([
+            for (final (i, label) in lhLabels.indexed)
+              (
+                label: label,
+                selected: preferences.paragraphSpacing == _spacingPresets[i],
+                onPressed: () =>
+                    preferences.setParagraphSpacing(_spacingPresets[i]),
+              ),
+          ]),
+        ),
+        SizedBox(height: gap),
+        ReaderSettingsKnob(
+          label: loc.readerParagraphStyle,
+          child: _pills([
+            (
+              label: loc.readerFirstLineIndent,
+              selected: preferences.firstLineIndent,
+              onPressed: () =>
+                  preferences.setFirstLineIndent(!preferences.firstLineIndent),
+            ),
+            (
+              label: loc.readerJustify,
+              selected: preferences.justify,
+              onPressed: () => preferences.setJustify(!preferences.justify),
+            ),
+          ]),
         ),
       ],
     );
@@ -219,14 +314,14 @@ class _StepButton extends StatelessWidget {
 /// Placed inside the Font Family Knob per spec `reader.jsx` `TextPanel`.
 class _FontPreviewTile extends StatelessWidget {
   const _FontPreviewTile({
-    required this.useSerif,
+    required this.fontFamily,
     required this.textColor,
     required this.backgroundColor,
     required this.fontSize,
     required this.lineHeight,
   });
 
-  final bool useSerif;
+  final String fontFamily;
   final Color textColor;
   final Color backgroundColor;
   final double fontSize;
@@ -238,10 +333,6 @@ class _FontPreviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fontFamily = useSerif
-        ? NyanTypography.readingSerifFontFamily
-        : NyanTypography.uiFontFamily;
-
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,

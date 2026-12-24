@@ -288,9 +288,7 @@ class _ReaderMenuState extends State<ReaderMenu> {
           backgroundColor: controller.backgroundColor,
           onSetFontSize: controller.setFontSize,
           onSetLineHeight: controller.setLineHeight,
-          useSerif:
-              controller.settingsManager.preferences.useSerif,
-          onSetUseSerif: controller.setUseSerif,
+          preferences: controller.settingsManager.preferences,
           loc: loc,
           denseLayout: denseLayout,
         );

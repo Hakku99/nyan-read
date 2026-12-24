@@ -455,9 +455,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                   (
                                                     int,
                                                     PageTurnMode,
-                                                    double,
-                                                    double,
-                                                    bool,
+                                                    Object,
                                                     Color,
                                                     Color
                                                   )>(
@@ -469,9 +467,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                 selector: () => (
                                                   controller.renderEpoch,
                                                   readerPrefs.pageTurnMode,
-                                                  readerPrefs.fontSize,
-                                                  readerPrefs.lineHeight,
-                                                  readerPrefs.useSerif,
+                                                  readerPrefs.textLayoutKey,
                                                   controller.backgroundColor,
                                                   controller.textColor,
                                                 ),
@@ -484,9 +480,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                       controller.book.format !=
                                                           'pdf',
                                                   layoutIdentity: (
-                                                    readerPrefs.fontSize,
-                                                    readerPrefs.lineHeight,
-                                                    readerPrefs.useSerif,
+                                                    readerPrefs.textLayoutKey,
                                                     controller.backgroundColor,
                                                     controller.textColor,
                                                   ),

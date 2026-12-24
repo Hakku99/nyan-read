@@ -15,6 +15,11 @@ ReaderConfig base({
   PageTurnMode pageTurnMode = PageTurnMode.swipe,
   PageAnimation pageAnimation = PageAnimation.fade,
   bool useSerif = false,
+  String? customFontFamily,
+  double marginOffset = 0,
+  double paragraphSpacing = 0.6,
+  bool firstLineIndent = false,
+  bool justify = false,
 }) =>
     ReaderConfig(
       backgroundColor: backgroundColor,
@@ -24,6 +29,11 @@ ReaderConfig base({
       pageTurnMode: pageTurnMode,
       pageAnimation: pageAnimation,
       useSerif: useSerif,
+      customFontFamily: customFontFamily,
+      marginOffset: marginOffset,
+      paragraphSpacing: paragraphSpacing,
+      firstLineIndent: firstLineIndent,
+      justify: justify,
     );
 
 void main() {
@@ -40,6 +50,11 @@ void main() {
     'pageTurnMode': base(pageTurnMode: PageTurnMode.tap),
     'pageAnimation': base(pageAnimation: PageAnimation.paper),
     'useSerif': base(useSerif: true),
+    'customFontFamily': base(customFontFamily: 'x'),
+    'marginOffset': base(marginOffset: 12),
+    'paragraphSpacing': base(paragraphSpacing: 1.2),
+    'firstLineIndent': base(firstLineIndent: true),
+    'justify': base(justify: true),
   };
   for (final entry in variants.entries) {
     test('a different ${entry.key} breaks equality', () {

@@ -282,9 +282,6 @@ class MockReaderController extends ChangeNotifier
   void setPageTurnMode(PageTurnMode mode) {}
 
   @override
-  void setUseSerif(bool value) {}
-
-  @override
   List<Highlight> get highlights => [];
 
   bool resetDisplayCalled = false;

@@ -2407,6 +2407,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nyan Read opens TXT, EPUB and PDF books.'**
   String get openDocumentUnsupported;
+
+  /// No description provided for @readerFontImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import…'**
+  String get readerFontImport;
+
+  /// No description provided for @readerFontImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a usable font'**
+  String get readerFontImportFailed;
+
+  /// No description provided for @readerMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get readerMargins;
+
+  /// No description provided for @readerMarginsNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow'**
+  String get readerMarginsNarrow;
+
+  /// No description provided for @readerMarginsWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get readerMarginsWide;
+
+  /// No description provided for @readerParagraphSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph spacing'**
+  String get readerParagraphSpacing;
+
+  /// No description provided for @readerParagraphStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraphs'**
+  String get readerParagraphStyle;
+
+  /// No description provided for @readerFirstLineIndent.
+  ///
+  /// In en, this message translates to:
+  /// **'Indent'**
+  String get readerFirstLineIndent;
+
+  /// No description provided for @readerJustify.
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get readerJustify;
 }
 
 class _AppLocalizationsDelegate

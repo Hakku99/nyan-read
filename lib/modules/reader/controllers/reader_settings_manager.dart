@@ -94,6 +94,11 @@ class ReaderSettingsManager {
       pageTurnMode: preferences.pageTurnMode,
       pageAnimation: preferences.pageAnimation,
       useSerif: preferences.useSerif,
+      customFontFamily: preferences.customFontFamily,
+      marginOffset: preferences.marginOffset,
+      paragraphSpacing: preferences.paragraphSpacing,
+      firstLineIndent: preferences.firstLineIndent,
+      justify: preferences.justify,
     );
     if (config == _lastConfig) return false;
     _lastConfig = config;
@@ -130,10 +135,6 @@ class ReaderSettingsManager {
     // Persisting fires _handlePreferencesChanged, which re-calls
     // _updateEngineConfig + onSettingsChanged — no need to duplicate here.
     unawaited(preferences.setPageTurnMode(mode));
-  }
-
-  void setUseSerif(bool value) {
-    unawaited(preferences.setUseSerif(value));
   }
 
   Future<void> dispose() async {

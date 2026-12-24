@@ -16,6 +16,7 @@ class ReaderSelectableText extends StatefulWidget {
     required this.onSelectionChanged,
     required this.contextMenuBuilder,
     this.onTap,
+    this.textAlign,
   });
 
   final TextSpan span;
@@ -23,6 +24,7 @@ class ReaderSelectableText extends StatefulWidget {
   final SelectionChangedCallback onSelectionChanged;
   final EditableTextContextMenuBuilder contextMenuBuilder;
   final ValueChanged<Offset>? onTap;
+  final TextAlign? textAlign;
 
   @override
   State<ReaderSelectableText> createState() => _ReaderSelectableTextState();
@@ -155,10 +157,12 @@ class _ReaderSelectableTextState extends State<ReaderSelectableText>
           style: defaults.style.merge(widget.style),
           readOnly: true,
           showCursor: false,
-          forceLine: false,
+          // A shrink-wrapped box has nothing to align within.
+          forceLine: widget.textAlign != null,
           maxLines: defaults.maxLines,
           strutStyle: const StrutStyle(),
-          textAlign: defaults.textAlign ?? TextAlign.start,
+          textAlign:
+              widget.textAlign ?? defaults.textAlign ?? TextAlign.start,
           textWidthBasis: defaults.textWidthBasis,
           textHeightBehavior: defaults.textHeightBehavior,
           rendererIgnoresPointer: true,

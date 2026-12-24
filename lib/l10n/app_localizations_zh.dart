@@ -1282,4 +1282,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get openDocumentUnsupported => '喵阅支持 TXT、EPUB 和 PDF。';
+
+  @override
+  String get readerFontImport => '导入字体…';
+
+  @override
+  String get readerFontImportFailed => '无法使用这个字体文件';
+
+  @override
+  String get readerMargins => '页边距';
+
+  @override
+  String get readerMarginsNarrow => '窄';
+
+  @override
+  String get readerMarginsWide => '宽';
+
+  @override
+  String get readerParagraphSpacing => '段落间距';
+
+  @override
+  String get readerParagraphStyle => '段落样式';
+
+  @override
+  String get readerFirstLineIndent => '首行缩进';
+
+  @override
+  String get readerJustify => '两端对齐';
 }

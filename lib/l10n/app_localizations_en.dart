@@ -1378,4 +1378,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get openDocumentUnsupported =>
       'Nyan Read opens TXT, EPUB and PDF books.';
+
+  @override
+  String get readerFontImport => 'Import…';
+
+  @override
+  String get readerFontImportFailed => 'This file is not a usable font';
+
+  @override
+  String get readerMargins => 'Margins';
+
+  @override
+  String get readerMarginsNarrow => 'Narrow';
+
+  @override
+  String get readerMarginsWide => 'Wide';
+
+  @override
+  String get readerParagraphSpacing => 'Paragraph spacing';
+
+  @override
+  String get readerParagraphStyle => 'Paragraphs';
+
+  @override
+  String get readerFirstLineIndent => 'Indent';
+
+  @override
+  String get readerJustify => 'Justify';
 }

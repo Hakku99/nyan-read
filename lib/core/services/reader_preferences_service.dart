@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/nyan_colors.dart';
 import '../utils/layout_debouncer.dart';
+import 'reader_font_store.dart';
 
 /// Page turn interaction model.
 ///
@@ -80,6 +81,17 @@ class ReaderPreferencesService extends ChangeNotifier {
   /// When true the reading body uses Source Han Serif SC; otherwise Noto Sans SC.
   bool _useSerif = false;
 
+  // The user's own font: stored file (also its family) and display name.
+  String? _customFontFile;
+  String? _customFontName;
+  bool _useCustomFont = false;
+  bool _customFontLoaded = false;
+
+  double _marginOffset = 0;
+  double _paragraphSpacing = 0.6;
+  bool _firstLineIndent = false;
+  bool _justify = false;
+
   /// When false, the left-edge vertical drag gesture to adjust brightness is
   /// ignored (reduces accidental drags while still allowing sheet controls).
   bool _edgeBrightnessGestureEnabled = true;
@@ -107,6 +119,29 @@ class ReaderPreferencesService extends ChangeNotifier {
   double get followSystemOffset => _followSystemOffset;
 
   bool get useSerif => _useSerif;
+  double get marginOffset => _marginOffset;
+  double get paragraphSpacing => _paragraphSpacing;
+  bool get firstLineIndent => _firstLineIndent;
+  bool get justify => _justify;
+
+  /// Name of the imported font, or null when there is none to offer.
+  String? get customFontName => _customFontLoaded ? _customFontName : null;
+
+  /// Family to read in, or null for the built-in sans/serif choice.
+  String? get customFontFamily =>
+      _useCustomFont && _customFontLoaded ? _customFontFile : null;
+
+  /// Everything that moves lines on the page; compare to detect a reflow.
+  Object get textLayoutKey => (
+        _fontSize,
+        _lineHeight,
+        _useSerif,
+        customFontFamily,
+        _marginOffset,
+        _paragraphSpacing,
+        _firstLineIndent,
+        _justify,
+      );
   bool get keepScreenOn => _keepScreenOn;
   bool get edgeBrightnessGestureEnabled => _edgeBrightnessGestureEnabled;
 
@@ -125,6 +160,9 @@ class ReaderPreferencesService extends ChangeNotifier {
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
     _loadPreferences();
+    final font = _customFontFile;
+    // Before the first page is laid out, or it would reflow on arrival.
+    if (font != null) _customFontLoaded = await ReaderFontStore.load(font);
   }
 
   // 从持久化存储加载配置
@@ -162,6 +200,13 @@ class ReaderPreferencesService extends ChangeNotifier {
     _edgeBrightnessGestureEnabled =
         _prefs?.getBool('reader_edge_brightness_gesture_enabled') ?? true;
     _useSerif = _prefs?.getBool('reader_use_serif') ?? false;
+    _customFontFile = _prefs?.getString('reader_custom_font_file');
+    _customFontName = _prefs?.getString('reader_custom_font_name');
+    _useCustomFont = _prefs?.getBool('reader_use_custom_font') ?? false;
+    _marginOffset = _prefs?.getDouble('reader_margin_offset') ?? 0;
+    _paragraphSpacing = _prefs?.getDouble('reader_paragraph_spacing') ?? 0.6;
+    _firstLineIndent = _prefs?.getBool('reader_first_line_indent') ?? false;
+    _justify = _prefs?.getBool('reader_justify') ?? false;
     _keepScreenOn = _prefs?.getBool('reader_keep_screen_on') ?? true;
   }
 
@@ -292,9 +337,62 @@ class ReaderPreferencesService extends ChangeNotifier {
 
   // Set serif mode
   Future<void> setUseSerif(bool value) async {
-    if (_useSerif == value) return;
+    if (_useSerif == value && !_useCustomFont) return;
     _useSerif = value;
+    _useCustomFont = false;
     _schedulePrefWrite('reader_use_serif', value);
+    _schedulePrefWrite('reader_use_custom_font', false);
+    notifyListeners();
+  }
+
+  /// Reads in the imported font, if there is one.
+  Future<void> selectCustomFont() async {
+    if (_useCustomFont || !_customFontLoaded) return;
+    _useCustomFont = true;
+    _schedulePrefWrite('reader_use_custom_font', true);
+    notifyListeners();
+  }
+
+  /// Lets the user pick a font file and switches to it. Throws when the file
+  /// cannot be used; does nothing when they cancel.
+  Future<void> importCustomFont() async {
+    final font = await ReaderFontStore.import();
+    if (font == null || _disposed) return;
+    _customFontFile = font.file;
+    _customFontName = font.name;
+    _customFontLoaded = true;
+    _useCustomFont = true;
+    _schedulePrefWrite('reader_custom_font_file', font.file);
+    _schedulePrefWrite('reader_custom_font_name', font.name);
+    _schedulePrefWrite('reader_use_custom_font', true);
+    notifyListeners();
+  }
+
+  Future<void> setMarginOffset(double value) async {
+    if (_marginOffset == value) return;
+    _marginOffset = value;
+    _schedulePrefWrite('reader_margin_offset', value);
+    notifyListeners();
+  }
+
+  Future<void> setParagraphSpacing(double value) async {
+    if (_paragraphSpacing == value) return;
+    _paragraphSpacing = value;
+    _schedulePrefWrite('reader_paragraph_spacing', value);
+    notifyListeners();
+  }
+
+  Future<void> setFirstLineIndent(bool value) async {
+    if (_firstLineIndent == value) return;
+    _firstLineIndent = value;
+    _schedulePrefWrite('reader_first_line_indent', value);
+    notifyListeners();
+  }
+
+  Future<void> setJustify(bool value) async {
+    if (_justify == value) return;
+    _justify = value;
+    _schedulePrefWrite('reader_justify', value);
     notifyListeners();
   }
 
@@ -309,6 +407,11 @@ class ReaderPreferencesService extends ChangeNotifier {
     _warmth = 0.0;
     _followSystemOffset = 0.0;
     _useSerif = false;
+    _useCustomFont = false;
+    _marginOffset = 0;
+    _paragraphSpacing = 0.6;
+    _firstLineIndent = false;
+    _justify = false;
 
     // Reset is an atomic user-intent: drop any in-flight continuous-slider
     // writes so we don't resurrect them half a second later, then persist
@@ -328,6 +431,15 @@ class ReaderPreferencesService extends ChangeNotifier {
       await prefs.setDouble('reader_warmth', 0.0);
       await prefs.setDouble('reader_follow_system_offset', 0.0);
       await prefs.setBool('reader_use_serif', false);
+      for (final key in const [
+        'reader_use_custom_font',
+        'reader_margin_offset',
+        'reader_paragraph_spacing',
+        'reader_first_line_indent',
+        'reader_justify',
+      ]) {
+        await prefs.remove(key);
+      }
     }
 
     notifyListeners();
