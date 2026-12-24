@@ -247,7 +247,7 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
                                     left: NyanSpacing.space4,
                                   ),
                                   child: Tooltip(
-                                    message: 'Source file missing',
+                                    message: AppLocalizations.of(context)!.fileNotFound,
                                     child: Icon(
                                       NyanIcons.warning,
                                       size: 14,

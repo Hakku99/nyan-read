@@ -799,5 +799,9 @@
   },
   "readerSearchNone": "Not found in this book.",
   "readerSearchNonePdf": "Not found. Scanned PDFs contain pictures, not text, and cannot be searched.",
-  "readerSearchFailed": "Search failed. Please try again."
+  "readerSearchFailed": "Search failed. Please try again.",
+  "languageTraditionalHint": "Chinese · Traditional",
+  "pinUnlockBiometrics": "Unlock with biometrics",
+  "previousChapter": "Previous chapter",
+  "nextChapter": "Next chapter"
 }

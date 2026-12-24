@@ -775,5 +775,9 @@
   },
   "readerSearchNone": "书中没有找到。",
   "readerSearchNonePdf": "没有找到。扫描版 PDF 只有图片没有文字，无法搜索。",
-  "readerSearchFailed": "搜索失败，请重试。"
+  "readerSearchFailed": "搜索失败，请重试。",
+  "languageTraditionalHint": "中文 · 繁体中文",
+  "pinUnlockBiometrics": "使用生物识别解锁",
+  "previousChapter": "上一章",
+  "nextChapter": "下一章"
 }

@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nyan_read/core/services/language_manager.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -312,9 +313,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           leadingIcon: NyanIcons.language,
                           title: loc.language,
                           subtitle:
-                              languageManager.locale.languageCode == 'zh'
-                                  ? '中文'
-                                  : 'English',
+                              _languageNames[languageManager.locale] ??
+                                  'English',
                           showChevron: true,
                           onTap: () =>
                               _pickLanguage(context, languageManager, loc),
@@ -509,6 +509,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     if (preset != null) await themeManager.setPreset(preset);
   }
 
+  /// Each language in its own script. Spec: English first, then 中文.
+  static final _languageNames = {
+    const Locale('en'): 'English',
+    const Locale('zh'): '简体中文',
+    LanguageManager.traditionalChinese: '繁體中文',
+  };
+
   Future<void> _pickLanguage(
     BuildContext context,
     dynamic languageManager,
@@ -519,17 +526,16 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       title: loc.language,
       subtitle: loc.languageSubtitle,
       options: [
-        // Spec: English first, then 中文.
-        NyanOptionItem(
-          value: const Locale('en'),
-          label: 'English',
-          hint: loc.languageEnglishHint,
-        ),
-        NyanOptionItem(
-          value: const Locale('zh'),
-          label: '中文',
-          hint: loc.languageChineseHint,
-        ),
+        for (final (locale, hint) in [
+          (const Locale('en'), loc.languageEnglishHint),
+          (const Locale('zh'), loc.languageChineseHint),
+          (LanguageManager.traditionalChinese, loc.languageTraditionalHint),
+        ])
+          NyanOptionItem(
+            value: locale,
+            label: _languageNames[locale]!,
+            hint: hint,
+          ),
       ],
       currentValue: languageManager.locale,
     );

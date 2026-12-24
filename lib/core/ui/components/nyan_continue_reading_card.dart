@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../models/book.dart';
 import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_shadows.dart';
@@ -19,7 +20,7 @@ import '../../theme/theme_presets.dart';
 class NyanContinueReadingCard extends StatelessWidget {
   final Book book;
   final VoidCallback? onContinue;
-  final String buttonLabel;
+  final String? buttonLabel;
   final bool collapsed;
   final VoidCallback? onToggleCollapse;
 
@@ -31,7 +32,7 @@ class NyanContinueReadingCard extends StatelessWidget {
     super.key,
     required this.book,
     this.onContinue,
-    this.buttonLabel = 'Continue Reading',
+    this.buttonLabel,
     this.collapsed = false,
     this.onToggleCollapse,
     this.progressLabel,
@@ -96,7 +97,7 @@ class NyanContinueReadingCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Continue Reading',
+                    AppLocalizations.of(context)!.continueReading,
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
                       fontSize: 11,
@@ -265,7 +266,8 @@ class NyanContinueReadingCard extends StatelessWidget {
           const SizedBox(height: NyanSpacing.space12),
           // Full-width CTA
           NyanPrimaryButton(
-            label: buttonLabel,
+            label: buttonLabel ??
+                AppLocalizations.of(context)!.continueReading,
             onPressed: onContinue,
             icon: const Icon(NyanIcons.book, size: 17),
             expanded: true,

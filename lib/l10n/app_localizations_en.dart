@@ -1499,4 +1499,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerSearchFailed => 'Search failed. Please try again.';
+
+  @override
+  String get languageTraditionalHint => 'Chinese · Traditional';
+
+  @override
+  String get pinUnlockBiometrics => 'Unlock with biometrics';
+
+  @override
+  String get previousChapter => 'Previous chapter';
+
+  @override
+  String get nextChapter => 'Next chapter';
 }

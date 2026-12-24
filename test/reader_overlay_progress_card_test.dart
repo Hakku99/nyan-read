@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
@@ -9,6 +10,8 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: themePresets[ThemePreset.creamLight]!.themeData,
         home: Scaffold(
           body: Center(
@@ -35,6 +38,8 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: themePresets[ThemePreset.creamLight]!.themeData,
         home: Scaffold(
           body: Center(
@@ -61,6 +66,8 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: themePresets[ThemePreset.creamLight]!.themeData,
         home: Scaffold(
           body: Center(

@@ -2464,7 +2464,7 @@ class _ShelfToolbarDelegate extends SliverPersistentHeaderDelegate {
               children: [
                 NyanSquareActionButton(
                   icon: NyanIcons.search,
-                  tooltip: 'Search',
+                  tooltip: AppLocalizations.of(context)!.selectionSearch,
                   onPressed: onSearch,
                 ),
                 const SizedBox(width: 6),

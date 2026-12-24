@@ -1396,4 +1396,1422 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerSearchFailed => '搜索失败，请重试。';
+
+  @override
+  String get languageTraditionalHint => '中文 · 繁体中文';
+
+  @override
+  String get pinUnlockBiometrics => '使用生物识别解锁';
+
+  @override
+  String get previousChapter => '上一章';
+
+  @override
+  String get nextChapter => '下一章';
+}
+
+/// The translations for Chinese, using the Han script (`zh_Hant`).
+class AppLocalizationsZhHant extends AppLocalizationsZh {
+  AppLocalizationsZhHant() : super('zh_Hant');
+
+  @override
+  String get settingsTitle => '設定';
+
+  @override
+  String get appearance => '外觀';
+
+  @override
+  String get themePreset => '主題';
+
+  @override
+  String get themePresetSubtitle => '閱讀時的 Nyan Read 外觀';
+
+  @override
+  String get readingSettings => '閱讀設定';
+
+  @override
+  String get reading => '閱讀';
+
+  @override
+  String get readerQuickProgressSubtitle => '章節跳轉與閱讀位置';
+
+  @override
+  String get readerQuickToolsSubtitle => '書籤、筆記與完整設定';
+
+  @override
+  String get readerQuickOpenFullSettings => '全部設定';
+
+  @override
+  String get readerMenuBackToQuick => '快捷';
+
+  @override
+  String get readerEdgeBrightnessOn => '左緣滑動調亮：開';
+
+  @override
+  String get readerEdgeBrightnessOff => '左緣滑動調亮：關';
+
+  @override
+  String get pageTurnMode => '翻頁模式';
+
+  @override
+  String get pageTurnModeSubtitle => '閱讀時翻頁的方向';
+
+  @override
+  String get pageTurnModeTap => '點選翻頁';
+
+  @override
+  String get pageTurnModeSwipe => '滑動翻頁';
+
+  @override
+  String get pageTurnModeDisabled => '停用翻頁';
+
+  @override
+  String get pageTurnModeLeftRight => '左右翻頁';
+
+  @override
+  String get pageTurnModeUpDown => '上下翻頁';
+
+  @override
+  String get pageTurnTap => '點選';
+
+  @override
+  String get pageTurnSwipe => '滑動';
+
+  @override
+  String get pageTurnDisabled => '停用';
+
+  @override
+  String get readerFontFamily => '字型';
+
+  @override
+  String get readerFontFamilySans => '無襯線';
+
+  @override
+  String get readerFontFamilySerif => '襯線';
+
+  @override
+  String get pageAnimation => '翻頁動畫';
+
+  @override
+  String get pageAnimationFade => '方向性淡入過渡';
+
+  @override
+  String get pageAnimationPaper => '模擬紙張效果';
+
+  @override
+  String get pageAnimationNone => '無動畫';
+
+  @override
+  String get pageAnimFade => '方向淡入';
+
+  @override
+  String get pageAnimPaper => '模擬';
+
+  @override
+  String get pageAnimNone => '無';
+
+  @override
+  String get readingReminder => '休息提醒';
+
+  @override
+  String get readingReminderSubtitle => '提示我稍作休息';
+
+  @override
+  String get reminderInterval => '休息間隔';
+
+  @override
+  String get reminderIntervalSubtitle => '閱讀多久後提醒你休息。';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '$minutes 分鐘';
+  }
+
+  @override
+  String get reminderEvery15min => '每 15 分鐘';
+
+  @override
+  String get reminderEvery30min => '每 30 分鐘';
+
+  @override
+  String get reminderEvery45min => '每 45 分鐘';
+
+  @override
+  String get reminderEveryHour => '每小時';
+
+  @override
+  String get reminderEvery90min => '每 90 分鐘';
+
+  @override
+  String get dataManagement => '資料管理';
+
+  @override
+  String get deleteFilesOnRemove => '刪除時移除檔案';
+
+  @override
+  String get deleteFilesOnRemoveSubtitle => '刪除書籍時一併移除原始檔案';
+
+  @override
+  String get lockPrivateShelf => '鎖定私密書架';
+
+  @override
+  String get tts => 'TTS (語音朗讀)';
+
+  @override
+  String get ads => '廣告';
+
+  @override
+  String get adsSubtitle => '顯示廣告 (免費版)';
+
+  @override
+  String get upgradeToPro => '升級到專業版';
+
+  @override
+  String get upgradeToProSubtitle => '解鎖私密書架等專業功能';
+
+  @override
+  String get pro => '專業版';
+
+  @override
+  String get admin => '管理';
+
+  @override
+  String get adminPanelSubtitle => '功能開關與隱私控制';
+
+  @override
+  String get about => '關於';
+
+  @override
+  String get lockPrivacyShelfSubtitle => '需要 PIN 碼才能開啟';
+
+  @override
+  String get adminPanel => '管理面板';
+
+  @override
+  String get adminPanelTitle => '管理面板';
+
+  @override
+  String get adminPanelModeSection => '模式';
+
+  @override
+  String get adminProModeEnabled => '啟用專業模式';
+
+  @override
+  String get adminProModeSubtitle => '解鎖本次執行期間的全部專業功能。';
+
+  @override
+  String get adminForceUnlockPrivacyShelf => '強制解鎖私密書架';
+
+  @override
+  String get adminForceUnlockPrivacyShelfSubtitle => '跳過本次執行期間的 PIN 驗證。';
+
+  @override
+  String get adminForceProNudge => '強制展示專業版引導';
+
+  @override
+  String get adminForceProNudgeSubtitle => '在廣告位顯示升級專業版的卡片。';
+
+  @override
+  String get adminFeatureFlagsSection => '功能開關';
+
+  @override
+  String get adminStateOn => '開啟';
+
+  @override
+  String get adminStateOff => '關閉';
+
+  @override
+  String get adminPanelHintTitle => '僅供測試';
+
+  @override
+  String get adminPanelHintSubtitle => '此處更改僅影響本次執行期間，重新啟動應用程式即可恢復預設。';
+
+  @override
+  String get language => '語言';
+
+  @override
+  String get languageSubtitle => '應用程式介面語言';
+
+  @override
+  String get bookDetails => '書籍詳情';
+
+  @override
+  String get bookDetailsOverviewSection => '概覽';
+
+  @override
+  String get bookDetailsSourceSection => '來源';
+
+  @override
+  String get originalPath => '原始路徑';
+
+  @override
+  String get unknownAuthor => '未署名';
+
+  @override
+  String get readyToStart => '準備開始';
+
+  @override
+  String get title => '標題';
+
+  @override
+  String get author => '作者';
+
+  @override
+  String get format => '格式';
+
+  @override
+  String get bookFormatEpub => 'EPUB';
+
+  @override
+  String get bookFormatTxt => 'TXT';
+
+  @override
+  String get bookFormatPdf => 'PDF';
+
+  @override
+  String get privacy => '隱私';
+
+  @override
+  String get privateShelf => '隱私書架';
+
+  @override
+  String get publicShelf => '公開書架';
+
+  @override
+  String get readingProgress => '閱讀進度';
+
+  @override
+  String get added => '加入時間';
+
+  @override
+  String get lastRead => '最後閱讀';
+
+  @override
+  String get lastOpened => '上次開啟';
+
+  @override
+  String get bookDetailsSourceSummaryDownloads => '儲存於下載目錄';
+
+  @override
+  String get bookDetailsSourceSummaryImported => '匯入的檔案';
+
+  @override
+  String get bookDetailsFullTitle => '完整書名';
+
+  @override
+  String get fileLocation => '檔案位置';
+
+  @override
+  String get startReading => '開始閱讀';
+
+  @override
+  String get continueReading => '繼續閱讀';
+
+  @override
+  String get copyPath => '複製路徑';
+
+  @override
+  String get filePathCopied => '檔案路徑已複製到剪貼簿';
+
+  @override
+  String get selectionCopy => '複製';
+
+  @override
+  String get selectionSearch => '搜尋';
+
+  @override
+  String get copiedToClipboard => '已複製到剪貼簿';
+
+  @override
+  String get couldNotOpenBrowserSearchCopied => '無法開啟瀏覽器，搜尋連結已複製';
+
+  @override
+  String get fileExists => '檔案存在';
+
+  @override
+  String get fileNotFound => '檔案未找到';
+
+  @override
+  String get fileUnavailableCta => '檔案不可用';
+
+  @override
+  String get bookSourceUnavailableNotice =>
+      '這本書的原始檔案可能已被移動、重新命名、刪除，或存取授權已失效。重新匯入同一個檔案即可恢復，閱讀進度和筆記不會丟失。';
+
+  @override
+  String get unknown => '未知';
+
+  @override
+  String get never => '從未';
+
+  @override
+  String get backToBookshelf => '返回書架';
+
+  @override
+  String get retry => '重試';
+
+  @override
+  String get reportToDeveloper => '回報給開發者';
+
+  @override
+  String get showTechnicalDetails => '顯示技術細節';
+
+  @override
+  String get hideTechnicalDetails => '隱藏技術細節';
+
+  @override
+  String get couldNotLaunchEmail => '無法啟動郵件應用程式';
+
+  @override
+  String failedToOpenEmail(String error) {
+    return '開啟郵件失敗: $error';
+  }
+
+  @override
+  String get addNote => '新增筆記';
+
+  @override
+  String get editNote => '編輯筆記';
+
+  @override
+  String get addNoteHint => '寫點什麼…';
+
+  @override
+  String get deleteNote => '刪除筆記';
+
+  @override
+  String get delete => '刪除';
+
+  @override
+  String get remove => '移出';
+
+  @override
+  String get undo => '復原';
+
+  @override
+  String get export => '匯出';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get save => '儲存';
+
+  @override
+  String get selected => '已選擇';
+
+  @override
+  String get viewDetails => '檢視詳情';
+
+  @override
+  String get moveToPublic => '設為公開';
+
+  @override
+  String get moveToPrivate => '設為私密';
+
+  @override
+  String get selectAll => '全選';
+
+  @override
+  String get deselectAll => '取消全選';
+
+  @override
+  String get appTitle => 'Nyan Read ฅ^•ﻌ•^ฅ';
+
+  @override
+  String get enjoyReading => '享受閱讀時光';
+
+  @override
+  String get bookshelf => '書架';
+
+  @override
+  String get listView => '列表檢視';
+
+  @override
+  String get gridView => '網格檢視';
+
+  @override
+  String get sort => '排序';
+
+  @override
+  String get sortBy => '排序方式';
+
+  @override
+  String get sortShelfBy => '書架排序';
+
+  @override
+  String get sortOrderAsc => '升序';
+
+  @override
+  String get sortOrderDesc => '降序';
+
+  @override
+  String get lastReadAsc => '最近閱讀升序';
+
+  @override
+  String get lastReadDesc => '最近閱讀降序';
+
+  @override
+  String get addedAsc => '加入時間升序';
+
+  @override
+  String get addedDesc => '加入時間降序';
+
+  @override
+  String get titleAsc => '書名升序';
+
+  @override
+  String get titleDesc => '書名降序';
+
+  @override
+  String get sortLastReadAscSub => '最早開啟的在前';
+
+  @override
+  String get sortLastReadDescSub => '最近開啟的在前';
+
+  @override
+  String get sortTitleAscSub => 'A → Z';
+
+  @override
+  String get sortTitleDescSub => 'Z → A';
+
+  @override
+  String get sortAddedAscSub => '最早新增的在前';
+
+  @override
+  String get sortAddedDescSub => '最近加入的在前';
+
+  @override
+  String get lockPrivacyShelf => '鎖定隱私書架';
+
+  @override
+  String get unlockPrivacyShelf => '解鎖隱私書架';
+
+  @override
+  String deleteBooksTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '刪除 $count 本書？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get actionCannotBeUndone => '閱讀進度、書籤及筆記將一併刪除，裝置上的原始檔案保留不變。';
+
+  @override
+  String deleteBooksButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '刪除 $count 本書',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alsoDeleteLocalFiles => '同時刪除本機檔案';
+
+  @override
+  String get alsoDeleteFilesFromDevice => '同時刪除裝置上的檔案';
+
+  @override
+  String get alsoDeleteFilesFromDeviceDesc => '原始 EPUB/PDF 檔案將被永久刪除，而不只是移出書架。';
+
+  @override
+  String get deleteButton => '刪除';
+
+  @override
+  String deletedBooks(int count) {
+    return '已移出 $count 本書';
+  }
+
+  @override
+  String movedBooks(int count, String shelf) {
+    return '已將 $count 本書移至$shelf書架';
+  }
+
+  @override
+  String get emptyPrivateShelf => '這個私密空間還是空的。\n在公開書架選擇書籍，點選鎖定圖示即可移動到這裡。';
+
+  @override
+  String get emptyShelfInstructions => '你的書架還是空的！\n點選下方的 + 按鈕匯入書籍。';
+
+  @override
+  String get importFiles => '匯入檔案';
+
+  @override
+  String get importBooksTitle => '匯入書籍';
+
+  @override
+  String get importBooksSubtitle => '繼續向書架新增書籍。';
+
+  @override
+  String get importBooksEmptySubtitle => '匯入第一本書，開始閱讀。';
+
+  @override
+  String get importFilesSubtitle => '瀏覽並開啟 .txt、.epub 或 .pdf 檔案';
+
+  @override
+  String get addLibraryFolder => '新增書庫資料夾';
+
+  @override
+  String get addLibraryFolderSubtitle => '引用資料夾內的全部書籍，不複製檔案';
+
+  @override
+  String get libraryFolderEmpty => '該資料夾裡沒有找到 TXT/EPUB/PDF 檔案';
+
+  @override
+  String get shelfFilterAll => '全部';
+
+  @override
+  String get shelfFilterReading => '閱讀中';
+
+  @override
+  String get shelfFilterUnread => '未讀';
+
+  @override
+  String get shelfFilterNoMatches => '該篩選下尚無書籍';
+
+  @override
+  String get supportedFormats => '支援的格式';
+
+  @override
+  String get supportedFormatsSubtitle => '純文字、電子書和文件檔案。';
+
+  @override
+  String get supportedFormatsDescription =>
+      'Nyan Read 目前支援從裝置中匯入 TXT、EPUB 和 PDF 檔案。';
+
+  @override
+  String get importingBooksTitle => '匯入中';
+
+  @override
+  String get importingBooksSubtitle => '正在把書放進書架…';
+
+  @override
+  String importingBooksProgress(int current, int total) {
+    return '正在匯入 $current / $total';
+  }
+
+  @override
+  String get importCancelled => '已取消匯入';
+
+  @override
+  String importedBooks(int count, String shelf) {
+    return '已匯入 $count 本書';
+  }
+
+  @override
+  String get emptyShelfMessage => '這裡空空如也，匯入一本書吧？';
+
+  @override
+  String get privacyShelfLocked => '隱私書架已鎖定';
+
+  @override
+  String get setPrivacyPassword => '設定隱私密碼';
+
+  @override
+  String get password => '密碼';
+
+  @override
+  String get confirmPassword => '確認密碼';
+
+  @override
+  String get passwordsDoNotMatch => '兩次密碼不一致';
+
+  @override
+  String get unlockPrivacyShelfTitle => '解鎖隱私書架';
+
+  @override
+  String get invalidPassword => '密碼錯誤';
+
+  @override
+  String get unlock => '解鎖';
+
+  @override
+  String get pinEyebrow => '隱私書架';
+
+  @override
+  String get pinEnter => '輸入 PIN 碼';
+
+  @override
+  String get pinSet => '設定 PIN 碼';
+
+  @override
+  String get pinConfirm => '確認 PIN 碼';
+
+  @override
+  String get pinSubtitleVerify => '輸入 PIN 碼以開啟隱私書架。';
+
+  @override
+  String get pinSubtitleSetup => '設定一個 4 位數字 PIN 碼，保護您的隱私書架。';
+
+  @override
+  String get pinSubtitleConfirm => '再次輸入 PIN 碼以確認。';
+
+  @override
+  String get pinMismatch => '兩次 PIN 不一致，請重試';
+
+  @override
+  String get pinIncorrect => 'PIN 碼錯誤，請重試。';
+
+  @override
+  String pinTemporarilyLocked(int seconds) {
+    return 'PIN 碼暫時鎖定，請在 $seconds 秒後重試。';
+  }
+
+  @override
+  String get pinVerificationUnavailable => '無法驗證 PIN 碼，請重試。';
+
+  @override
+  String get pinForgot => '忘記 PIN？';
+
+  @override
+  String get pinStoredDeviceOnly => '僅儲存在此裝置上';
+
+  @override
+  String get pinBiometricReason => '驗證您的身份以開啟隱私書架。';
+
+  @override
+  String get pinForgotDeviceReason => '驗證您的身份以重設隱私書架 PIN。';
+
+  @override
+  String get pinDeviceAuthUnavailable => '裝置驗證暫時不可用。';
+
+  @override
+  String get pinForgotSheetTitle => '忘記 PIN？';
+
+  @override
+  String get pinForgotSheetBody => '選擇找回隱私書架的方式。';
+
+  @override
+  String get pinForgotVerifyTitle => '使用裝置鎖驗證';
+
+  @override
+  String get pinForgotVerifySubtitle => '透過指紋、臉部或手機螢幕鎖定驗證後設定新 PIN，私密書籍會完整保留。';
+
+  @override
+  String get pinForgotEraseTitle => '清空隱私書架';
+
+  @override
+  String get pinForgotEraseSubtitle => '刪除所有私密書籍，並重新設定 PIN。';
+
+  @override
+  String get pinEraseConfirmTitle => '清空隱私書架？';
+
+  @override
+  String get pinEraseConfirmBody => '所有私密書籍及其閱讀進度、書籤和劃線都會被刪除，且無法恢復。公開書架不受影響。';
+
+  @override
+  String get pinEraseConfirmAction => '清空';
+
+  @override
+  String get pinEraseDone => '隱私書架已清空';
+
+  @override
+  String get pinEraseDoneDesc => '下次開啟時可以設定新的 PIN。';
+
+  @override
+  String get pinEraseFailed => '無法清空隱私書架，PIN 保持不變。';
+
+  @override
+  String get fontSize => '字型大小';
+
+  @override
+  String get lineHeight => '行高';
+
+  @override
+  String get themeCream => '奶油';
+
+  @override
+  String get themeSepia => '棕褐';
+
+  @override
+  String get themeSumi => '墨色';
+
+  @override
+  String get themeCharcoal => '炭黑';
+
+  @override
+  String get readerMenuDisplay => '顯示';
+
+  @override
+  String get readerMenuText => '文字';
+
+  @override
+  String get readerMenuTheme => '主題';
+
+  @override
+  String get readingTheme => '閱讀主題';
+
+  @override
+  String get readerBackgroundFollowsTheme => '跟隨應用程式主題';
+
+  @override
+  String readerSheetProgressSubtitle(String percent) {
+    return '閱讀進度 $percent';
+  }
+
+  @override
+  String get readerBrightness => '亮度';
+
+  @override
+  String get readerSoftwareDimModeActive => '已進入螢幕調暗模式';
+
+  @override
+  String get readerBrightnessHint => '調整閱讀光線';
+
+  @override
+  String get readerWarmth => '暖色溫';
+
+  @override
+  String get readerWarmthHint => '降低夜間刺眼感';
+
+  @override
+  String get readerFollowSystemBrightness => '跟隨系統亮度';
+
+  @override
+  String get readerAutoBrightness => '自動';
+
+  @override
+  String get readerBrightnessFollowingSystem => '跟隨系統亮度';
+
+  @override
+  String get readerTypographyFineTune => '精細調整';
+
+  @override
+  String get readerTypographyFineTuneSubtitle => '字型大小與行高';
+
+  @override
+  String get readerFontSizeHint => '調大或調小';
+
+  @override
+  String get readerLineHeightHint => '調整閱讀節奏';
+
+  @override
+  String get readerBrightnessDim => '暗';
+
+  @override
+  String get readerBrightnessNormal => '正常';
+
+  @override
+  String get readerBrightnessBright => '亮';
+
+  @override
+  String get readerWarmthLow => '低';
+
+  @override
+  String get readerWarmthMedium => '中';
+
+  @override
+  String get readerWarmthHigh => '高';
+
+  @override
+  String get readerTypographyCompact => '緊湊';
+
+  @override
+  String get readerTypographyStandard => '標準';
+
+  @override
+  String get readerTypographyComfortable => '舒展';
+
+  @override
+  String get readerTypographyPreviewSample => '春日和風，紙頁輕響，閱讀讓時間慢下來。';
+
+  @override
+  String readerResetSection(String section) {
+    return '重設$section';
+  }
+
+  @override
+  String get readerResetAppearance => '恢復預設';
+
+  @override
+  String get readerResetAppearanceHint => '字型、行距、主題、暖色溫與亮度模式';
+
+  @override
+  String get readerResetCurrentTab => '重設本頁';
+
+  @override
+  String get readerResetCurrentTabHint => '僅恢復目前分頁';
+
+  @override
+  String get readerResetAll => '全部重設';
+
+  @override
+  String get readerResetAllConfirmTitle => '要重設全部閱讀外觀嗎？';
+
+  @override
+  String get readerResetAllConfirmMessage => '將恢復字型、行距、主題、暖色溫與亮度的預設設定。';
+
+  @override
+  String get readerResetAllConfirmAction => '全部重設';
+
+  @override
+  String get tableOfContents => '目錄';
+
+  @override
+  String readerSettingsProgressHint(Object pct) {
+    return '閱讀進度 $pct%';
+  }
+
+  @override
+  String chapterOfCount(int current, int total) {
+    return '第 $current 章 / 共 $total 章';
+  }
+
+  @override
+  String get readerDockChapters => '目錄';
+
+  @override
+  String get readerDockHighlights => '劃線';
+
+  @override
+  String get jumpToCurrentChapter => '定位目前章節';
+
+  @override
+  String chapterListProgressLabel(int current, int total) {
+    return '已讀 $current / $total 章';
+  }
+
+  @override
+  String get addBookmark => '新增書籤';
+
+  @override
+  String get bookmarks => '書籤';
+
+  @override
+  String get highlightsAndNotes => '劃線與筆記';
+
+  @override
+  String allBooksInLibrary(int count) {
+    return '所有書籍已在書庫中（已跳過 $count 個重複項）。';
+  }
+
+  @override
+  String duplicatesSkipped(int count) {
+    return '已跳過 $count 個重複項。';
+  }
+
+  @override
+  String booksRelinked(int count) {
+    return '已重新關聯 $count 本書';
+  }
+
+  @override
+  String get importGrantWarningTitle => '已授權的檔案較多';
+
+  @override
+  String importGrantWarningBody(int count) {
+    return 'Android 只會保留有限數量的單檔案授權，目前已有 $count 個。繼續逐個匯入可能導致較早匯入的書無法開啟。匯入資料夾只佔用一個授權，即可覆蓋其中所有書。';
+  }
+
+  @override
+  String get importGrantWarningUseFolder => '匯入資料夾';
+
+  @override
+  String get importGrantWarningContinue => '仍要繼續';
+
+  @override
+  String get noChaptersDetected => '未偵測到章節';
+
+  @override
+  String chapterCount(int count) {
+    return '$count 章';
+  }
+
+  @override
+  String chapterName(int index) {
+    return '第 $index 章';
+  }
+
+  @override
+  String pdfPageStart(int page) {
+    return '第 $page 頁';
+  }
+
+  @override
+  String bookmarksTitle(int count) {
+    return '書籤 ($count)';
+  }
+
+  @override
+  String bookmarksSavedCount(int count) {
+    return '已存 $count 個';
+  }
+
+  @override
+  String get noBookmarksYet => '尚無書籤';
+
+  @override
+  String get bookmarkContextTitle => '閱讀痕跡';
+
+  @override
+  String get bookmarkContextDescription => '點開片段返回原文，左滑即可刪除。';
+
+  @override
+  String get bookmarkEmptyDescription => '想重溫的段落，會留在這裡。';
+
+  @override
+  String get bookmarkEmptyHint => '閱讀時輕點書籤即可儲存';
+
+  @override
+  String get bookmarkNoteTag => '有筆記';
+
+  @override
+  String bookmarkName(int index) {
+    return '書籤 #$index';
+  }
+
+  @override
+  String failedToDeleteBookmark(String error) {
+    return '刪除書籤失敗：$error';
+  }
+
+  @override
+  String get bookmarkAdded => '已新增書籤';
+
+  @override
+  String notesAndHighlightsTitle(int count) {
+    return '筆記與劃線 ($count)';
+  }
+
+  @override
+  String get noHighlightsYet => '尚無劃線';
+
+  @override
+  String highlightsCount(int count) {
+    return '$count 條劃線';
+  }
+
+  @override
+  String get failedToLoadBookmarks => '無法載入書籤';
+
+  @override
+  String get failedToLoadHighlights => '無法載入劃線';
+
+  @override
+  String get failedToLoadHint => '讀取本機資料失敗，請重試。';
+
+  @override
+  String failedToSaveNote(String error) {
+    return '儲存筆記失敗：$error';
+  }
+
+  @override
+  String get longPressToCreateHighlight => '長按文字建立劃線';
+
+  @override
+  String highlightName(int index) {
+    return '劃線 #$index';
+  }
+
+  @override
+  String paragraphIndex(int index) {
+    return '段落 $index';
+  }
+
+  @override
+  String get themeCreamLight => '奶油白';
+
+  @override
+  String get themeCreamLightHint => '溫暖紙感，預設';
+
+  @override
+  String get themeSumiDark => '墨色黑';
+
+  @override
+  String get themeSumiDarkHint => '深夜護眼';
+
+  @override
+  String get themeMatchSystem => '跟隨系統';
+
+  @override
+  String get themeMatchSystemHint => '隨裝置深色模式切換';
+
+  @override
+  String get pageTurnLeftRight => '左右翻頁';
+
+  @override
+  String get pageTurnLeftRightHint => '水平翻頁';
+
+  @override
+  String get pageTurnUpDown => '上下翻頁';
+
+  @override
+  String get pageTurnUpDownHint => '垂直翻頁';
+
+  @override
+  String get languageEnglishHint => 'English';
+
+  @override
+  String get languageChineseHint => '中文 · 簡體中文';
+
+  @override
+  String get timeToday => '今天';
+
+  @override
+  String get timeYesterday => '昨天';
+
+  @override
+  String get timeThreeDaysAgo => '3天前';
+
+  @override
+  String get timeSevenDaysAgo => '7天前';
+
+  @override
+  String get timeLongAgo => '很久以前';
+
+  @override
+  String get neverRead => '從未閱讀';
+
+  @override
+  String get errorFileNotFoundTitle => '這本書迷路了';
+
+  @override
+  String get errorFileNotFoundBody =>
+      '找不到原始檔案——它可能已被移動、刪除，或存取授權已失效。重新匯入同一個檔案即可恢復，閱讀進度和筆記不會丟失。';
+
+  @override
+  String get errorUnsupportedFormatTitle => 'Nyan 還不能讀取這種格式';
+
+  @override
+  String get errorUnsupportedFormatBody => '暫不支援該檔案類型。';
+
+  @override
+  String get errorParseFailedTitle => '書頁像是黏在一起了';
+
+  @override
+  String get errorParseFailedBody => '無法開啟此檔案，它可能已損壞。';
+
+  @override
+  String get errorUnknownTitle => '出了點問題';
+
+  @override
+  String get errorUnknownBody => '發生了意外錯誤，請稍後再試。';
+
+  @override
+  String get emptyShelfTitle => '書架正在等待新的故事';
+
+  @override
+  String get emptyShelfSubtitle => '匯入一本書開始閱讀';
+
+  @override
+  String get exportData => '匯出閱讀記錄';
+
+  @override
+  String get exportDataSubtitle => '進度、書籤和筆記，不含書籍檔案';
+
+  @override
+  String get exportDataSheetSubtitle => '選擇閱讀記錄的儲存方式，不含書籍檔案';
+
+  @override
+  String get saveToDevice => '儲存到裝置';
+
+  @override
+  String get saveToDeviceSubtitle => '將 JSON 備份儲存到檔案';
+
+  @override
+  String get shareVia => '分享...';
+
+  @override
+  String get shareViaSubtitle => '透過 Gmail、Drive 等應用程式傳送';
+
+  @override
+  String get importData => '匯入閱讀記錄';
+
+  @override
+  String get importDataSubtitle => '恢復進度、書籤和筆記；需先匯入書籍檔案';
+
+  @override
+  String importSuccess(int count) {
+    return '成功恢復 $count 本書！';
+  }
+
+  @override
+  String importUnmatchedNote(int count) {
+    return '另有 $count 本在本機找不到對應的書。';
+  }
+
+  @override
+  String get importMovedToPrivateNote => '部分已按備份放入私密書架。';
+
+  @override
+  String importNoLocalBooks(int count) {
+    return '備份中的 $count 本書在本機找不到，請先匯入書籍檔案，再重新匯入閱讀記錄。';
+  }
+
+  @override
+  String get importNothingRestored => '沒有可恢復的內容：沒有相符的書，或本機進度較新。';
+
+  @override
+  String importFailed(String error) {
+    return '匯入失敗：$error';
+  }
+
+  @override
+  String importNothingSucceeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所選的 $count 個檔案都未能匯入。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readerNoContentLoaded => '沒有可顯示的內容';
+
+  @override
+  String get readerImageDefaultAlt => '圖片';
+
+  @override
+  String readerImageUnavailable(String alt) {
+    return '[$alt不可用]';
+  }
+
+  @override
+  String readerImageRemoteBlocked(String alt) {
+    return '[已攔截網路圖片：$alt]';
+  }
+
+  @override
+  String readerImageUnsupportedSource(String alt) {
+    return '[不支援的圖片來源：$alt]';
+  }
+
+  @override
+  String readerImageLoadFailed(String alt) {
+    return '[$alt載入失敗]';
+  }
+
+  @override
+  String get exportSaved => '匯出已儲存到裝置';
+
+  @override
+  String exportFailed(String error) {
+    return '匯出失敗：$error';
+  }
+
+  @override
+  String get searchHint => '搜尋書名或作者';
+
+  @override
+  String get searchRecent => '最近';
+
+  @override
+  String get searchPrivateNotSaved => '私密書架中的搜尋不會被儲存。';
+
+  @override
+  String get searchClear => '清除';
+
+  @override
+  String searchResultCount(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '找到 $count 條「$query」的結果',
+      one: '找到 $count 條「$query」的結果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String searchNoMatchTitle(String query) {
+    return '沒有相符「$query」的書籍';
+  }
+
+  @override
+  String get searchNoMatchSubtitle => '換個書名或作者名試試。';
+
+  @override
+  String filesNotDeleted(int count) {
+    return '有 $count 個檔案無法刪除，請手動刪除';
+  }
+
+  @override
+  String errorDeletingBooks(String error) {
+    return '刪除書籍失敗：$error';
+  }
+
+  @override
+  String undoFailed(String error) {
+    return '復原失敗：$error';
+  }
+
+  @override
+  String errorMovingBooks(String error) {
+    return '移動書籍失敗：$error';
+  }
+
+  @override
+  String get timeEarlier => '更早';
+
+  @override
+  String notesBookSubtitle(String title) {
+    return '《$title》';
+  }
+
+  @override
+  String get notesContextTitle => '片段與註記';
+
+  @override
+  String get notesContextDescription => '點開可回到原文，長按可編輯，左滑可刪除。';
+
+  @override
+  String get notesEmptyTitle => '還沒有留下片段';
+
+  @override
+  String get notesEmptyDescription => '想回看的句子與註記，會收在這裡。';
+
+  @override
+  String get notesEmptyHint => '閱讀時長按文字即可建立劃線';
+
+  @override
+  String get noteTagLabel => '註記';
+
+  @override
+  String failedToDeleteHighlight(String error) {
+    return '刪除劃線失敗：$error';
+  }
+
+  @override
+  String get keepScreenOn => '螢幕保持開啟';
+
+  @override
+  String get keepScreenOnSubtitle => '閱讀時保持螢幕開啟，10 分鐘未操作後恢復自動關閉';
+
+  @override
+  String get openDocumentFailed => '無法開啟這個檔案';
+
+  @override
+  String get openDocumentUnsupported => '喵閱支援 TXT、EPUB 和 PDF。';
+
+  @override
+  String get readerFontImport => '匯入字型…';
+
+  @override
+  String get readerFontImportFailed => '無法使用這個字型檔案';
+
+  @override
+  String get readerMargins => '頁邊距';
+
+  @override
+  String get readerMarginsNarrow => '窄';
+
+  @override
+  String get readerMarginsWide => '寬';
+
+  @override
+  String get readerParagraphSpacing => '段落間距';
+
+  @override
+  String get readerParagraphStyle => '段落樣式';
+
+  @override
+  String get readerFirstLineIndent => '首行縮排';
+
+  @override
+  String get readerJustify => '兩端對齊';
+
+  @override
+  String get shelfFilterFinished => '已讀完';
+
+  @override
+  String get markFinished => '標為讀完';
+
+  @override
+  String get markUnfinished => '取消讀完';
+
+  @override
+  String get bookTags => '標籤';
+
+  @override
+  String get bookTagsNone => '尚無標籤';
+
+  @override
+  String get bookTagsNewHint => '新標籤';
+
+  @override
+  String get editBook => '編輯書籍';
+
+  @override
+  String get bookTitleRequired => '書名不能為空';
+
+  @override
+  String get bookSaveFailed => '儲存失敗';
+
+  @override
+  String get bookCoverChange => '更換封面';
+
+  @override
+  String get bookCoverReset => '移除封面';
+
+  @override
+  String get bookCoverFailed => '無法使用這張圖片';
+
+  @override
+  String get finishedPromptTitle => '讀完了嗎？';
+
+  @override
+  String get finishedPromptLater => '還沒有';
+
+  @override
+  String finishedPromptBody(String title) {
+    return '《$title》已經看到結尾了。';
+  }
+
+  @override
+  String get readerJumped => '已跳轉';
+
+  @override
+  String get readerJumpBack => '返回原處';
+
+  @override
+  String get readerGoToNote => '前往註釋';
+
+  @override
+  String get readerOpenLinkTitle => '在瀏覽器中開啟此連結？';
+
+  @override
+  String get readerOpenLink => '開啟';
+
+  @override
+  String get readerOpenLinkFailed => '無法開啟連結';
+
+  @override
+  String get readerSearchHint => '搜尋本書';
+
+  @override
+  String readerSearchCount(int count) {
+    return '$count 處結果';
+  }
+
+  @override
+  String readerSearchTooMany(int count) {
+    return '僅顯示前 $count 處，可以多輸入幾個字縮小範圍。';
+  }
+
+  @override
+  String get readerSearchNone => '書中沒有找到。';
+
+  @override
+  String get readerSearchNonePdf => '沒有找到。掃描版 PDF 只有圖片沒有文字，無法搜尋。';
+
+  @override
+  String get readerSearchFailed => '搜尋失敗，請重試。';
+
+  @override
+  String get languageTraditionalHint => '中文 · 繁體中文';
+
+  @override
+  String get pinUnlockBiometrics => '使用生物識別解鎖';
+
+  @override
+  String get previousChapter => '上一章';
+
+  @override
+  String get nextChapter => '下一章';
 }

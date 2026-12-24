@@ -4,13 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LanguageManager extends ChangeNotifier {
   Locale _locale = const Locale('en');
 
+  static const traditionalChinese =
+      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant');
+
   Locale get locale => _locale;
 
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final savedCode = prefs.getString('language_code');
     if (savedCode != null) {
-      _locale = Locale(savedCode);
+      _locale = _parse(savedCode);
     }
     notifyListeners();
   }
@@ -20,6 +23,15 @@ class LanguageManager extends ChangeNotifier {
     _locale = newLocale;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('language_code', newLocale.languageCode);
+    await prefs.setString('language_code', newLocale.toLanguageTag());
+  }
+
+  /// `en`, `zh` or `zh-Hant`.
+  static Locale _parse(String tag) {
+    final parts = tag.split('-');
+    return Locale.fromSubtags(
+      languageCode: parts.first,
+      scriptCode: parts.length > 1 ? parts[1] : null,
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 
 import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
@@ -117,19 +118,19 @@ class ReaderSettingsProgressCard extends StatelessWidget {
                   _QuickArrowIconButton(
                     icon: NyanIcons.chevronLeft,
                     onTap: onPreviousChapter,
-                    tooltip: 'Previous chapter',
+                    tooltip: AppLocalizations.of(context)!.previousChapter,
                   )
                 else if (useOverlayStyleButtons)
                   ReaderOverlayToolButton(
                     icon: NyanIcons.chevronLeft,
                     onTap: onPreviousChapter,
-                    tooltip: 'Previous chapter',
+                    tooltip: AppLocalizations.of(context)!.previousChapter,
                   )
                 else
                   ReaderSettingsIconButton(
                     icon: NyanIcons.chevronLeft,
                     onTap: onPreviousChapter,
-                    tooltip: 'Previous chapter',
+                    tooltip: AppLocalizations.of(context)!.previousChapter,
                   ),
                 SizedBox(width: quickNavGap),
               ],
@@ -153,19 +154,19 @@ class ReaderSettingsProgressCard extends StatelessWidget {
                   _QuickArrowIconButton(
                     icon: NyanIcons.chevronRight,
                     onTap: onNextChapter,
-                    tooltip: 'Next chapter',
+                    tooltip: AppLocalizations.of(context)!.nextChapter,
                   )
                 else if (useOverlayStyleButtons)
                   ReaderOverlayToolButton(
                     icon: NyanIcons.chevronRight,
                     onTap: onNextChapter,
-                    tooltip: 'Next chapter',
+                    tooltip: AppLocalizations.of(context)!.nextChapter,
                   )
                 else
                   ReaderSettingsIconButton(
                     icon: NyanIcons.chevronRight,
                     onTap: onNextChapter,
-                    tooltip: 'Next chapter',
+                    tooltip: AppLocalizations.of(context)!.nextChapter,
                   ),
               ],
             ],
