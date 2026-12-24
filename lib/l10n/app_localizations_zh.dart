@@ -1309,4 +1309,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerJustify => '两端对齐';
+
+  @override
+  String get shelfFilterFinished => '已读完';
+
+  @override
+  String get markFinished => '标为读完';
+
+  @override
+  String get markUnfinished => '取消读完';
+
+  @override
+  String get bookTags => '标签';
+
+  @override
+  String get bookTagsNone => '暂无标签';
+
+  @override
+  String get bookTagsNewHint => '新标签';
+
+  @override
+  String get editBook => '编辑书籍';
+
+  @override
+  String get bookTitleRequired => '书名不能为空';
+
+  @override
+  String get bookSaveFailed => '保存失败';
+
+  @override
+  String get bookCoverChange => '更换封面';
+
+  @override
+  String get bookCoverReset => '移除封面';
+
+  @override
+  String get bookCoverFailed => '无法使用这张图片';
+
+  @override
+  String get finishedPromptTitle => '读完了吗？';
+
+  @override
+  String get finishedPromptLater => '还没有';
+
+  @override
+  String finishedPromptBody(String title) {
+    return '《$title》已经看到结尾了。';
+  }
 }

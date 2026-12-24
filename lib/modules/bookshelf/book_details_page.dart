@@ -18,13 +18,18 @@ import '../../core/ui/components/nyan_page_header.dart';
 import '../../core/ui/components/nyan_primary_button.dart';
 import '../../core/ui/components/nyan_row_group.dart';
 import '../../core/ui/components/nyan_section_header.dart';
+import '../../core/ui/components/nyan_switch.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../../core/utils/book_cover_cache.dart';
+import '../../core/utils/book_cover_store.dart';
 import '../../core/utils/book_source_access.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../../l10n/app_localizations.dart';
+import 'book_edit_page.dart';
+import 'bookshelf_view_model_provider.dart';
 import 'epub_cover_extractor.dart';
+import 'widgets/book_tags_sheet.dart';
 import '../notes/book_annotations_provider.dart';
 import '../notes/notes_list_page.dart';
 import '../privacy/private_content_scope.dart';
@@ -121,7 +126,7 @@ void _showFullTitleBottomSheet(
   );
 }
 
-class BookDetailsPage extends StatelessWidget {
+class BookDetailsPage extends ConsumerStatefulWidget {
   final Book book;
   final Map<String, dynamic> bookData;
 
@@ -130,6 +135,56 @@ class BookDetailsPage extends StatelessWidget {
     required this.book,
     required this.bookData,
   });
+
+  @override
+  ConsumerState<BookDetailsPage> createState() => _BookDetailsPageState();
+}
+
+class _BookDetailsPageState extends ConsumerState<BookDetailsPage> {
+  // Edited here, so the page shows the change before the shelf reloads.
+  late Book book = widget.book;
+  Map<String, dynamic> get bookData => widget.bookData;
+
+  Future<void> _edit() async {
+    final edited = await Navigator.of(context).push<Book>(
+      MaterialPageRoute(builder: (_) => BookEditPage(book: book)),
+    );
+    if (edited != null && mounted) setState(() => book = edited);
+  }
+
+  Future<void> _editTags() async {
+    final before = book.tags.toSet();
+    final vm = ref.read(bookshelfViewModelRpProvider);
+    final after = await showBookTagsSheet(
+      context: context,
+      known: vm.tagsFor(isPrivate: book.isPrivate),
+      selected: before,
+    );
+    if (after == null) return;
+    await _apply(book.copyWith(tags: after.toList()),
+        () => vm.updateTags([book], before, after));
+  }
+
+  Future<void> _setFinished(bool finished) => _apply(
+        book.copyWith(
+            finishedAt: () =>
+                finished ? DateTime.now().millisecondsSinceEpoch : null),
+        () => ref
+            .read(bookshelfViewModelRpProvider)
+            .setFinished([book], finished),
+      );
+
+  Future<void> _apply(Book edited, Future<void> Function() save) async {
+    try {
+      await save();
+      if (mounted) setState(() => book = edited);
+    } catch (e) {
+      debugPrint('Saving book failed (${e.runtimeType})');
+      if (!mounted) return;
+      SnackBarUtils.show(context, AppLocalizations.of(context)!.bookSaveFailed,
+          tone: NyanSnackTone.error);
+    }
+  }
 
   void _openReader(BuildContext context) {
     context.pushReplacement('/reader/${book.id}');
@@ -214,6 +269,14 @@ class BookDetailsPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(NyanIcons.editNote, size: 21),
+                      color: nyanTheme.textPrimary,
+                      tooltip: loc.editBook,
+                      onPressed: _edit,
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -328,6 +391,23 @@ class BookDetailsPage extends StatelessWidget {
                           ),
                           if (addedAtShort != null)
                             _DetailRow(label: loc.added, value: addedAtShort),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.tag,
+                            title: loc.bookTags,
+                            subtitle: book.tags.isEmpty
+                                ? loc.bookTagsNone
+                                : book.tags.join(' · '),
+                            showChevron: true,
+                            onTap: _editTags,
+                          ),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.checkCircle,
+                            title: loc.shelfFilterFinished,
+                            trailing: NyanSwitch(
+                              value: book.isFinished,
+                              onChanged: _setFinished,
+                            ),
+                          ),
                         ],
                       ),
                       // ── Source ────────────────────────────────────────────
@@ -554,12 +634,22 @@ class _BookHeroCoverState extends State<_BookHeroCover> {
   void didUpdateWidget(covariant _BookHeroCover oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.book.id != widget.book.id ||
+        oldWidget.book.coverPath != widget.book.coverPath ||
         oldWidget.isSourceAvailable != widget.isSourceAvailable) {
       _coverFuture = _loadCoverBytes();
     }
   }
 
   Future<Uint8List?> _loadCoverBytes() async {
+    final chosen = BookCoverStore.fileFor(widget.book);
+    if (chosen != null) {
+      try {
+        return await chosen.readAsBytes();
+      } catch (e) {
+        // Gone (e.g. app data moved): fall back to the book's own cover.
+        debugPrint('Chosen cover unreadable (${e.runtimeType})');
+      }
+    }
     if (!widget.isSourceAvailable) return null;
     if (widget.book.format.toLowerCase() != 'epub') return null;
     try {
@@ -600,10 +690,11 @@ class _BookHeroCoverState extends State<_BookHeroCover> {
 
   @override
   Widget build(BuildContext context) {
-    final wantsEpubCover = widget.isSourceAvailable &&
-        widget.book.format.toLowerCase() == 'epub';
+    final mayHaveCover = widget.book.coverPath != null ||
+        widget.isSourceAvailable &&
+            widget.book.format.toLowerCase() == 'epub';
 
-    if (!wantsEpubCover) {
+    if (!mayHaveCover) {
       return _placeholder();
     }
 

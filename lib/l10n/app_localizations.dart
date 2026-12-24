@@ -2461,6 +2461,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Justify'**
   String get readerJustify;
+
+  /// No description provided for @shelfFilterFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get shelfFilterFinished;
+
+  /// No description provided for @markFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get markFinished;
+
+  /// No description provided for @markUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get markUnfinished;
+
+  /// No description provided for @bookTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get bookTags;
+
+  /// No description provided for @bookTagsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get bookTagsNone;
+
+  /// No description provided for @bookTagsNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get bookTagsNewHint;
+
+  /// No description provided for @editBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit book'**
+  String get editBook;
+
+  /// No description provided for @bookTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be empty'**
+  String get bookTitleRequired;
+
+  /// No description provided for @bookSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change'**
+  String get bookSaveFailed;
+
+  /// No description provided for @bookCoverChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get bookCoverChange;
+
+  /// No description provided for @bookCoverReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bookCoverReset;
+
+  /// No description provided for @bookCoverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not use this picture'**
+  String get bookCoverFailed;
+
+  /// No description provided for @finishedPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished reading?'**
+  String get finishedPromptTitle;
+
+  /// No description provided for @finishedPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get finishedPromptLater;
+
+  /// No description provided for @finishedPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the end of “{title}”.'**
+  String finishedPromptBody(String title);
 }
 
 class _AppLocalizationsDelegate

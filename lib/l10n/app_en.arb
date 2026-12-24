@@ -751,5 +751,27 @@
   "readerParagraphSpacing": "Paragraph spacing",
   "readerParagraphStyle": "Paragraphs",
   "readerFirstLineIndent": "Indent",
-  "readerJustify": "Justify"
+  "readerJustify": "Justify",
+  "shelfFilterFinished": "Finished",
+  "markFinished": "Finished",
+  "markUnfinished": "Not finished",
+  "bookTags": "Tags",
+  "bookTagsNone": "No tags",
+  "bookTagsNewHint": "New tag",
+  "editBook": "Edit book",
+  "bookTitleRequired": "The title cannot be empty",
+  "bookSaveFailed": "Could not save the change",
+  "bookCoverChange": "Change cover",
+  "bookCoverReset": "Remove",
+  "bookCoverFailed": "Could not use this picture",
+  "finishedPromptTitle": "Finished reading?",
+  "finishedPromptLater": "Not yet",
+  "finishedPromptBody": "You reached the end of “{title}”.",
+  "@finishedPromptBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

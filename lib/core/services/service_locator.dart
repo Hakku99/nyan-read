@@ -9,6 +9,7 @@ import 'feature_manager.dart';
 import 'reader_preferences_service.dart';
 import 'bookshelf_preferences_service.dart';
 import '../theme/theme_manager.dart';
+import '../utils/book_cover_store.dart';
 import 'language_manager.dart';
 import 'backup_recovery_service.dart';
 import 'reading_reminder_service.dart';
@@ -20,6 +21,8 @@ Future<void> setupServiceLocator() async {
   if (getIt.isRegistered<DatabaseService>()) {
     return;
   }
+
+  await BookCoverStore.initialize();
 
   // 1. Core Data & Infrastructure Layer
   debugPrint('--- [DI] 1. 开始注册 DatabaseService ---');

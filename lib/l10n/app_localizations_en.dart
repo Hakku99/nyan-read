@@ -1405,4 +1405,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerJustify => 'Justify';
+
+  @override
+  String get shelfFilterFinished => 'Finished';
+
+  @override
+  String get markFinished => 'Finished';
+
+  @override
+  String get markUnfinished => 'Not finished';
+
+  @override
+  String get bookTags => 'Tags';
+
+  @override
+  String get bookTagsNone => 'No tags';
+
+  @override
+  String get bookTagsNewHint => 'New tag';
+
+  @override
+  String get editBook => 'Edit book';
+
+  @override
+  String get bookTitleRequired => 'The title cannot be empty';
+
+  @override
+  String get bookSaveFailed => 'Could not save the change';
+
+  @override
+  String get bookCoverChange => 'Change cover';
+
+  @override
+  String get bookCoverReset => 'Remove';
+
+  @override
+  String get bookCoverFailed => 'Could not use this picture';
+
+  @override
+  String get finishedPromptTitle => 'Finished reading?';
+
+  @override
+  String get finishedPromptLater => 'Not yet';
+
+  @override
+  String finishedPromptBody(String title) {
+    return 'You reached the end of “$title”.';
+  }
 }

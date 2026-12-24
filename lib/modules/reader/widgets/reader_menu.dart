@@ -76,8 +76,6 @@ class _ReaderMenuState extends State<ReaderMenu> {
     Widget body = LayoutBuilder(
       builder: (context, constraints) {
                 final compactLayout = constraints.maxHeight < 620;
-                final allowScrollFallback = constraints.maxHeight < 540 ||
-                    MediaQuery.textScalerOf(context).scale(1) > 1.12;
                 final sectionGap =
                     compactLayout ? NyanSpacing.space8 : NyanSpacing.space12;
                 const headerBottomGap = NyanSpacing.space12;
@@ -191,22 +189,9 @@ class _ReaderMenuState extends State<ReaderMenu> {
                   );
                 }
 
-                if (allowScrollFallback) {
-                  return SingleChildScrollView(
-                    controller: widget.scrollController,
-                    padding: contentPadding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        buildHeaderAndPanel(),
-                        const SizedBox(height: NyanSpacing.space8),
-                        resetSection,
-                      ],
-                    ),
-                  );
-                }
-
-                return Padding(
+                // Takes the content's height, and scrolls only past the limit.
+                return SingleChildScrollView(
+                  controller: widget.scrollController,
                   padding: contentPadding,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

@@ -5,6 +5,7 @@ import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
+import 'nyan_book_cover_art.dart';
 import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
@@ -187,7 +188,8 @@ class NyanContinueReadingCard extends StatelessWidget {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Icon(NyanIcons.book, size: 22, color: nyan.primary),
+                clipBehavior: Clip.antiAlias,
+                child: NyanBookCoverArt(book: book, iconSize: 22),
               ),
               const SizedBox(width: NyanSpacing.space12),
               // Title / author / progress

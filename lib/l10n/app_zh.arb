@@ -727,5 +727,27 @@
   "readerParagraphSpacing": "段落间距",
   "readerParagraphStyle": "段落样式",
   "readerFirstLineIndent": "首行缩进",
-  "readerJustify": "两端对齐"
+  "readerJustify": "两端对齐",
+  "shelfFilterFinished": "已读完",
+  "markFinished": "标为读完",
+  "markUnfinished": "取消读完",
+  "bookTags": "标签",
+  "bookTagsNone": "暂无标签",
+  "bookTagsNewHint": "新标签",
+  "editBook": "编辑书籍",
+  "bookTitleRequired": "书名不能为空",
+  "bookSaveFailed": "保存失败",
+  "bookCoverChange": "更换封面",
+  "bookCoverReset": "移除封面",
+  "bookCoverFailed": "无法使用这张图片",
+  "finishedPromptTitle": "读完了吗？",
+  "finishedPromptLater": "还没有",
+  "finishedPromptBody": "《{title}》已经看到结尾了。",
+  "@finishedPromptBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }
