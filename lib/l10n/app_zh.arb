@@ -749,5 +749,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readerJumped": "已跳转到链接位置",
+  "readerJumpBack": "返回原处",
+  "readerGoToNote": "前往注释",
+  "readerOpenLinkTitle": "在浏览器中打开此链接？",
+  "readerOpenLink": "打开",
+  "readerOpenLinkFailed": "无法打开链接"
 }

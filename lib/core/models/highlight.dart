@@ -52,6 +52,10 @@ class Highlight {
     );
   }
 
+  /// The same highlight at other offsets: for drawing part of a paragraph.
+  Highlight movedTo(int start, int end) => Highlight.fromMap(
+      {...toMap(), 'start_offset': start, 'end_offset': end});
+
   /// Convert to database map
   Map<String, dynamic> toMap() {
     return {

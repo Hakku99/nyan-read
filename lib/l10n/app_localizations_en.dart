@@ -1452,4 +1452,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String finishedPromptBody(String title) {
     return 'You reached the end of “$title”.';
   }
+
+  @override
+  String get readerJumped => 'Jumped to the link';
+
+  @override
+  String get readerJumpBack => 'Go back';
+
+  @override
+  String get readerGoToNote => 'Go to the note';
+
+  @override
+  String get readerOpenLinkTitle => 'Open this link in the browser?';
+
+  @override
+  String get readerOpenLink => 'Open';
+
+  @override
+  String get readerOpenLinkFailed => 'Could not open the link';
 }

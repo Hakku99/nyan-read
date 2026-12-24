@@ -834,6 +834,7 @@ class TxtReaderEngine
     ReaderTextHighlightCallback? onTextHighlighted,
     ReaderHighlightTapCallback? onHighlightTapped,
     ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped, // Plain text has no links.
   }) {
     this.onTextHighlighted = onTextHighlighted;
     this.onHighlightTapped = onHighlightTapped;

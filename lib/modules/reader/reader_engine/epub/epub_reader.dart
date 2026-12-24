@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,8 @@ import '../reader_engine.dart';
 import '../page_turn_request.dart';
 import '../page_presentation.dart';
 import '../text_layout_anchor.dart';
+import '../inline_run.dart';
+import 'epub_block_format.dart';
 import 'epub_image_worker.dart';
 import 'epub_parse_helpers.dart';
 
@@ -31,13 +34,17 @@ import 'epub_parse_helpers.dart';
 /// 8pt grid. With a bottom inset the label sits lower, so 32 stays sufficient.
 const double kEpubFooterReserve = 32;
 
+/// Least line height that keeps a half-size reading clear of the line above.
+const double _rubyLineHeight = 1.7;
+
 /// Self-hosted EPUB renderer (2026-07, "EPUB 自研" P1).
 ///
 /// Replaces the epub_view widget with the same ScrollablePositionedList
 /// machinery the TXT engine uses: the parse isolate flattens every chapter
 /// into paragraphs (UTF-8 bytes + ranges), and this engine renders them as
-/// plain styled text blocks. Publisher CSS is deliberately dropped — the
-/// paper-like house typography overrides book styling by design.
+/// styled text blocks. Publisher CSS is reduced to emphasis, alignment, lists,
+/// tables and links ([EpubBlockFormat]); fonts, sizes and colours stay the
+/// house typography's by design.
 ///
 /// Position model: absolute paragraph index plus same-layout viewport edges.
 /// Legacy positions were
@@ -79,7 +86,7 @@ class EpubReaderEngine
   String? get _layoutIdentity => _viewportSize == null
       ? null
       : jsonEncode([
-          1,
+          2, // 2: publisher formatting moves lines.
           'epub',
           defaultTargetPlatform.name,
           _textLocale?.toLanguageTag(),
@@ -117,6 +124,7 @@ class EpubReaderEngine
   Uint8List _paragraphBytes = Uint8List(0);
   List<int> _paragraphRanges = const [];
   Uint8List _paragraphKinds = Uint8List(0);
+  Map<int, EpubBlockFormat> _formats = const {};
   List<ReaderChapter> _chapters = const [];
   int _initialIndex = 0;
   double _lastKnownProgress = 0.0;
@@ -142,6 +150,7 @@ class EpubReaderEngine
   ReaderTextHighlightCallback? _onTextHighlighted;
   ReaderHighlightTapCallback? _onHighlightTapped;
   ReaderContentTapCallback? _onContentTap;
+  ReaderLinkTapCallback? _onLinkTapped;
 
   /// Readable file path for the book, resolved ONCE per session. For SAF
   /// (`content://`) sources this materializes a temp copy — kept alive for
@@ -218,6 +227,7 @@ class EpubReaderEngine
       _paragraphBytes = parseResult.paragraphBytes;
       _paragraphRanges = parseResult.paragraphRanges;
       _paragraphKinds = parseResult.paragraphKinds;
+      _formats = parseResult.formats;
       _chapters = List<ReaderChapter>.generate(
         parseResult.chapters.length,
         (index) {
@@ -331,12 +341,16 @@ class EpubReaderEngine
     final padding =
         EdgeInsets.fromLTRB(gutter, 0, gutter, config.paragraphGap);
 
+    final format = _formats[index];
     if (_isImageParagraph(index)) {
+      final link = format?.link;
       return Padding(
         padding: padding,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapUp: (details) => _onContentTap?.call(details.globalPosition),
+          onTapUp: (details) => link == null
+              ? _onContentTap?.call(details.globalPosition)
+              : _onLinkTapped?.call(link),
           child: SizeChangedLayoutNotifier(
               child: _EpubImageBlock(
             key: ValueKey(index),
@@ -359,31 +373,115 @@ class EpubReaderEngine
     // House heading scale: 1.3× body size, w600, extra breathing room above.
     // Ratio-based so it tracks the user's font-size setting.
     final isHeading = _isHeadingParagraph(index);
+    final runs = format?.runs ?? const <InlineRun>[];
+    final style = TextStyle(
+      fontSize: isHeading ? config.fontSize * 1.3 : config.fontSize,
+      // Readings are drawn between the lines and need the room.
+      height: runs.any((run) => run.ruby != null)
+          ? math.max(config.lineHeight, _rubyLineHeight)
+          : config.lineHeight,
+      color: config.textColor,
+      fontWeight: isHeading ? FontWeight.w600 : FontWeight.w400,
+      fontFamily: config.fontFamily,
+    );
+    if (format != null && format.cells.isNotEmpty) {
+      return _buildTableRow(index, text, format, style, config, padding);
+    }
+    final marker = format?.marker ?? '';
+    final align = format?.align;
+    final startsLine = !isHeading && align == null && marker.isEmpty;
     return HighlightableText(
       layoutAnchors: _textLayouts,
       text: text,
       paragraphIndex: index,
       highlights: _renderHighlights,
-      style: TextStyle(
-        fontSize: isHeading ? config.fontSize * 1.3 : config.fontSize,
-        height: config.lineHeight,
-        color: config.textColor,
-        fontWeight: isHeading ? FontWeight.w600 : FontWeight.w400,
-        fontFamily: config.fontFamily,
-      ),
-      prefix: !isHeading && config.wantsIndent(text)
+      style: style,
+      prefix: startsLine && config.wantsIndent(text)
           ? ReaderConfig.indentPrefix
-          : '',
-      textAlign: config.justify && !isHeading ? TextAlign.justify : null,
+          : marker,
+      runs: runs,
+      onLinkTap: _onLinkTapped,
+      textAlign: align ??
+          (config.justify && !isHeading ? TextAlign.justify : null),
       backgroundColor: config.backgroundColor,
-      padding:
-          isHeading ? padding.copyWith(top: config.fontSize * 0.8) : padding,
+      padding: padding.copyWith(
+        top: isHeading ? config.fontSize * 0.8 : 0,
+        // Deep nesting must not squeeze the text off a phone.
+        left: gutter + math.min(format?.indent ?? 0, 4) * config.fontSize,
+      ),
       onTextSelected: (paragraphIdx, start, end, selectedText, colorCode) {
         _onTextHighlighted?.call(
             paragraphIdx, start, end, selectedText, colorCode);
       },
       onHighlightTap: _onHighlightTapped,
       onTap: _onContentTap,
+    );
+  }
+
+  /// A table row drawn as cells. Each cell shows a slice of the paragraph, so
+  /// offsets are shifted on the way in and out; the stored text is the row's.
+  Widget _buildTableRow(int index, String text, EpubBlockFormat format,
+      TextStyle style, ReaderConfig config, EdgeInsets padding) {
+    final line = BorderSide(color: config.textColor.withValues(alpha: 0.2));
+    final continues = _formats[index + 1]?.cells.isNotEmpty ?? false;
+    final highlights = [
+      for (final h in _renderHighlights)
+        if (h.paragraphIndex == index) h
+    ];
+    return Padding(
+      padding: continues ? padding.copyWith(bottom: 0) : padding,
+      child: Table(
+        // Cells keep the row's own shape: a wide one takes its columns' share.
+        columnWidths: {
+          for (final (i, cell) in format.cells.indexed)
+            i: FlexColumnWidth(cell.span.toDouble()),
+        },
+        border: TableBorder(
+          top: line,
+          left: line,
+          right: line,
+          verticalInside: line,
+          // The next row draws the shared edge.
+          bottom: continues ? BorderSide.none : line,
+        ),
+        children: [
+          TableRow(children: [
+            for (final (i, cell) in format.cells.indexed)
+              HighlightableText(
+                // One anchor per row is enough to restore a position.
+                layoutAnchors: i == 0 ? _textLayouts : null,
+                text: text.substring(cell.start, cell.end),
+                paragraphIndex: index,
+                highlights: [
+                  for (final h in highlights)
+                    if (h.startOffset < cell.end && h.endOffset > cell.start)
+                      h.movedTo(math.max(h.startOffset, cell.start) - cell.start,
+                          math.min(h.endOffset, cell.end) - cell.start)
+                ],
+                style: style,
+                runs: [
+                  for (final run in format.runs)
+                    if (run.start < cell.end && run.end > cell.start)
+                      InlineRun(math.max(run.start, cell.start) - cell.start,
+                          math.min(run.end, cell.end) - cell.start,
+                          flags: run.flags, link: run.link, ruby: run.ruby)
+                ],
+                onLinkTap: _onLinkTapped,
+                backgroundColor: config.backgroundColor,
+                padding: EdgeInsets.all(config.fontSize * 0.4),
+                onTextSelected: (_, start, end, selected, color) =>
+                    _onTextHighlighted?.call(index, start + cell.start,
+                        end + cell.start, selected, color),
+                onHighlightTap: (tapped) {
+                  for (final h in highlights) {
+                    if (h.id == tapped.id) _onHighlightTapped?.call(h);
+                  }
+                },
+                onTap: _onContentTap,
+              ),
+          ]),
+        ],
+      ),
     );
   }
 
@@ -571,7 +669,9 @@ class EpubReaderEngine
     ReaderTextHighlightCallback? onTextHighlighted,
     ReaderHighlightTapCallback? onHighlightTapped,
     ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped,
   }) {
+    _onLinkTapped = onLinkTapped;
     _onTextHighlighted = onTextHighlighted;
     _onHighlightTapped = onHighlightTapped;
     _onContentTap = onContentTap;

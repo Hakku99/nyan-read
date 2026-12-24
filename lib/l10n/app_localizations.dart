@@ -2551,6 +2551,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You reached the end of “{title}”.'**
   String finishedPromptBody(String title);
+
+  /// No description provided for @readerJumped.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumped to the link'**
+  String get readerJumped;
+
+  /// No description provided for @readerJumpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get readerJumpBack;
+
+  /// No description provided for @readerGoToNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the note'**
+  String get readerGoToNote;
+
+  /// No description provided for @readerOpenLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link in the browser?'**
+  String get readerOpenLinkTitle;
+
+  /// No description provided for @readerOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get readerOpenLink;
+
+  /// No description provided for @readerOpenLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get readerOpenLinkFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -23,6 +23,7 @@ import 'reader_error.dart';
 import 'reading_wake_lock.dart';
 import 'widgets/reader_error_view.dart';
 import 'widgets/highlight_note_dialog.dart';
+import 'widgets/reader_link_actions.dart';
 import 'widgets/reader_menu.dart';
 import 'dart:async';
 import '../../l10n/app_localizations.dart';
@@ -342,6 +343,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           onContentTap: (globalPosition) {
             if (!mounted) return;
             _handleContentTap(context, globalPosition, controller);
+          },
+          onLinkTapped: (link) {
+            if (!mounted) return;
+            unawaited(followReaderLink(context, controller, link));
           },
         );
 

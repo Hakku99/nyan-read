@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'inline_run.dart';
 import 'page_turn_request.dart';
 
 import 'package:flutter/material.dart';
@@ -121,6 +122,7 @@ typedef ReaderHighlightTapCallback = void Function(Highlight highlight);
 
 /// Global position in logical pixels (same as [PointerEvent.globalPosition]).
 typedef ReaderContentTapCallback = void Function(Offset globalPosition);
+typedef ReaderLinkTapCallback = void Function(ReaderLink link);
 
 class ChapterLocator {
   final int? chapterIndex;
@@ -321,6 +323,7 @@ abstract class TextReaderCapability {
     ReaderTextHighlightCallback? onTextHighlighted,
     ReaderHighlightTapCallback? onHighlightTapped,
     ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped,
   });
 
   void setHighlights(List<Highlight> highlights);

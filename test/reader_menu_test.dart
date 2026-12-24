@@ -214,6 +214,8 @@ class MockReaderController extends ChangeNotifier
   @override
   Future<void> previousPage({PageTurnRequest? request}) async {}
   @override
+  Future<void> jumpToPosition(ReadingPosition position) async {}
+  @override
   Future<void> jumpToChapter(int index, ChapterLocator locator) async {}
   @override
   Future<void> retry() async {}

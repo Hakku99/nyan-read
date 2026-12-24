@@ -773,5 +773,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "readerJumped": "Jumped to the link",
+  "readerJumpBack": "Go back",
+  "readerGoToNote": "Go to the note",
+  "readerOpenLinkTitle": "Open this link in the browser?",
+  "readerOpenLink": "Open",
+  "readerOpenLinkFailed": "Could not open the link"
 }

@@ -1356,4 +1356,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String finishedPromptBody(String title) {
     return '《$title》已经看到结尾了。';
   }
+
+  @override
+  String get readerJumped => '已跳转到链接位置';
+
+  @override
+  String get readerJumpBack => '返回原处';
+
+  @override
+  String get readerGoToNote => '前往注释';
+
+  @override
+  String get readerOpenLinkTitle => '在浏览器中打开此链接？';
+
+  @override
+  String get readerOpenLink => '打开';
+
+  @override
+  String get readerOpenLinkFailed => '无法打开链接';
 }

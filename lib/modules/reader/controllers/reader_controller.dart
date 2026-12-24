@@ -258,6 +258,23 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     _safeNotifyListeners();
   }
 
+  /// Goes to any place in the book: a link target, a search result.
+  Future<void> jumpToPosition(ReadingPosition position) async {
+    if (_isDisposed) return;
+    try {
+      await engine.goToPosition(position);
+    } catch (e) {
+      debugPrint('Jump failed (${e.runtimeType})');
+      return;
+    }
+    if (_isDisposed) return;
+    progressManager.refreshFromEngine();
+    await metaManager
+        .syncCurrentChapterFromPosition(progressManager.currentPosition);
+    _renderEpoch++; // See [jumpToChapter].
+    _safeNotifyListeners();
+  }
+
   Future<void> previousPage({PageTurnRequest? request}) async {
     await _enqueuePageTurn(engine.previousPage, request);
   }

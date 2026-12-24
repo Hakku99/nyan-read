@@ -7,6 +7,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/models/highlight.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/rendering.dart';
 import 'text_selection_menu.dart';
 import 'reader_selectable_text.dart';
 import 'reader_text_gestures.dart';
@@ -180,7 +182,7 @@ class _HighlightableTextState extends State<HighlightableText> {
           _isScrolling = false;
           _pointerDownPosition = null;
         },
-        child: ReaderSelectableText(
+        child: _withRuby(ReaderSelectableText(
           span: _buildTextSpan(),
           onTap: widget.onTap,
           textAlign: widget.textAlign,
@@ -191,10 +193,24 @@ class _HighlightableTextState extends State<HighlightableText> {
           contextMenuBuilder: (context, editableTextState) {
             return _buildContextMenu(context, editableTextState);
           },
-        ),
+        )),
       ),
     );
   }
+
+  Widget _withRuby(Widget text) =>
+      widget.runs.any((run) => run.ruby != null)
+          ? CustomPaint(
+              foregroundPainter: _RubyPainter(
+                origin: _listenerKey,
+                runs: widget.runs,
+                prefix: widget.prefix.length,
+                style: widget.style,
+                scaler: MediaQuery.textScalerOf(context),
+              ),
+              child: text,
+            )
+          : text;
 
   /// Structural fingerprint of the highlights that will contribute spans for
   /// this paragraph.  Used for cache invalidation — paragraph-local, cheap
@@ -442,6 +458,76 @@ class _HighlightableTextState extends State<HighlightableText> {
           tone: NyanSnackTone.error);
     }
   }
+}
+
+/// Draws readings above their characters. They are not part of the text: a
+/// reading must not end up in a selection, a highlight or a search.
+class _RubyPainter extends CustomPainter {
+  _RubyPainter({
+    required this.origin,
+    required this.runs,
+    required this.prefix,
+    required this.style,
+    required this.scaler,
+  });
+
+  /// The box this painter shares its top left corner with.
+  final GlobalKey origin;
+  final List<InlineRun> runs;
+  final int prefix;
+  final TextStyle style;
+  final TextScaler scaler;
+
+  // Where CJK glyphs sit in a line box, from the shipped fonts' metrics:
+  // baseline as a share of the box, glyph top (plus a hair) in ems above it.
+  static const _baseline = 0.8;
+  static const _glyphTop = 0.98;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final root = origin.currentContext?.findRenderObject();
+    RenderEditable? editable;
+    void visit(RenderObject node) {
+      if (node is RenderEditable) {
+        editable = node;
+      } else if (editable == null) {
+        node.visitChildren(visit);
+      }
+    }
+
+    if (root != null) visit(root);
+    final text = editable;
+    if (text == null || !text.hasSize) return;
+    final offset = text.localToGlobal(Offset.zero, ancestor: root);
+    final em = scaler.scale(style.fontSize!);
+    final painter = TextPainter(textDirection: TextDirection.ltr);
+    for (final run in runs) {
+      final ruby = run.ruby;
+      if (ruby == null) continue;
+      final boxes = text.getBoxesForSelection(TextSelection(
+          baseOffset: run.start + prefix, extentOffset: run.end + prefix));
+      if (boxes.isEmpty) continue;
+      // A word broken across lines keeps its whole reading on the first part.
+      final box = boxes.first.toRect().shift(offset);
+      painter
+        ..text = TextSpan(
+            text: ruby,
+            style: style.copyWith(fontSize: em / 2, height: 1))
+        ..layout();
+      final bottom = box.top + box.height * _baseline - em * _glyphTop;
+      final left = (box.center.dx - painter.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - painter.width));
+      painter.paint(canvas, Offset(left.toDouble(), bottom - painter.height));
+    }
+    painter.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_RubyPainter old) =>
+      !listEquals(old.runs, runs) ||
+      old.style != style ||
+      old.prefix != prefix ||
+      old.scaler != scaler;
 }
 
 /// Positions [TextSelectionMenu] above or below the selection anchor,
