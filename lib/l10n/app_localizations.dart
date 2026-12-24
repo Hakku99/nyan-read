@@ -2383,6 +2383,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to delete highlight: {error}'**
   String failedToDeleteHighlight(String error);
+
+  /// No description provided for @keepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Screen On'**
+  String get keepScreenOn;
+
+  /// No description provided for @keepScreenOnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading; sleeps after 10 minutes without a touch'**
+  String get keepScreenOnSubtitle;
+
+  /// No description provided for @openDocumentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this file'**
+  String get openDocumentFailed;
+
+  /// No description provided for @openDocumentUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Nyan Read opens TXT, EPUB and PDF books.'**
+  String get openDocumentUnsupported;
 }
 
 class _AppLocalizationsDelegate

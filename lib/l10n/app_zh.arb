@@ -232,8 +232,12 @@
   "importingBooksProgress": "正在导入 {current} / {total}",
   "@importingBooksProgress": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "importCancelled": "已取消导入",
@@ -639,14 +643,20 @@
   "searchResultCount": "{count, plural, one{找到 {count} 条\"{query}\"的结果} other{找到 {count} 条\"{query}\"的结果}}",
   "@searchResultCount": {
     "placeholders": {
-      "count": { "type": "int" },
-      "query": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
     }
   },
   "searchNoMatchTitle": "没有匹配\"{query}\"的书籍",
   "@searchNoMatchTitle": {
     "placeholders": {
-      "query": { "type": "String" }
+      "query": {
+        "type": "String"
+      }
     }
   },
   "searchNoMatchSubtitle": "换个书名或作者名试试。",
@@ -704,5 +714,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "keepScreenOn": "屏幕常亮",
+  "keepScreenOnSubtitle": "阅读时保持亮屏，10 分钟无操作后恢复自动息屏",
+  "openDocumentFailed": "无法打开这个文件",
+  "openDocumentUnsupported": "喵阅支持 TXT、EPUB 和 PDF。"
 }

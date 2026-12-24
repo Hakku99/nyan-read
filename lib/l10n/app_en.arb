@@ -232,8 +232,12 @@
   "importingBooksProgress": "Importing {current} of {total}",
   "@importingBooksProgress": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "importCancelled": "Import cancelled",
@@ -269,7 +273,9 @@
   "pinTemporarilyLocked": "PIN temporarily locked. Try again in {seconds} s.",
   "@pinTemporarilyLocked": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "pinVerificationUnavailable": "Couldn't check your PIN. Try again.",
@@ -661,14 +667,20 @@
   "searchResultCount": "{count, plural, one{{count} result for \"{query}\"} other{{count} results for \"{query}\"}}",
   "@searchResultCount": {
     "placeholders": {
-      "count": { "type": "int" },
-      "query": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "query": {
+        "type": "String"
+      }
     }
   },
   "searchNoMatchTitle": "No books match \"{query}\"",
   "@searchNoMatchTitle": {
     "placeholders": {
-      "query": { "type": "String" }
+      "query": {
+        "type": "String"
+      }
     }
   },
   "searchNoMatchSubtitle": "Try a different title or author name.",
@@ -726,5 +738,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "keepScreenOn": "Keep Screen On",
+  "keepScreenOnSubtitle": "While reading; sleeps after 10 minutes without a touch",
+  "openDocumentFailed": "Couldn't open this file",
+  "openDocumentUnsupported": "Nyan Read opens TXT, EPUB and PDF books."
 }

@@ -47,6 +47,10 @@
 		<true/>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
+		<key>LSSupportsOpeningDocumentsInPlace</key>
+		<false/>
+		<key>FlutterDeepLinkingEnabled</key>
+		<false/>
 		<key>CFBundleDocumentTypes</key>
 		<array>
 			<dict>

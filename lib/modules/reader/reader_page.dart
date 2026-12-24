@@ -20,6 +20,7 @@ import 'reader_engine/reader_engine.dart';
 import 'reader_engine/page_turn_request.dart';
 import 'page_turn_input_gate.dart';
 import 'reader_error.dart';
+import 'reading_wake_lock.dart';
 import 'widgets/reader_error_view.dart';
 import 'widgets/highlight_note_dialog.dart';
 import 'widgets/reader_menu.dart';
@@ -115,6 +116,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   );
   Timer? _chapterSyncDebounce;
   bool _isChapterJumping = false;
+  late final ReadingWakeLock _wakeLock;
   final GlobalKey<SmoothPageReaderState> _smoothPageReaderKey =
       GlobalKey<SmoothPageReaderState>();
 
@@ -131,6 +133,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     super.initState();
     final databaseService = ref.read(databaseServiceRpProvider);
     final readerPreferencesService = ref.read(readerPreferencesRpProvider);
+    _wakeLock = ReadingWakeLock(readerPreferencesService)..poke();
     _bookFuture = databaseService.getBookById(widget.bookId);
     // Not awaited: initState is sync; this only refines _isPrivateBook once
     // the row is known, and failures keep the fail-closed default.
@@ -160,6 +163,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
 
   @override
   void dispose() {
+    _wakeLock.dispose();
     _pageTurns.dispose();
     _readingIntervalTimer?.cancel();
     _countdownTimer?.cancel();
@@ -244,8 +248,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         ..cancelQueue()
         ..cancelPresentation();
       _readingIntervalTimer?.cancel();
-    } else if (state == AppLifecycleState.resumed && !_showRestReminder) {
-      _setupReadingTimer();
+      _wakeLock.release();
+    } else if (state == AppLifecycleState.resumed) {
+      _wakeLock.poke();
+      if (!_showRestReminder) _setupReadingTimer();
     }
   }
 
@@ -255,7 +261,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     return PrivateContentScope(
       isPrivate: _isPrivateBook,
       onLocked: _exitForLock,
-      child: Builder(builder: _buildReader),
+      child: Listener(
+        onPointerDown: (_) => _wakeLock.poke(),
+        child: Builder(builder: _buildReader),
+      ),
     );
   }
 

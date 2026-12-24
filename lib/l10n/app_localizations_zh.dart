@@ -1270,4 +1270,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String failedToDeleteHighlight(String error) {
     return '删除高亮失败：$error';
   }
+
+  @override
+  String get keepScreenOn => '屏幕常亮';
+
+  @override
+  String get keepScreenOnSubtitle => '阅读时保持亮屏，10 分钟无操作后恢复自动息屏';
+
+  @override
+  String get openDocumentFailed => '无法打开这个文件';
+
+  @override
+  String get openDocumentUnsupported => '喵阅支持 TXT、EPUB 和 PDF。';
 }

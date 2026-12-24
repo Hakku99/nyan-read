@@ -84,6 +84,9 @@ class ReaderPreferencesService extends ChangeNotifier {
   /// ignored (reduces accidental drags while still allowing sheet controls).
   bool _edgeBrightnessGestureEnabled = true;
 
+  /// Screen stays on while reading (until idle, see ReadingWakeLock).
+  bool _keepScreenOn = true;
+
   // Coalesced-write state.  Keyed by SharedPreferences key so that a second
   // write to the same key supersedes the first (no write amplification).
   final Map<String, _PendingPrefWrite> _pendingWrites = {};
@@ -104,6 +107,7 @@ class ReaderPreferencesService extends ChangeNotifier {
   double get followSystemOffset => _followSystemOffset;
 
   bool get useSerif => _useSerif;
+  bool get keepScreenOn => _keepScreenOn;
   bool get edgeBrightnessGestureEnabled => _edgeBrightnessGestureEnabled;
 
   /// Returns the gamma-corrected brightness value (0.0 - 1.0)
@@ -158,6 +162,7 @@ class ReaderPreferencesService extends ChangeNotifier {
     _edgeBrightnessGestureEnabled =
         _prefs?.getBool('reader_edge_brightness_gesture_enabled') ?? true;
     _useSerif = _prefs?.getBool('reader_use_serif') ?? false;
+    _keepScreenOn = _prefs?.getBool('reader_keep_screen_on') ?? true;
   }
 
   // 设置翻页方式
@@ -275,6 +280,13 @@ class ReaderPreferencesService extends ChangeNotifier {
     if (_edgeBrightnessGestureEnabled == value) return;
     _edgeBrightnessGestureEnabled = value;
     _schedulePrefWrite('reader_edge_brightness_gesture_enabled', value);
+    notifyListeners();
+  }
+
+  Future<void> setKeepScreenOn(bool value) async {
+    if (_keepScreenOn == value) return;
+    _keepScreenOn = value;
+    _schedulePrefWrite('reader_keep_screen_on', value);
     notifyListeners();
   }
 

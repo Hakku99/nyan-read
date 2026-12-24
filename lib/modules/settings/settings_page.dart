@@ -349,6 +349,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ),
                             ),
                             NyanListRow(
+                              leadingIcon: NyanIcons.sun,
+                              title: loc.keepScreenOn,
+                              subtitle: loc.keepScreenOnSubtitle,
+                              trailing: NyanSwitch(
+                                value: readerPrefs.keepScreenOn,
+                                onChanged: readerPrefs.setKeepScreenOn,
+                              ),
+                            ),
+                            NyanListRow(
                               leadingIcon: NyanIcons.bell,
                               title: loc.readingReminder,
                               subtitle: loc.readingReminderSubtitle,

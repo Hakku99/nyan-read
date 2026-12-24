@@ -1,20 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Biometric authentication (fingerprint / face) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 
-    <!-- Storage permissions for folder import -->
-    <!-- For Android 12 and below -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- For Android 13+ (API 33+) -->
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-    
+    <!-- Books are only reached through the system picker (SAF), which needs no
+         storage permission; file_picker's manifest would add this one. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+
     <application
         android:label="Nyan Read"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:requestLegacyExternalStorage="true"
         android:allowBackup="false">
         <activity
             android:name=".MainActivity"
@@ -37,6 +33,8 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Opened documents go through MainActivity, not the router. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
             <!-- Add support for opening files from other apps -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -44,8 +42,13 @@
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="application/epub+zip" />
                 <data android:mimeType="application/pdf" />
-                <data android:scheme="file" />
                 <data android:scheme="content" />
+            </intent-filter>
+            <!-- File managers that report EPUB as a generic binary. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:mimeType="application/octet-stream" android:pathPattern=".*\\.epub" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

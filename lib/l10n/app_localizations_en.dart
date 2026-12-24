@@ -1364,4 +1364,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToDeleteHighlight(String error) {
     return 'Failed to delete highlight: $error';
   }
+
+  @override
+  String get keepScreenOn => 'Keep Screen On';
+
+  @override
+  String get keepScreenOnSubtitle =>
+      'While reading; sleeps after 10 minutes without a touch';
+
+  @override
+  String get openDocumentFailed => 'Couldn\'t open this file';
+
+  @override
+  String get openDocumentUnsupported =>
+      'Nyan Read opens TXT, EPUB and PDF books.';
 }
