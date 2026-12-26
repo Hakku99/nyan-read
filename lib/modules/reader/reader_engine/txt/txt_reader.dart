@@ -14,13 +14,14 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../core/utils/chapter_heading_display.dart';
 import '../../../../core/models/highlight.dart';
 import '../../../../core/services/reader_preferences_service.dart';
-import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/utils/book_source_access.dart';
 import '../../widgets/highlightable_text.dart';
 import '../reader_engine.dart';
+import '../text_search.dart';
 import '../text_layout_anchor.dart';
 import 'pagination_helper.dart';
 import 'txt_position.dart';
+import 'big5_codec.dart';
 
 typedef PaginationEstimateCalculator = Future<List<int>> Function({
   required String text,
@@ -154,7 +155,8 @@ _TxtParseResult _parseTxtInIsolate(Uint8List bytes) {
 ///  2. BOM-less UTF-16 heuristic (must run before utf8: ASCII-heavy UTF-16
 ///     LE bytes are *valid* UTF-8 with interleaved NULs, so strict utf8
 ///     would pseudo-succeed).
-///  3. Legacy chain utf8 → gbk, byte-for-byte identical results for every
+///  3. Big5 by code shape (see [looksLikeBig5]), after strict utf8 failed.
+///     Otherwise the legacy chain utf8 → gbk, byte-for-byte identical results for every
 ///     valid UTF-8 / GBK book — existing anchors must not move.
 ///  4. latin1 as last resort only for plausible Latin text; a high-byte-heavy
 ///     payload (CJK in some unsupported encoding) throws instead of silently
@@ -186,18 +188,18 @@ String decodeTxtBytesForParse(Uint8List bytes) {
   } catch (_) {
     // fall through
   }
+  // Before GBK, which decodes Big5 bytes "successfully" as mojibake. The rule
+  // never fires on GBK text, so existing GBK anchors do not move.
+  if (looksLikeBig5(bytes)) return decodeBig5(bytes);
   try {
     return gbk.decode(bytes);
   } catch (_) {
     // fall through
   }
 
-  // ponytail: Big5 (and other DBCS) bytes usually pseudo-succeed inside
-  // gbk.decode above, so they never reach this guard — detecting them needs
-  // a real charset sniffer; add one if Big5 mojibake reports come in.
   if (_highByteRatio(bytes) > 0.30) {
     throw const FormatException(
-        'Unsupported text encoding (not UTF-8/UTF-16/GBK, too much non-ASCII '
+        'Unsupported text encoding (not UTF-8/UTF-16/GBK/Big5, too much non-ASCII '
         'content for Latin-1)');
   }
   return latin1.decode(bytes);
@@ -467,6 +469,7 @@ class TxtReaderEngine
         ReaderEngine,
         TextReaderCapability,
         TextExtractionCapability,
+        TextSearchCapability,
         PageMetricsCapability {
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
     typography: CapabilityLevel.full,
@@ -505,6 +508,7 @@ class TxtReaderEngine
           _config.useSerif,
           _viewportTextScale?.scale(_config.fontSize),
           _viewportTextScale?.scale(_config.fontSize * 1.3),
+          ..._config.typographyIdentity,
         ]);
   ReadingPosition? _committedPosition;
   double? _committedPixels;
@@ -564,6 +568,7 @@ class TxtReaderEngine
   static const _historyLimit = 48;
 
   List<ReaderChapter> _chapters = const [];
+  Set<int> _chapterLines = const {};
 
   final ValueNotifier<ReaderConfig> _configNotifier =
       ValueNotifier(const ReaderConfig(
@@ -735,6 +740,7 @@ class TxtReaderEngine
         ),
         growable: false,
       );
+      _chapterLines = parsed.chapterParagraphIndexes.toSet();
       _isLoading = false;
     } catch (e) {
       throw FormatException('Failed to parse TXT file: $e');
@@ -748,6 +754,10 @@ class TxtReaderEngine
   }
 
   @override
+  Stream<List<ReaderSearchHit>> search(String query) => Stream.fromFuture(
+      searchParagraphs(_rawUtf8, _lineRanges, query, trim: true));
+
+  @override
   String? getParagraphText(int paragraphIndex) {
     if (paragraphIndex < 0 || paragraphIndex >= _lineCount) return null;
     return _getLine(paragraphIndex).trim();
@@ -755,14 +765,9 @@ class TxtReaderEngine
 
   @override
   void setConfig(ReaderConfig config) {
-    if (_config.fontSize != config.fontSize ||
-        _config.lineHeight != config.lineHeight ||
-        _config.useSerif != config.useSerif ||
-        _config.pageTurnMode != config.pageTurnMode) {
-      _invalidateViewportLayout(
-          preservePaint: _config.fontSize == config.fontSize &&
-              _config.lineHeight == config.lineHeight &&
-              _config.useSerif == config.useSerif);
+    final sameText = _config.sameTextLayout(config);
+    if (!sameText || _config.pageTurnMode != config.pageTurnMode) {
+      _invalidateViewportLayout(preservePaint: sameText);
     }
     _config = config;
     final viewport = _viewportSize;
@@ -835,6 +840,7 @@ class TxtReaderEngine
     ReaderTextHighlightCallback? onTextHighlighted,
     ReaderHighlightTapCallback? onHighlightTapped,
     ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped, // Plain text has no links.
   }) {
     this.onTextHighlighted = onTextHighlighted;
     this.onHighlightTapped = onHighlightTapped;
@@ -991,7 +997,8 @@ class TxtReaderEngine
       initialScrollIndex: _initialIndex,
       itemBuilder: (context, index) {
         final line = _getLine(index).trim();
-        EdgeInsets itemPadding = const EdgeInsets.symmetric(horizontal: 24.0);
+        EdgeInsets itemPadding = EdgeInsets.symmetric(
+            horizontal: _paginationPadding.left + config.marginOffset);
 
         if (index == 0) {
           itemPadding = itemPadding.copyWith(top: 16.0);
@@ -1001,7 +1008,7 @@ class TxtReaderEngine
           itemPadding = itemPadding.copyWith(bottom: 120.0);
         }
 
-        final bottomMargin = config.fontSize * 0.6;
+        final bottomMargin = config.paragraphGap;
         itemPadding =
             itemPadding.copyWith(bottom: itemPadding.bottom + bottomMargin);
 
@@ -1029,13 +1036,14 @@ class TxtReaderEngine
             fontSize: config.fontSize,
             height: config.lineHeight,
             color: config.textColor,
-            // Use the user-selected font family rather than the hard-coded
-            // 'Roboto' default; NyanTypography tokens resolve to registered
-            // assets so the layout is deterministic across platforms.
-            fontFamily: config.useSerif
-                ? NyanTypography.readingSerifFontFamily
-                : NyanTypography.uiFontFamily,
+            // Registered assets (or the user's own font), so the layout is
+            // deterministic across platforms.
+            fontFamily: config.fontFamily,
           ),
+          prefix: config.wantsIndent(line) && !_chapterLines.contains(index)
+              ? ReaderConfig.indentPrefix
+              : '',
+          textAlign: config.justify ? TextAlign.justify : null,
           backgroundColor: config.backgroundColor,
           padding: itemPadding,
           onTextSelected: (paragraphIdx, start, end, text, colorCode) {
@@ -1469,16 +1477,15 @@ class TxtReaderEngine
     }
 
     // Inter-paragraph spacing added by _buildList to every list item.
-    final double paragraphBottomMargin = _config.fontSize * 0.6;
+    final double paragraphBottomMargin = _config.paragraphGap;
 
     final paginationKey = _PaginationLayoutKey(
       viewportSize: size,
       fontSize: _config.fontSize,
-      fontFamily: _config.useSerif
-          ? NyanTypography.readingSerifFontFamily
-          : NyanTypography.uiFontFamily,
+      fontFamily: _config.fontFamily,
       lineHeight: _config.lineHeight,
-      padding: _paginationPadding,
+      padding: _paginationPadding +
+          EdgeInsets.symmetric(horizontal: _config.marginOffset),
       orientation: size.width >= size.height
           ? Orientation.landscape
           : Orientation.portrait,

@@ -8,6 +8,7 @@ import '../../theme/nyan_typography.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
 import '../../theme/theme_presets.dart';
+import 'nyan_book_cover_art.dart';
 
 /// Grid book card — cover-and-text layout per bundle3.jsx BookCard.
 ///
@@ -76,13 +77,7 @@ class NyanBookGridCard extends StatelessWidget {
                   ),
                   child: Stack(
                     children: [
-                      Center(
-                        child: Icon(
-                          NyanIcons.book,
-                          size: 26,
-                          color: nyan.primary,
-                        ),
-                      ),
+                      NyanBookCoverArt(book: book),
                       // Primary@12% tint overlay when selected.
                       if (isSelected)
                         Positioned.fill(

@@ -8,6 +8,7 @@ import '../../../core/theme/nyan_radius.dart';
 import '../../../core/theme/nyan_shelf_ui.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
+import '../../../core/ui/components/nyan_book_cover_art.dart';
 import '../../../core/ui/components/nyan_book_grid_card.dart' show NyanSelectionBadge;
 import '../../../core/ui/nyan_theme_context.dart';
 
@@ -197,10 +198,10 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
                                   ),
                           ),
                           alignment: Alignment.center,
-                          child: Icon(
-                            NyanIcons.book,
-                            size: NyanSpacing.space20,
-                            color: nyan.primary,
+                          clipBehavior: Clip.antiAlias,
+                          child: NyanBookCoverArt(
+                            book: widget.book,
+                            iconSize: NyanSpacing.space20,
                           ),
                         ),
                         if (widget.isSelectionMode)
@@ -246,7 +247,7 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
                                     left: NyanSpacing.space4,
                                   ),
                                   child: Tooltip(
-                                    message: 'Source file missing',
+                                    message: AppLocalizations.of(context)!.fileNotFound,
                                     child: Icon(
                                       NyanIcons.warning,
                                       size: 14,

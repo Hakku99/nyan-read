@@ -22,9 +22,12 @@ import 'dart:typed_data';
 // archive_io re-exports archive.dart and adds InputFileStream (random-access
 // zip reads from disk without loading the whole file).
 import 'package:archive/archive_io.dart';
+import 'package:flutter/painting.dart' show TextAlign;
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
+import '../inline_run.dart';
+import 'epub_block_format.dart';
 import 'epub_package_parser.dart';
 
 /// Paragraph block kinds emitted by [computeEpubParseResult].
@@ -59,6 +62,7 @@ class EpubParseResult {
     Uint8List? paragraphBytes,
     List<int>? paragraphRanges,
     Uint8List? paragraphKinds,
+    this.formats = const {},
   })  : paragraphBytes = paragraphBytes ?? Uint8List(0),
         paragraphRanges = paragraphRanges ?? const <int>[],
         paragraphKinds = paragraphKinds ?? Uint8List(0);
@@ -75,6 +79,9 @@ class EpubParseResult {
   final Uint8List paragraphBytes;
   final List<int> paragraphRanges;
   final Uint8List paragraphKinds;
+
+  /// Publisher formatting by paragraph index; plain paragraphs are absent.
+  final Map<int, EpubBlockFormat> formats;
 }
 
 class EpubChapterMeta {
@@ -193,18 +200,27 @@ Future<EpubParseResult> computeEpubParseResultForPackage(
   final fileEnd = <String, int>{};
   final fileAnchors = <String, Map<String, int>>{};
   Map<String, String?>? foldedImagePaths;
+  final formats = <int, _RawFormat>{};
+  final fileNoteEnds = <String, Map<String, int>>{};
+  final css = <String, String>{};
 
   for (final path in contentOrder) {
     fileStart[path] = paragraphCount;
     final entry = findZipEntry(package.archive, path);
-    final document =
-        _chapterDocument(entry == null ? null : readZipEntryText(entry));
+    final html = entry == null ? null : readZipEntryText(entry);
+    final document = _chapterDocument(html);
     if (entry == null || document == null) {
       fileAnchors[path] = const {};
     } else {
       final chapterDir = zipParentDir(entry.name);
-      final linearized = _linearizeChapterDocument(document);
+      final linearized = _linearizeChapterDocument(document,
+          _chapterStylesheet(package.archive, html!, chapterDir, css));
       fileAnchors[path] = linearized.anchorToParagraph;
+      fileNoteEnds[path] = linearized.anchorEnds;
+      linearized.formats.forEach((index, format) =>
+          formats[paragraphCount + index] = format
+            ..chapterDir = chapterDir
+            ..path = path);
       paragraphCount += linearized.texts.length;
       for (var i = 0; i < linearized.texts.length; i++) {
         var content = linearized.texts[i];
@@ -260,6 +276,7 @@ Future<EpubParseResult> computeEpubParseResultForPackage(
     chapterIndexes.add(previous);
   }
 
+  final paragraphKinds = kinds.takeBytes();
   final chapterMeta = flat
       .map((entry) => EpubChapterMeta(title: entry.title))
       .toList(growable: false);
@@ -270,8 +287,84 @@ Future<EpubParseResult> computeEpubParseResultForPackage(
     chapters: chapterMeta,
     paragraphBytes: contentBytes.takeBytes(),
     paragraphRanges: contentRanges,
-    paragraphKinds: kinds.takeBytes(),
+    paragraphKinds: paragraphKinds,
+    formats: {
+      for (final MapEntry(key: index, value: format) in formats.entries)
+        index: format.resolve((link, text) {
+          final href = link.href;
+          if (_urlSchemePattern.hasMatch(href)) {
+            return _externalSchemes.contains(Uri.tryParse(href)?.scheme)
+                ? ReaderLink(url: href)
+                : null;
+          }
+          final String target;
+          final String? anchor;
+          try {
+            final resolved = resolveHref(format.chapterDir, href);
+            // "#note" alone stays in the same file.
+            target = href.startsWith('#') ? format.path : resolved.path;
+            anchor = resolved.anchor;
+          } on ArgumentError {
+            return null; // Broken percent-encoding.
+          }
+          final start = fileStart[target];
+          if (start == null || start >= paragraphCount) return null;
+          final offset = fileAnchors[target]?[anchor];
+          final paragraph =
+              (start + (offset ?? 0)).clamp(0, paragraphCount - 1);
+          // The way back from a note points up the book; it is a jump.
+          final isNote = offset != null &&
+              paragraph > index &&
+              paragraphKinds[paragraph] == EpubParagraphKind.text &&
+              (link.isNoteRef || _noteMark.hasMatch(text.trim()));
+          final end = fileNoteEnds[target]?[anchor];
+          return ReaderLink(
+            paragraphIndex: paragraph,
+            noteEnd: !isNote
+                ? null
+                : (start + (end ?? 0)).clamp(
+                    paragraph + 1, paragraph + _maxNoteParagraphs),
+          );
+        }),
+    },
   );
+}
+
+const Set<String> _externalSchemes = {'http', 'https', 'mailto'};
+
+/// Longer than this and the "note" is a chapter: show its start, offer to go.
+const int _maxNoteParagraphs = 12;
+
+/// `1`, `[12]`, `(3)`, `①`, `*`, `†`, `注1`, `[注]`.
+final RegExp _noteMark = RegExp(
+    r'^[\[(〔【（［]?(?:注释?|註)?\s*(?:\d{1,4}|[\u2460-\u24ff\u2776-\u2793]|[*＊†‡※]+)?[\])〕】）］]?$');
+
+final RegExp _stylesheetLink = RegExp(r'<link\b[^>]*>', caseSensitive: false);
+final RegExp _hrefAttribute =
+    RegExp(r'''\bhref\s*=\s*["']([^"']+)["']''', caseSensitive: false);
+final RegExp _styleElement = RegExp(r'<style\b[^>]*>(.*?)</style>',
+    caseSensitive: false, dotAll: true);
+
+/// The CSS that applies to one chapter: linked files, then inline blocks.
+/// [cache] keeps each file's text, as most books share one.
+EpubStylesheet _chapterStylesheet(Archive archive, String html,
+    String chapterDir, Map<String, String> cache) {
+  final sheet = EpubStylesheet();
+  for (final link in _stylesheetLink.allMatches(html)) {
+    final tag = link.group(0)!;
+    final href = _hrefAttribute.firstMatch(tag)?.group(1);
+    if (href == null || !tag.toLowerCase().contains('stylesheet')) continue;
+    try {
+      final path = resolveHref(chapterDir, href).path;
+      sheet.addCss(cache[path] ??= readZipText(archive, path) ?? '');
+    } on ArgumentError {
+      continue; // Broken percent-encoding: unstyled is still readable.
+    }
+  }
+  for (final style in _styleElement.allMatches(html)) {
+    sheet.addCss(style.group(1)!);
+  }
+  return sheet;
 }
 
 /// Block-level tags that force a paragraph boundary when the linearizer
@@ -290,6 +383,106 @@ class _FileLinearization {
   final List<String> texts = [];
   final List<int> kinds = [];
   final Map<String, int> anchorToParagraph = {};
+
+  /// Paragraph after the block each `id` belongs to: where a footnote stops.
+  final Map<String, int> anchorEnds = {};
+  final Map<int, _RawFormat> formats = {};
+}
+
+/// A link as written; its target is known once every file is walked.
+class _RawLink {
+  _RawLink(this.href, {required this.isNoteRef});
+  final String href;
+  final bool isNoteRef;
+}
+
+typedef _RawRun = ({int start, int end, int flags, _RawLink? link, String? ruby});
+
+class _RawFormat {
+  _RawFormat({
+    this.text = '',
+    this.runs = const [],
+    this.align,
+    this.indent = 0,
+    this.marker = '',
+    this.cells = const [],
+    this.link,
+  });
+
+  final String text;
+  final List<_RawRun> runs;
+  final TextAlign? align;
+  final int indent;
+  final String marker;
+  final List<EpubTableCell> cells;
+  final _RawLink? link;
+  String chapterDir = '';
+  String path = '';
+
+  EpubBlockFormat resolve(
+      ReaderLink? Function(_RawLink link, String text) target) {
+    final resolved = <_RawLink, ReaderLink?>{};
+    ReaderLink? resolveLink(_RawLink? link) => link == null
+        ? null
+        : resolved.putIfAbsent(
+            link,
+            () => target(
+                link,
+                [
+                  for (final run in runs)
+                    if (identical(run.link, link))
+                      text.substring(run.start, run.end)
+                ].join()));
+    return EpubBlockFormat(
+      runs: [
+        for (final run in runs)
+          if (resolveLink(run.link) case final link
+              when link != null || run.flags != 0 || run.ruby != null)
+            InlineRun(run.start, run.end,
+                flags: run.flags, link: link, ruby: run.ruby),
+      ],
+      align: align,
+      indent: indent,
+      marker: marker,
+      cells: cells,
+      link: resolveLink(link),
+    );
+  }
+}
+
+/// Browser defaults for the tags books style text with.
+const Map<String, EpubTextStyle> _tagStyles = {
+  'b': EpubTextStyle(bold: true),
+  'strong': EpubTextStyle(bold: true),
+  'th': EpubTextStyle(bold: true),
+  'dt': EpubTextStyle(bold: true),
+  'i': EpubTextStyle(italic: true),
+  'em': EpubTextStyle(italic: true),
+  'cite': EpubTextStyle(italic: true),
+  'var': EpubTextStyle(italic: true),
+  'dfn': EpubTextStyle(italic: true),
+  'address': EpubTextStyle(italic: true),
+  'u': EpubTextStyle(underline: true),
+  'ins': EpubTextStyle(underline: true),
+  's': EpubTextStyle(strike: true),
+  'del': EpubTextStyle(strike: true),
+  'strike': EpubTextStyle(strike: true),
+  'sup': EpubTextStyle(small: true),
+  'sub': EpubTextStyle(small: true),
+  'center': EpubTextStyle(align: TextAlign.center),
+};
+
+final RegExp _whitespaceRun = RegExp(r'\s+');
+
+/// Blocks that hold a page rather than one note.
+const Set<String> _containerTags = {'body', 'div', 'section', 'article'};
+
+String _attribute(dom.Element node, String name) {
+  // Namespaced attributes (epub:type) are not always keyed by a String.
+  for (final attribute in node.attributes.entries) {
+    if (attribute.key.toString() == name) return attribute.value;
+  }
+  return '';
 }
 
 /// Linearizes a chapter document into paragraphs the way a renderer reads
@@ -333,24 +526,154 @@ String _svgImageHref(dom.Element node) {
   return '';
 }
 
-_FileLinearization _linearizeChapterDocument(dom.Document document) {
+_FileLinearization _linearizeChapterDocument(dom.Document document,
+    [EpubStylesheet? css]) {
   final out = _FileLinearization();
   final buffer = StringBuffer();
   var headingDepth = 0;
 
+  // Formatting state. It only fills out.formats; paragraph boundaries and
+  // text must come out the same with or without it.
+  var style = const EpubTextStyle();
+  TextAlign? align;
+  var indent = 0;
+  var marker = '';
+  _RawLink? link;
+  final lists = <({bool ordered, bool plain, int next})>[];
+  final runs = <_RawRun>[]; // Offsets into the raw buffer.
+  final cells = <EpubTableCell>[]; // Same.
+  var flushes = 0;
+  var rubyStart = 0;
+
+  int flags() =>
+      // Headings are already drawn bold.
+      (style.bold == true && headingDepth == 0 ? InlineRun.bold : 0) |
+      (style.italic == true ? InlineRun.italic : 0) |
+      (style.underline == true ? InlineRun.underline : 0) |
+      (style.strike == true ? InlineRun.strike : 0) |
+      (style.small == true ? InlineRun.small : 0);
+
   void flush() {
-    final text = buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+    final raw = buffer.toString();
+    final collapsed = raw.replaceAll(_whitespaceRun, ' ');
+    final text = collapsed.trim();
     buffer.clear();
-    if (text.isEmpty) return;
+    flushes++;
+    rubyStart = 0;
+    if (text.isEmpty) {
+      runs.clear();
+      cells.clear();
+      return;
+    }
+    if (runs.isNotEmpty ||
+        cells.length > 1 ||
+        align != null ||
+        indent > 0 ||
+        marker.isNotEmpty) {
+      final lead = collapsed.length - collapsed.trimLeft().length;
+      final gaps = _whitespaceRun.allMatches(raw).toList(growable: false);
+      // Raw offset → offset in [text]. Mostly asked in rising order.
+      int Function(int) mapper() {
+        var gap = 0;
+        var removed = 0;
+        return (offset) {
+          if (gap > 0 && gaps[gap - 1].end > offset) gap = removed = 0;
+          while (gap < gaps.length && gaps[gap].end <= offset) {
+            removed += gaps[gap].end - gaps[gap].start - 1;
+            gap++;
+          }
+          final inGap = gap < gaps.length && gaps[gap].start < offset
+              ? offset - gaps[gap].start - 1
+              : 0;
+          return (offset - removed - inGap - lead).clamp(0, text.length);
+        };
+      }
+
+      final from = mapper(), to = mapper();
+      final mapped = <_RawRun>[
+        for (final run in runs)
+          if ((from(run.start), to(run.end)) case (final start, final end)
+              when start < end)
+            (
+              start: start,
+              end: end,
+              flags: run.flags,
+              link: run.link,
+              ruby: run.ruby
+            ),
+      ];
+      // A row is a table only when its cells hold all of its text.
+      var rest = raw;
+      for (final cell in cells.reversed) {
+        rest = rest.replaceRange(cell.start, cell.end, '');
+      }
+      final cellFrom = mapper(), cellTo = mapper();
+      final row = cells.length > 1 && rest.trim().isEmpty
+          ? [
+              for (final cell in cells)
+                (
+                  start: cellFrom(cell.start),
+                  end: cellTo(cell.end),
+                  span: cell.span
+                ),
+            ]
+          : const <EpubTableCell>[];
+      if (mapped.isNotEmpty ||
+          row.isNotEmpty ||
+          align != null ||
+          indent > 0 ||
+          marker.isNotEmpty) {
+        out.formats[out.texts.length] = _RawFormat(
+          text: text,
+          runs: mapped,
+          align: align,
+          indent: indent,
+          marker: marker,
+          cells: row,
+        );
+      }
+      runs.clear();
+      cells.clear();
+      marker = ''; // Only the item's first paragraph carries the bullet.
+    }
     out.texts.add(text);
     out.kinds.add(headingDepth > 0
         ? EpubParagraphKind.heading
         : EpubParagraphKind.text);
   }
 
+  // Ids seen since the last block closed; they end with it.
+  final openAnchors = <String>[];
+
   void walk(dom.Node node) {
     if (node is dom.Text) {
+      final start = buffer.length;
       buffer.write(node.text);
+      final set = flags();
+      if (set == 0 && link == null) return;
+      final last = runs.lastOrNull;
+      if (last != null &&
+          last.end == start &&
+          last.flags == set &&
+          last.ruby == null &&
+          identical(last.link, link)) {
+        runs.removeLast();
+        runs.add((
+          start: last.start,
+          end: buffer.length,
+          flags: set,
+          link: link,
+          ruby: null
+        ));
+      } else {
+        runs.add((
+          start: start,
+          end: buffer.length,
+          flags: set,
+          link: link,
+          ruby: null
+        ));
+      }
       return;
     }
     if (node is! dom.Element) return;
@@ -369,6 +692,9 @@ _FileLinearization _linearizeChapterDocument(dom.Document document) {
       flush();
       final src = node.attributes['src'] ?? '';
       if (src.isNotEmpty) {
+        if (link != null) {
+          out.formats[out.texts.length] = _RawFormat(link: link);
+        }
         out.texts.add(src);
         out.kinds.add(EpubParagraphKind.image);
       }
@@ -397,6 +723,19 @@ _FileLinearization _linearizeChapterDocument(dom.Document document) {
     // Ruby annotations are glossing, not prose: keeping them turns
     // <ruby>漢字<rt>かんじ</rt></ruby> into "漢字かんじ".
     if (tag == 'script' || tag == 'style' || tag == 'rt' || tag == 'rp') {
+      if (tag == 'rt') {
+        final reading = node.text.trim();
+        if (reading.isNotEmpty && buffer.length > rubyStart) {
+          runs.add((
+            start: rubyStart,
+            end: buffer.length,
+            flags: 0,
+            link: null,
+            ruby: reading
+          ));
+        }
+        rubyStart = buffer.length;
+      }
       return;
     }
 
@@ -404,13 +743,80 @@ _FileLinearization _linearizeChapterDocument(dom.Document document) {
     final isHeading = _headingTags.contains(tag);
     if (isBlock || isHeading) flush();
     if (isHeading) headingDepth++;
+
+    final outer = (style, align, indent, link);
+    var own = const EpubTextStyle()
+        .merge(_tagStyles[tag])
+        .merge(css?.resolve(tag, node.classes));
+    final inline = node.attributes['style'];
+    if (inline != null) own = own.merge(EpubTextStyle.parse(inline));
+    style = style.merge(own);
+    if (isBlock || tag == 'center') align = own.align ?? align;
+    if (align == TextAlign.start) align = null;
+    if (tag == 'blockquote') indent++;
+    final isList = tag == 'ul' || tag == 'ol';
+    if (isList) {
+      indent++;
+      lists.add((
+        ordered: tag == 'ol',
+        plain: style.plainList == true,
+        next: int.tryParse(node.attributes['start'] ?? '') ?? 1,
+      ));
+    }
+    if (tag == 'li' && lists.isNotEmpty) {
+      final list = lists.last;
+      final number = int.tryParse(node.attributes['value'] ?? '') ?? list.next;
+      lists.last = (ordered: list.ordered, plain: list.plain, next: number + 1);
+      marker = list.plain || own.plainList == true
+          ? ''
+          : list.ordered
+              ? '$number. '
+              : '• ';
+    }
+    final href = node.attributes['href']?.trim() ?? '';
+    if (tag == 'a' && href.isNotEmpty && href != '#') {
+      final role = '${_attribute(node, 'epub:type')} '
+          '${node.attributes['role'] ?? ''} ${node.className}'.toLowerCase();
+      link = _RawLink(href,
+          isNoteRef: role.contains('noteref') || role.contains('footnote'));
+    }
+    if (tag == 'ruby') rubyStart = buffer.length;
+    final isCell = tag == 'td' || tag == 'th';
+    final cellStart = buffer.length;
+    final cellFlush = flushes;
+
     for (final child in node.nodes) {
       walk(child);
+    }
+
+    if (isCell && flushes == cellFlush) {
+      cells.add((
+        start: cellStart,
+        end: buffer.length,
+        span: (int.tryParse(node.attributes['colspan'] ?? '') ?? 1)
+            .clamp(1, 20),
+      ));
     }
     // Flush BEFORE leaving the heading scope so the heading's own text is
     // still tagged with the heading kind.
     if (isBlock || isHeading) flush();
     if (isHeading) headingDepth--;
+    if (isList) lists.removeLast();
+    (style, align, indent, link) = outer;
+    if (tag == 'li' || isList) marker = '';
+    if (id != null && id.isNotEmpty) openAnchors.add(id);
+    if (isBlock) {
+      // An id on a page-sized block must not make the whole page a note.
+      for (final anchor in openAnchors) {
+        final start = out.anchorToParagraph[anchor]!;
+        out.anchorEnds.putIfAbsent(
+            anchor,
+            () => _containerTags.contains(tag) && anchor != id
+                ? start + 1
+                : out.texts.length);
+      }
+      openAnchors.clear();
+    }
   }
 
   final bodies = document.getElementsByTagName('body');

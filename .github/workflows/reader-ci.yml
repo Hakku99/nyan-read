@@ -33,8 +33,14 @@ jobs:
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: flutter test --no-pub test/reader_text_gesture_test.dart --reporter expanded
 
-  pdf-progress:
+  # Windows because that is where the suite is developed and known to pass.
+  # Sharded so the full run stays short.
+  full-tests:
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -51,5 +57,5 @@ jobs:
       - name: Install locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: PDF startup progress tests
-        run: flutter test --no-pub test/pdf_document_lifecycle_test.dart --name '^PDF startup save ' --reporter expanded
+      - name: Full test suite (shard ${{ matrix.shard }} of 2)
+        run: flutter test --no-pub --total-shards 2 --shard-index ${{ matrix.shard }}

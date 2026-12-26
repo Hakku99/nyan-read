@@ -5,12 +5,8 @@
 
 ## 测试债（原"第五批"，维护者主动搁置）
 
-1. **31 条遗留测试失败**（2026-11-22 全量：663 通过 / 3 跳过 / 31 失败，本机约 31 秒）。
-   全部集中在 UI 组件与设置控件的设计 token 断言：`nyan_switch`(9)、`nyan_row_group`(4)、
-   `nyan_book_grid_card` / `nyan_list_row` / `reader_overlay_progress_card`(各 3)、
-   `nyan_page_header` / `nyan_pill_button` / `reader_settings_slider`(各 2)、
-   `nyan_empty_state` / `nyan_fab` / `selection_chip_sheet`(各 1)。失败原因尚未逐条定性；
-   翻页、位置恢复、PDF、EPUB、PIN、进度管理相关测试无失败。
+1. ~~31 条遗留测试失败~~ 已修复（2026-12-24 全量：无失败，CI 分两片跑全套）。
+   `brightness_orchestrator_test` 的"smoothly"用例依赖真实时钟的 20 ms 窗口，机器满载时偶发失败，单独重跑通过。
 2. ~~全量套件耗时 ~60 分钟~~ 已不成立（2026-11-22 实测约 31 秒）。
 
 ## 测试盲区（维护者明确排除出批次）

@@ -95,7 +95,8 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('zh')
+    Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
   ];
 
   /// No description provided for @settingsTitle.
@@ -2383,6 +2384,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to delete highlight: {error}'**
   String failedToDeleteHighlight(String error);
+
+  /// No description provided for @keepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Screen On'**
+  String get keepScreenOn;
+
+  /// No description provided for @keepScreenOnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'While reading; sleeps after 10 minutes without a touch'**
+  String get keepScreenOnSubtitle;
+
+  /// No description provided for @openDocumentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open this file'**
+  String get openDocumentFailed;
+
+  /// No description provided for @openDocumentUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Nyan Read opens TXT, EPUB and PDF books.'**
+  String get openDocumentUnsupported;
+
+  /// No description provided for @readerFontImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import…'**
+  String get readerFontImport;
+
+  /// No description provided for @readerFontImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a usable font'**
+  String get readerFontImportFailed;
+
+  /// No description provided for @readerMargins.
+  ///
+  /// In en, this message translates to:
+  /// **'Margins'**
+  String get readerMargins;
+
+  /// No description provided for @readerMarginsNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow'**
+  String get readerMarginsNarrow;
+
+  /// No description provided for @readerMarginsWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get readerMarginsWide;
+
+  /// No description provided for @readerParagraphSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraph spacing'**
+  String get readerParagraphSpacing;
+
+  /// No description provided for @readerParagraphStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paragraphs'**
+  String get readerParagraphStyle;
+
+  /// No description provided for @readerFirstLineIndent.
+  ///
+  /// In en, this message translates to:
+  /// **'Indent'**
+  String get readerFirstLineIndent;
+
+  /// No description provided for @readerJustify.
+  ///
+  /// In en, this message translates to:
+  /// **'Justify'**
+  String get readerJustify;
+
+  /// No description provided for @shelfFilterFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get shelfFilterFinished;
+
+  /// No description provided for @markFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get markFinished;
+
+  /// No description provided for @markUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get markUnfinished;
+
+  /// No description provided for @bookTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get bookTags;
+
+  /// No description provided for @bookTagsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags'**
+  String get bookTagsNone;
+
+  /// No description provided for @bookTagsNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get bookTagsNewHint;
+
+  /// No description provided for @editBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit book'**
+  String get editBook;
+
+  /// No description provided for @bookTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The title cannot be empty'**
+  String get bookTitleRequired;
+
+  /// No description provided for @bookSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the change'**
+  String get bookSaveFailed;
+
+  /// No description provided for @bookCoverChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get bookCoverChange;
+
+  /// No description provided for @bookCoverReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get bookCoverReset;
+
+  /// No description provided for @bookCoverFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not use this picture'**
+  String get bookCoverFailed;
+
+  /// No description provided for @finishedPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished reading?'**
+  String get finishedPromptTitle;
+
+  /// No description provided for @finishedPromptLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get finishedPromptLater;
+
+  /// No description provided for @finishedPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached the end of “{title}”.'**
+  String finishedPromptBody(String title);
+
+  /// No description provided for @readerJumped.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumped'**
+  String get readerJumped;
+
+  /// No description provided for @readerJumpBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get readerJumpBack;
+
+  /// No description provided for @readerGoToNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the note'**
+  String get readerGoToNote;
+
+  /// No description provided for @readerOpenLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link in the browser?'**
+  String get readerOpenLinkTitle;
+
+  /// No description provided for @readerOpenLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get readerOpenLink;
+
+  /// No description provided for @readerOpenLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get readerOpenLinkFailed;
+
+  /// No description provided for @readerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this book'**
+  String get readerSearchHint;
+
+  /// No description provided for @readerSearchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 result} other{{count} results}}'**
+  String readerSearchCount(int count);
+
+  /// No description provided for @readerSearchTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'First {count} results. Add a word to narrow it down.'**
+  String readerSearchTooMany(int count);
+
+  /// No description provided for @readerSearchNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found in this book.'**
+  String get readerSearchNone;
+
+  /// No description provided for @readerSearchNonePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found. Scanned PDFs contain pictures, not text, and cannot be searched.'**
+  String get readerSearchNonePdf;
+
+  /// No description provided for @readerSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Search failed. Please try again.'**
+  String get readerSearchFailed;
+
+  /// No description provided for @languageTraditionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese · Traditional'**
+  String get languageTraditionalHint;
+
+  /// No description provided for @pinUnlockBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with biometrics'**
+  String get pinUnlockBiometrics;
+
+  /// No description provided for @previousChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous chapter'**
+  String get previousChapter;
+
+  /// No description provided for @nextChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next chapter'**
+  String get nextChapter;
 }
 
 class _AppLocalizationsDelegate
@@ -2403,6 +2668,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

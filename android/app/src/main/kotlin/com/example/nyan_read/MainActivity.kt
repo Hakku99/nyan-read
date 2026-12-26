@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
@@ -54,6 +55,54 @@ class MainActivity : FlutterFragmentActivity() {
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    // "Open with Nyan Read": the document waits here until Dart is ready to
+    // take it (cold start shows the splash first).
+    private var pendingOpenUri: Uri? = null
+    private var systemChannel: MethodChannel? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // A recreated activity gets its old intent again; do not re-open it.
+        if (savedInstanceState == null) rememberOpenedDocument(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        rememberOpenedDocument(intent)
+    }
+
+    private fun rememberOpenedDocument(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        // Relaunching from Recents replays the original intent.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val uri = intent.data ?: return
+        // file:// could name our own private files; only providers are trusted.
+        if (uri.scheme != "content") return
+        pendingOpenUri = uri
+        systemChannel?.invokeMethod("documentOpened", null)
+    }
+
+    /// Name with a book extension. Providers often hand out names without one
+    /// (or none at all), so fall back to the MIME type.
+    private fun openedDocumentName(uri: Uri): String {
+        val name = try {
+            contentResolver.query(
+                uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+                null, null, null,
+            )?.use { if (it.moveToFirst()) it.getString(0) else null }
+        } catch (_: Exception) {
+            null
+        } ?: uri.lastPathSegment?.substringAfterLast('/') ?: "book"
+        val lower = name.lowercase()
+        if (listOf(".txt", ".epub", ".pdf").any { lower.endsWith(it) }) return name
+        return name + when (contentResolver.getType(uri)) {
+            "application/epub+zip" -> ".epub"
+            "application/pdf" -> ".pdf"
+            "text/plain" -> ".txt"
+            else -> ""
+        }
+    }
+
     override fun onDestroy() {
         ioExecutor.shutdown()
         super.onDestroy()
@@ -81,9 +130,41 @@ class MainActivity : FlutterFragmentActivity() {
 
         // Selection "Search": defer to the user's default search app rather
         // than a hard-coded engine (google.com is blocked in mainland China).
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
-            .setMethodCallHandler { call, result ->
+        systemChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
+        systemChannel?.setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "setKeepScreenOn" -> {
+                        if (call.argument<Boolean>("on") == true) {
+                            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        } else {
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                        result.success(null)
+                    }
+                    // Copies the document while the temporary read grant is
+                    // alive; ACTION_VIEW grants usually cannot be persisted.
+                    "takeOpenedDocument" -> {
+                        val uri = pendingOpenUri
+                        pendingOpenUri = null
+                        if (uri == null) {
+                            result.success(null)
+                        } else {
+                            ioExecutor.execute {
+                                try {
+                                    val name = openedDocumentName(uri)
+                                    val ext = name.substringAfterLast('.', "")
+                                    val path = copyUriToTempFile(uri.toString(), ext)
+                                    mainHandler.post {
+                                        result.success(mapOf("path" to path, "name" to name))
+                                    }
+                                } catch (e: Exception) {
+                                    mainHandler.post {
+                                        result.error("open_document_error", e.javaClass.simpleName, null)
+                                    }
+                                }
+                            }
+                        }
+                    }
                     "webSearch" -> {
                         val intent = Intent(Intent.ACTION_WEB_SEARCH)
                             .putExtra(SearchManager.QUERY, call.argument<String>("query"))

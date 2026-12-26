@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
+            VALUE "CompanyName", "Nyan Read" "\0"
             VALUE "FileDescription", "nyan_read" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "nyan_read" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Nyan Read. All rights reserved." "\0"
             VALUE "OriginalFilename", "nyan_read.exe" "\0"
             VALUE "ProductName", "nyan_read" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

@@ -174,7 +174,7 @@ Future<void> main() async {
         for (var step = 0; step < 6; step++) {
           controller.setFontSize(step.isEven ? 16 : 24);
           controller.setLineHeight(step.isEven ? 1.3 : 1.8);
-          controller.setUseSerif(step.isOdd);
+          await preferences.setUseSerif(step.isOdd);
           await _settle();
           _checkText(anchor);
         }

@@ -14,6 +14,7 @@ import 'brightness_controller.dart';
 import '../reader_engine/epub/epub_reader.dart';
 import '../reader_engine/pdf/pdf_reader.dart';
 import '../reader_engine/reader_engine.dart';
+import '../reader_engine/text_search.dart';
 import '../reader_engine/page_turn_request.dart';
 import '../reader_engine/reader_factory.dart';
 import '../reader_error.dart';
@@ -258,6 +259,40 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     _safeNotifyListeners();
   }
 
+  /// Goes to any place in the book: a link target, a search result.
+  Future<void> jumpToPosition(ReadingPosition position) async {
+    if (_isDisposed) return;
+    try {
+      await engine.goToPosition(position);
+    } catch (e) {
+      debugPrint('Jump failed (${e.runtimeType})');
+      return;
+    }
+    if (_isDisposed) return;
+    progressManager.refreshFromEngine();
+    await metaManager
+        .syncCurrentChapterFromPosition(progressManager.currentPosition);
+    _renderEpoch++; // See [jumpToChapter].
+    _safeNotifyListeners();
+  }
+
+  Stream<List<ReaderSearchHit>> search(String query) =>
+      engine.searchCapability?.search(query) ?? const Stream.empty();
+
+  Timer? _foundTimer;
+
+  /// Marks [hit] on the page long enough for the eye to find it.
+  void showFound(ReaderSearchHit hit) {
+    _foundTimer?.cancel();
+    metaManager.markFound(hit);
+    _foundTimer = Timer(const Duration(seconds: 6), clearFound);
+  }
+
+  void clearFound() {
+    _foundTimer?.cancel();
+    if (!_isDisposed) metaManager.markFound(null);
+  }
+
   Future<void> previousPage({PageTurnRequest? request}) async {
     await _enqueuePageTurn(engine.previousPage, request);
   }
@@ -336,8 +371,6 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       settingsManager.setAppBrightness(brightness);
   void setPageTurnMode(PageTurnMode mode) =>
       settingsManager.setPageTurnMode(mode);
-  void setUseSerif(bool value) => settingsManager.setUseSerif(value);
-
   Future<void> setWarmth(double value) async {
     await _brightnessControllerRef?.setWarmth(value);
   }
@@ -359,6 +392,12 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> resetReaderAppearanceDefaults() async {
     settingsManager.setFontSize(18);
     settingsManager.setLineHeight(1.5);
+    final preferences = settingsManager.preferences;
+    unawaited(preferences.setMarginOffset(0));
+    unawaited(preferences
+        .setParagraphSpacing(ReaderConfig.defaultParagraphSpacing));
+    unawaited(preferences.setFirstLineIndent(false));
+    unawaited(preferences.setJustify(false));
     settingsManager.resetBackground();
     await setWarmth(0);
   }
@@ -427,6 +466,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _isDisposed = true;
+    _foundTimer?.cancel();
     progressManager.scheduleDisposeFallbackSave();
     _brightnessControllerRef = null;
     settingsManager.dispose();

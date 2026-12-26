@@ -8,9 +8,9 @@ enum ViewMode { grid, list }
 enum SortBy { recency, importDate, title }
 
 /// Shelf reading-status filter (docs/DESIGN_LIBRARY_FOLDERS.md §5.1).
-/// `finished` arrives with the Phase C schema (finished_at); until then the
-/// derivable states are: reading = last_read_at set, unread = never opened.
-enum ShelfStatusFilter { all, reading, unread }
+/// Finished = finished_at set; otherwise reading = last_read_at set and unread
+/// = never opened. Indexes are persisted: append only.
+enum ShelfStatusFilter { all, reading, unread, finished }
 
 class BookshelfPreferencesService {
   BookshelfPreferencesService();

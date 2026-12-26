@@ -7,6 +7,7 @@ import 'package:path/path.dart' as path;
 import '../../core/models/book.dart';
 import '../../core/services/database_service.dart';
 import '../../core/services/bookshelf_preferences_service.dart';
+import '../../core/utils/book_cover_store.dart';
 import '../../core/utils/book_source_access.dart';
 import '../../core/utils/book_source_platform.dart';
 
@@ -65,12 +66,97 @@ class BookshelfViewModel extends ChangeNotifier {
   }
 
   void _rebuildVisibleBooks() {
-    _visiblePublicBooks = filterBooksByStatus(
-        _publicBooks, _prefs.statusFilterFor(isPrivate: false));
-    _visiblePrivateBooks = filterBooksByStatus(
-        _privateBooks, _prefs.statusFilterFor(isPrivate: true));
+    _tags = {
+      for (final isPrivate in const [false, true])
+        isPrivate: ({
+          for (final book in isPrivate ? _privateBooks : _publicBooks)
+            ...book.tags
+        }.toList()
+          ..sort()),
+    };
+    _visiblePublicBooks = _filterShelf(_publicBooks, isPrivate: false);
+    _visiblePrivateBooks = _filterShelf(_privateBooks, isPrivate: true);
     _continueReadingPublic = resolveContinueReadingBook(_publicBooks);
     _continueReadingPrivate = resolveContinueReadingBook(_privateBooks);
+  }
+
+  List<Book> _filterShelf(List<Book> books, {required bool isPrivate}) {
+    // The last book with the tag may be gone.
+    if (!_tags[isPrivate]!.contains(_tagFilter[isPrivate])) {
+      _tagFilter.remove(isPrivate);
+    }
+    final tag = _tagFilter[isPrivate];
+    final byStatus =
+        filterBooksByStatus(books, _prefs.statusFilterFor(isPrivate: isPrivate));
+    return tag == null
+        ? byStatus
+        : byStatus.where((b) => b.tags.contains(tag)).toList(growable: false);
+  }
+
+  // --- Tags ---
+  // Per shelf (key: isPrivate): a private tag must not show on the public one.
+  Map<bool, List<String>> _tags = const {false: [], true: []};
+  final Map<bool, String> _tagFilter = {};
+
+  List<String> tagsFor({required bool isPrivate}) => _tags[isPrivate]!;
+  String? tagFilterFor({required bool isPrivate}) => _tagFilter[isPrivate];
+
+  /// Shows only books tagged [tag]; choosing the active tag clears it.
+  void toggleTagFilter({required bool isPrivate, required String tag}) {
+    if (_tagFilter[isPrivate] == tag) {
+      _tagFilter.remove(isPrivate);
+    } else {
+      _tagFilter[isPrivate] = tag;
+    }
+    _rebuildVisibleBooks();
+    notifyListeners();
+  }
+
+  /// Applies a tag edit to [books]: [before] are the tags they all shared,
+  /// [after] the ones they should all have. Other tags stay as they are.
+  Future<void> updateTags(
+      List<Book> books, Set<String> before, Set<String> after) async {
+    final removed = before.difference(after);
+    await _db.updateBooksTags({
+      for (final book in books)
+        book.id: Book.encodeTags({
+          ...book.tags.where((tag) => !removed.contains(tag)),
+          ...after,
+        }),
+    });
+    await loadBooks();
+  }
+
+  static const double _nearlyFinished = 0.98;
+
+  /// Whether a reading session that began at [before] got to the end of a
+  /// book not yet marked finished.
+  static bool reachedEnd(Book before, Book? after) =>
+      after != null &&
+      !after.isFinished &&
+      before.currentProgress < _nearlyFinished &&
+      after.currentProgress >= _nearlyFinished;
+
+  Book? bookById(String id) {
+    for (final book in _publicBooks.followedBy(_privateBooks)) {
+      if (book.id == id) return book;
+    }
+    return null;
+  }
+
+  Future<void> setFinished(List<Book> books, bool finished) async {
+    await _db.updateBooksFinished([for (final b in books) b.id], finished);
+    await loadBooks();
+  }
+
+  /// Saves an edited title, author and cover.
+  Future<void> updateBookDetails(Book book) async {
+    await _db.updateBook(book.id, {
+      'title': book.title,
+      'author': book.author,
+      'cover_path': book.coverPath,
+    });
+    await loadBooks();
   }
 
   /// `reading` vs `unread` keys off last_read_at — the same signal the sort
@@ -82,9 +168,15 @@ class BookshelfViewModel extends ChangeNotifier {
       case ShelfStatusFilter.all:
         return books;
       case ShelfStatusFilter.reading:
-        return books.where((b) => b.lastReadAt != null).toList(growable: false);
+        return books
+            .where((b) => b.lastReadAt != null && !b.isFinished)
+            .toList(growable: false);
       case ShelfStatusFilter.unread:
-        return books.where((b) => b.lastReadAt == null).toList(growable: false);
+        return books
+            .where((b) => b.lastReadAt == null && !b.isFinished)
+            .toList(growable: false);
+      case ShelfStatusFilter.finished:
+        return books.where((b) => b.isFinished).toList(growable: false);
     }
   }
 
@@ -95,7 +187,11 @@ class BookshelfViewModel extends ChangeNotifier {
   static Book? resolveContinueReadingBook(List<Book> books) {
     Book? best;
     for (final book in books) {
-      if (book.currentProgress <= 0 || book.currentProgress >= 1) continue;
+      if (book.isFinished ||
+          book.currentProgress <= 0 ||
+          book.currentProgress >= 1) {
+        continue;
+      }
       if (best == null || (book.lastReadAt ?? 0) > (best.lastReadAt ?? 0)) {
         best = book;
       }
@@ -172,6 +268,8 @@ class BookshelfViewModel extends ChangeNotifier {
         // once per launch, from the first complete DB read.
         unawaited(BookSourceAccess.sweepOrphanCopies(
             [for (final b in _publicBooks.followedBy(_privateBooks)) b.contentSignature]));
+        unawaited(BookCoverStore.sweepOrphans(
+            [for (final b in _publicBooks.followedBy(_privateBooks)) b.coverPath]));
       }
     } catch (e) {
       _error = e.toString();

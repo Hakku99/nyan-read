@@ -93,6 +93,7 @@ class NyanIcons {
   static const IconData upload = PhosphorIconsRegular.uploadSimple;
   static const IconData save = PhosphorIconsRegular.floppyDisk;
   static const IconData folderOpen = PhosphorIconsRegular.folderOpen;
+  static const IconData tag = PhosphorIconsRegular.tag;
   static const IconData editNote = PhosphorIconsRegular.pencilLine;
 
   /// Covers Material `Icons.format_quote_rounded` — pull-quote glyph used in

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class BookStorageType {
   static const String externalPath = 'external_path';
   static const String appPrivateCopy = 'app_private_copy';
@@ -58,6 +60,13 @@ class Book {
   final String? contentSignature;
   final String storageType;
 
+  /// When the book was finished; null while it is not.
+  final int? finishedAt;
+  final List<String> tags;
+
+  /// File name of a user-chosen cover (see BookCoverStore), or null.
+  final String? coverPath;
+
   Book({
     required this.id,
     required this.title,
@@ -76,13 +85,50 @@ class Book {
     this.addedAt,
     this.contentSignature,
     this.storageType = BookStorageType.externalPath,
+    this.finishedAt,
+    this.tags = const [],
+    this.coverPath,
   }) : sourceLocator = sourceLocator ?? filePath ?? '';
 
   String get filePath => sourceLocator;
   bool get isAndroidContentUri =>
       sourceType == BookSourceType.androidContentUri;
   bool get isAndroidTreeUri => sourceType == BookSourceType.androidTreeUri;
+  bool get isFinished => finishedAt != null;
   bool get isFilePathSource => sourceType == BookSourceType.filePath;
+
+  Book copyWith({
+    String? title,
+    String? author,
+    int? Function()? finishedAt,
+    List<String>? tags,
+    String? Function()? coverPath,
+  }) =>
+      Book.fromMap({
+        ...toMap(),
+        if (title != null) ...{'title': title, 'title_sort_key': null},
+        if (author != null) 'author': author,
+        if (finishedAt != null) 'finished_at': finishedAt(),
+        if (tags != null) 'tags': encodeTags(tags),
+        if (coverPath != null) 'cover_path': coverPath(),
+      });
+
+  /// Tags are stored as a JSON list in one column: they belong to the book
+  /// row, so undo, backup and restore carry them without extra tables.
+  static String? encodeTags(Iterable<String> tags) =>
+      tags.isEmpty ? null : jsonEncode(tags.toList());
+
+  static List<String> decodeTags(Object? raw) {
+    if (raw is! String || raw.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is List
+          ? List.unmodifiable(decoded.whereType<String>())
+          : const [];
+    } on FormatException {
+      return const []; // A damaged value only costs the tags.
+    }
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -102,6 +148,9 @@ class Book {
       'added_at': addedAt,
       'content_signature': contentSignature,
       'storage_type': storageType,
+      'finished_at': finishedAt,
+      'tags': encodeTags(tags),
+      'cover_path': coverPath,
     };
   }
 
@@ -126,6 +175,9 @@ class Book {
       addedAt: map['added_at'] as int?,
       contentSignature: map['content_signature'],
       storageType: BookStorageType.normalize(map['storage_type'] as String?),
+      finishedAt: (map['finished_at'] as num?)?.toInt(),
+      tags: decodeTags(map['tags']),
+      coverPath: map['cover_path'] as String?,
     );
   }
 }

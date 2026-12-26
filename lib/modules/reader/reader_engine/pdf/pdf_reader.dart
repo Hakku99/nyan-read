@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:pdfx/pdfx.dart';
 
 import '../../../../core/models/book.dart';
+import '../../../../core/models/highlight.dart';
 import '../../../../core/services/reader_preferences_service.dart';
 import '../../../../core/theme/theme_presets.dart';
 import '../../../../core/utils/book_source_access.dart';
@@ -13,7 +14,10 @@ import '../../../../l10n/app_localizations.dart';
 import '../reader_engine.dart';
 import '../page_turn_request.dart';
 import '../page_presentation.dart';
+import '../text_search.dart';
+import 'pdf_page_overlay.dart';
 import 'pdf_position.dart';
+import 'pdf_text_source.dart';
 
 /// Log/report-safe summary of a PDF open failure: type and platform code only.
 /// Platform and file-system messages can embed the source path (§2.2.4).
@@ -22,13 +26,20 @@ String describePdfOpenError(Object error) => error is PlatformException
     : error.runtimeType.toString();
 
 class PdfReaderEngine
-    implements ReaderEngine, PageMetricsCapability, PagePresentationCapability {
+    implements
+        ReaderEngine,
+        TextReaderCapability,
+        TextSearchCapability,
+        PageMetricsCapability,
+        PagePresentationCapability {
   final _presentations = <int, ImageProvider>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
     typography: CapabilityLevel.none,
-    theme: CapabilityLevel.none,
-    highlights: CapabilityLevel.none,
-    annotations: CapabilityLevel.none,
+    // Dark canvases invert the page; light ones leave it as printed.
+    theme: CapabilityLevel.limited,
+    // Needs a text layer: a scanned page has none.
+    highlights: CapabilityLevel.limited,
+    annotations: CapabilityLevel.limited,
     pageAnimation: CapabilityLevel.none,
     chapterNavigation: ReaderChapterNavigation.synthetic,
   );
@@ -63,7 +74,132 @@ class PdfReaderEngine
     lineHeight: 1.5,
   );
 
-  PdfReaderEngine(this.book);
+  PdfReaderEngine(this.book, {PdfTextOpener openText = openPdfTextSource})
+      : _openText = openText;
+
+  final PdfTextOpener _openText;
+  String? _sourcePath;
+
+  /// Opens after the pages do; null without one (or before the document).
+  Future<PdfTextSource?>? _textSource;
+
+  /// Text of every page read so far; character boxes only of the last few.
+  final _pageTexts = <int, String>{};
+  final _pages = <int, PdfTextPage>{};
+  static const _keptPages = 6;
+
+  final _highlights = ValueNotifier<List<Highlight>>(const []);
+  ReaderTextHighlightCallback? _onTextHighlighted;
+  ReaderHighlightTapCallback? _onHighlightTapped;
+
+  @override
+  void configureInteractions({
+    ReaderTextHighlightCallback? onTextHighlighted,
+    ReaderHighlightTapCallback? onHighlightTapped,
+    ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped,
+  }) {
+    // Taps on the page itself reach the reader through its own detector.
+    _onTextHighlighted = onTextHighlighted;
+    _onHighlightTapped = onHighlightTapped;
+  }
+
+  @override
+  void setHighlights(List<Highlight> highlights) {
+    if (!_disposed) _highlights.value = List.unmodifiable(highlights);
+  }
+
+  /// Text of a page (zero-based) that has been read already, else null: the
+  /// contract is synchronous and reading a page is not.
+  @override
+  String? getParagraphText(int paragraphIndex) => _pageTexts[paragraphIndex];
+
+  Future<PdfTextSource?> _openTextSource() async {
+    try {
+      return await _openText(_sourcePath!);
+    } catch (error) {
+      // Pages still show; only outline, search and selection are missing.
+      debugPrint('PDF text layer unavailable (${error.runtimeType}).');
+      return null;
+    }
+  }
+
+  Future<PdfTextPage?> _loadPageText(int index) async {
+    final known = _pages.remove(index);
+    if (known != null) return _pages[index] = known;
+    try {
+      final page = await (await _textSource)?.page(index);
+      if (page == null || _disposed) return null;
+      _pageTexts[index] = page.text;
+      _pages[index] = page;
+      if (_pages.length > _keptPages) _pages.remove(_pages.keys.first);
+      return page;
+    } catch (error) {
+      debugPrint('PDF page text unavailable (${error.runtimeType}).');
+      return null;
+    }
+  }
+
+  @override
+  Stream<List<ReaderSearchHit>> search(String query) async* {
+    final pattern = searchPattern(query, acrossLines: true);
+    if (pattern == null) return;
+    var left = kMaxSearchHits;
+    for (var i = 0; i < getPageCount() && left > 0; i++) {
+      final text = _pageTexts[i] ?? (await _loadPageText(i))?.text;
+      if (_disposed) return;
+      final hits = text == null
+          ? const <ReaderSearchHit>[]
+          : findInText(text, pattern, i, isPage: true)
+              .take(left)
+              .toList(growable: false);
+      left -= hits.length;
+      // Also when empty: a cancelled search only stops at a yield.
+      yield hits;
+    }
+  }
+
+  /// White paper becomes [background] and black ink [ink], keeping hues: a
+  /// plain inversion would turn red into cyan. Null on light canvases.
+  static ColorFilter? _nightFilter(Color background, Color ink) {
+    if (background.computeLuminance() >= 0.5) return null;
+    // CSS `invert(1) hue-rotate(180deg)`; each row sums to 1.
+    const rows = [
+      [-0.574, 1.430, 0.144],
+      [0.426, 0.430, 0.144],
+      [0.426, 1.430, -0.856],
+    ];
+    final from = [background.r, background.g, background.b];
+    final to = [ink.r, ink.g, ink.b];
+    return ColorFilter.matrix([
+      for (var i = 0; i < 3; i++) ...[
+        for (final weight in rows[i]) (from[i] - to[i]) * weight,
+        0,
+        to[i] * 255,
+      ],
+      0, 0, 0, 1, 0, //
+    ]);
+  }
+
+  Widget _decoratePage(
+      BuildContext context, ImageProvider provider, Widget image) {
+    if (provider is! PdfPageImageProvider) return image;
+    final filter = _nightFilter(_config.backgroundColor, _config.textColor);
+    return PdfPageOverlay(
+      // pdfx names it pageNumber but passes the zero-based index.
+      page: provider.pageNumber,
+      loadText: _loadPageText,
+      highlights: _highlights,
+      // Keeps black ink black, or light ink light, under a mark.
+      markBlendMode: filter == null ? BlendMode.multiply : BlendMode.screen,
+      onTextHighlighted: (page, start, end, text, color) =>
+          _onTextHighlighted?.call(page, start, end, text, color),
+      onHighlightTapped: (highlight) => _onHighlightTapped?.call(highlight),
+      child: filter == null
+          ? image
+          : ColorFiltered(colorFilter: filter, child: image),
+    );
+  }
 
   @override
   ReaderCapabilities get capabilities => _capabilities;
@@ -139,6 +275,7 @@ class PdfReaderEngine
       (document) {
         _document = document;
         _isDocumentReady = !_disposed;
+        if (!_disposed) _textSource = _openTextSource();
       },
       onError: (Object error, StackTrace stack) {
         debugPrint('PDF document open failed: ${describePdfOpenError(error)}');
@@ -157,6 +294,7 @@ class PdfReaderEngine
     }
     final source = await BookSourceAccess.preparePdfCompatibleSource(book);
     _temporaryPdfPath = source.isTemporary ? source.path : null;
+    _sourcePath = source.path;
     return PdfDocument.openFile(source.path);
   }
 
@@ -273,7 +411,9 @@ class PdfReaderEngine
 
   @override
   Future<void> goToPosition(ReadingPosition position) async {
-    final pageNumber = position.pageNumber;
+    // A highlight addresses its page as a paragraph.
+    final index = position.paragraphIndex;
+    final pageNumber = position.pageNumber ?? (index == null ? null : index + 1);
     if (pageNumber == null) return;
     await _navigate(page: pageNumber);
   }
@@ -373,6 +513,20 @@ class PdfReaderEngine
       final count = _document?.pagesCount;
       if (_disposed || count == null || count <= 0) return const [];
 
+      final outline = await _loadOutline();
+      if (_disposed) return const [];
+      if (outline.isNotEmpty) {
+        return [
+          for (final (i, entry) in outline.indexed)
+            ReaderChapter(
+              title: entry.title,
+              index: i,
+              locator: ChapterLocator(pageNumber: entry.page),
+            ),
+        ];
+      }
+
+      // No outline in the file: a mark every few pages still helps to move.
       final chapters = <ReaderChapter>[];
       const pagesPerChapter = 10;
       for (int i = 1; i <= count; i += pagesPerChapter) {
@@ -391,6 +545,15 @@ class PdfReaderEngine
       return chapters;
     } catch (e) {
       debugPrint('Error extracting PDF chapters: $e');
+      return const [];
+    }
+  }
+
+  Future<List<PdfOutlineEntry>> _loadOutline() async {
+    try {
+      return await (await _textSource)?.outline() ?? const [];
+    } catch (error) {
+      debugPrint('PDF outline unavailable (${error.runtimeType}).');
       return const [];
     }
   }
@@ -454,6 +617,8 @@ class PdfReaderEngine
     _isViewportReady = false;
     _finishNavigation();
     _presentations.clear();
+    _pageTexts.clear();
+    _pages.clear();
     if (_isInit) {
       _pdfController.dispose();
     }
@@ -469,6 +634,7 @@ class PdfReaderEngine
       while (_pageWork.isNotEmpty) {
         await Future.wait(_pageWork);
       }
+      await (await _textSource)?.close();
       final document = _document;
       if (document != null && !document.isClosed) {
         await document.close();
@@ -546,7 +712,13 @@ class _PdfReaderViewportState extends State<_PdfReaderViewport> {
 
   @override
   Widget build(BuildContext context) =>
-      widget.engine._buildPdfView(_scheduleReady);
+      PhotoViewImageScope(
+        // A new closure every build: a changed canvas colour must reach the
+        // pages, and this only builds when one did.
+        wrap: (context, provider, image) =>
+            widget.engine._decoratePage(context, provider, image),
+        child: widget.engine._buildPdfView(_scheduleReady),
+      );
 
   @override
   void dispose() {

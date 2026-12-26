@@ -12,8 +12,14 @@
 - **One Paper reader chrome** — a single floating dock that grows in-place into a Chapters or Settings sheet; brightness via top-bar popover + left-edge drag
 - **Design system** — "Muji × paper reading × matcha" aesthetic; Cream Light and Sumi Dark themes with a full token layer (`NyanColors`, `NyanTypography`, `NyanSpacing`, `NyanRadius`, `NyanShadows`)
 - **Privacy shelf** — PIN-protected hidden bookshelf (Pro)
-- **Bookmarks, highlights & notes** — per-paragraph annotations persisted locally
-- **Reading stats** — session tracking and progress history
+- **Bookmarks, highlights & notes** — in all three formats, persisted locally (PDFs need a text layer)
+- **In-book search** — full text, with chapter or page for every hit
+- **EPUB formatting** — bold, italics, lists, tables, ruby, links and pop-up footnotes
+- **PDF** — real outline, text selection, night mode that recolours the page
+- **Typography** — bundled sans and serif, your own font file, size, line height, margins, paragraph spacing, first-line indent, justification
+- **Library** — edit title, author and cover; tags; reading / unread / finished filters
+- **Open with** — open TXT, EPUB and PDF from other apps; TXT in UTF-8, UTF-16, GBK and Big5
+- **Languages** — English, 简体中文, 繁體中文
 
 ---
 
@@ -23,7 +29,7 @@
 |---|---|
 | Android | ✅ Primary (tested on device) |
 | iOS | ⚠️ Primary target, untested — no real-device verification yet |
-| Windows / macOS / Linux | 🔲 TBC |
+| Windows / macOS / Linux | 🔲 TBC. Windows and Linux have no PDF text layer (no selection, highlights, search or real outline in PDFs) |
 
 ---
 
@@ -43,9 +49,7 @@ flutter pub get
 
 ### Font assets
 
-The app uses **Noto Sans SC** and **Source Han Serif SC**, which are not committed to the repo due to file size. Follow the instructions in [`assets/fonts/README.md`](assets/fonts/README.md) to download and place the font files before running.
-
-> The app compiles and runs without the fonts — Flutter falls back to the platform font and prints a warning. The serif reading mode only activates once the font files are in place.
+Subsets of **Noto Sans SC** and **Source Han Serif SC** are committed and bundled; nothing to download. To regenerate them, see [`assets/fonts/README.md`](assets/fonts/README.md).
 
 ### Run
 
@@ -60,6 +64,29 @@ flutter build apk --release
 ```
 
 Output: `build/app/outputs/flutter-apk/app-release.apk`
+
+### Sign a release
+
+Without a key of your own, release builds are signed with the debug key: fine for testing, rejected by app stores.
+
+1. Create a keystore once, outside of Git, and back it up. An app published with it cannot be updated without it:
+
+   ```bash
+   keytool -genkey -v -keystore android/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+
+2. Copy `android/key.properties.example` to `android/key.properties` and fill in the passwords. Both files are git-ignored.
+3. Build as above.
+
+The application ID is `io.github.hakku99.nyanread`. Builds from before it changed (`com.example.nyan_read`) are a separate app to Android: export the reading records there, import the books here, then import the records.
+
+### Build for Windows
+
+`pdfx` ships a CMake script that current CMake rejects. In PowerShell:
+
+```powershell
+$env:CMAKE_POLICY_VERSION_MINIMUM = '3.5'; flutter build windows
+```
 
 ---
 

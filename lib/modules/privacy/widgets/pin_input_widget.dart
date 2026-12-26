@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
@@ -256,7 +257,7 @@ class _PinInputWidgetState extends State<PinInputWidget>
                 // Biometric uses primary colour per spec — dotFill is primary.
                 color: widget.dotFill,
                 onTap: widget.onBiometricTap ?? () {},
-                semanticLabel: 'Unlock with biometrics',
+                semanticLabel: AppLocalizations.of(context)!.pinUnlockBiometrics,
               )
             : null,
       );
@@ -268,7 +269,7 @@ class _PinInputWidgetState extends State<PinInputWidget>
         size: NyanTypography.pinKeyGlyph,
         color: widget.ghostColor,
         onTap: widget.pinEnabled ? _onDeletePressed : null,
-        semanticLabel: 'Delete',
+        semanticLabel: AppLocalizations.of(context)!.delete,
         width: _kKeySize,
         height: _kKeySize,
       );

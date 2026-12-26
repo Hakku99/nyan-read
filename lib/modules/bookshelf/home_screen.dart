@@ -31,11 +31,14 @@ import '../privacy/privacy_lock_service.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/utils/book_import_fingerprint.dart';
 import '../../core/utils/book_sandbox_copier.dart';
+import '../../core/utils/book_source_access.dart';
 import '../../core/utils/book_source_platform.dart';
 import '../../core/utils/snackbar_utils.dart';
+import '../../core/utils/system_channel.dart';
 import '../../core/utils/title_sort_key.dart';
 import 'book_details_page.dart';
 import 'folder_import_runner.dart';
+import 'widgets/book_tags_sheet.dart';
 import 'widgets/import_book_sheet.dart';
 import 'widgets/bookshelf_shelf_toolbar.dart';
 import 'widgets/bookshelf_sort_sheet.dart';
@@ -84,9 +87,112 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     _syncPrivacyHold();
     // Captured so dispose() need not touch `ref`.
     _shelfVm = _vm..onFileDeletionFailed = _onFileDeletionFailed;
+    SystemChannel.listenForOpenedDocuments(_openIncomingDocument);
+    // Cold start: the document that launched the app is already waiting.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openIncomingDocument());
   }
 
   late final BookshelfViewModel _shelfVm;
+
+  /// "Open with Nyan Read": adds the document to the public shelf (unless it is
+  /// already there) and opens it. The other app's read grant is temporary, so
+  /// the book is copied into the app-owned library.
+  Future<void> _openIncomingDocument() async {
+    if (!mounted) return;
+    final loc = AppLocalizations.of(context)!;
+    OpenedDocument? document;
+    try {
+      document = await SystemChannel.takeOpenedDocument();
+      if (document == null || !mounted) return;
+      final name = document.name;
+      if (!const {'.txt', '.epub', '.pdf'}
+          .contains(path.extension(name).toLowerCase())) {
+        _showOpenFailed(loc.openDocumentUnsupported);
+        return;
+      }
+
+      final db = ref.read(databaseServiceRpProvider);
+      final index = await BookImportFingerprint.buildExistingIndex(db);
+      final signature = await BookImportFingerprint.computeForSource(
+        sourceType: BookSourceType.filePath,
+        sourceLocator: document.path,
+        locatorHint: name,
+      );
+      final known = index.booksBySignature[signature] ?? const [];
+      String? bookId;
+      for (final ref in known) {
+        if (await BookSourceAccess.isAvailableFor(
+            sourceType: ref.sourceType, sourceLocator: ref.sourceLocator)) {
+          bookId = ref.bookId;
+          break;
+        }
+      }
+      if (bookId == null) {
+        final copy = await BookSandboxCopier.copyIntoLibrary(
+          sourcePath: document.path,
+          fileName: path.basename(name),
+        );
+        final outcome = await _importResolvedSource(
+          db: db,
+          importSource: _ImportedBookSource(
+            sourceLocator: copy,
+            sourceType: BookSourceType.filePath,
+            displayName: path.basename(name),
+            signatureHint: copy,
+            storageType: BookStorageType.appPrivateCopy,
+          ),
+          knownLocators: {...index.normalizedLocators},
+          knownSignatures: {...index.signatures},
+          knownBooks: copyBooksBySignature(index.booksBySignature),
+          isPrivate: false,
+        );
+        final entries = await db.getBookImportEntries();
+        for (final row in entries) {
+          if (row['file_path'] == copy) bookId = row['id'] as String?;
+        }
+        if (bookId == null) {
+          debugPrint('Opened document was not imported: ${outcome.name}');
+          await File(copy).delete();
+        }
+      }
+      final row = bookId == null ? null : await db.getBookById(bookId);
+      if (!mounted) return;
+      if (row == null) {
+        _showOpenFailed(null);
+        return;
+      }
+      unawaited(_vm.loadBooks()); // Reports its own failures through vm.error.
+      if (row['is_private'] == 1 &&
+          !ref.read(featureManagerRpProvider).isPrivateShelfUnlocked) {
+        // Opening it would walk around the PIN. Same wording as re-importing
+        // a duplicate, so it does not say which shelf.
+        SnackBarUtils.show(context, loc.duplicatesSkipped(1),
+            tone: NyanSnackTone.skipped);
+        return;
+      }
+      // Leave whatever is on top (possibly another book) before opening.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      unawaited(context.push('/reader/$bookId')); // Completes on close.
+    } catch (e) {
+      debugPrint('Opening an incoming document failed: ${e.runtimeType}');
+      if (mounted) _showOpenFailed(null);
+    } finally {
+      if (document != null) {
+        try {
+          await File(document.path).delete();
+        } catch (_) {
+          // Leftovers age out via the 24h cache scavenger.
+        }
+      }
+    }
+  }
+
+  void _showOpenFailed(String? description) => SnackBarUtils.show(
+        context,
+        AppLocalizations.of(context)!.openDocumentFailed,
+        description: description,
+        tone: NyanSnackTone.error,
+      );
 
   /// Fires when the deferred "also delete files" step (8s after the delete
   /// toast) could not remove some sources, e.g. a SAF provider without
@@ -113,6 +219,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
 
   @override
   void dispose() {
+    SystemChannel.listenForOpenedDocuments(null);
     // Only if still ours: a newer shelf screen may have registered its own
     // handler on the app-lifetime view model before this one is disposed.
     if (_shelfVm.onFileDeletionFailed == _onFileDeletionFailed) {
@@ -226,6 +333,41 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         AppLocalizations.of(context)!.undoFailed(e.toString()),
         tone: NyanSnackTone.error,
       );
+    }
+  }
+
+  Future<void> _editSelectedTags(BuildContext context) async {
+    final books = _vm.selectedBooks;
+    if (books.isEmpty) return;
+    final shared = books
+        .map((b) => b.tags.toSet())
+        .reduce((common, tags) => common.intersection(tags));
+    final chosen = await showBookTagsSheet(
+      context: context,
+      known: _vm.tagsFor(isPrivate: books.first.isPrivate),
+      selected: shared,
+    );
+    if (chosen == null) return;
+    await _runShelfEdit(() => _vm.updateTags(books, shared, chosen));
+  }
+
+  Future<void> _toggleFinished(BuildContext context) async {
+    final books = _vm.selectedBooks;
+    if (books.isEmpty) return;
+    final finished = !books.every((b) => b.isFinished);
+    await _runShelfEdit(() => _vm.setFinished(books, finished));
+  }
+
+  /// Runs a bulk edit, then leaves selection mode.
+  Future<void> _runShelfEdit(Future<void> Function() edit) async {
+    try {
+      await edit();
+      _vm.toggleSelectionMode(active: false);
+    } catch (e) {
+      debugPrint('Shelf edit failed (${e.runtimeType})');
+      if (!mounted) return;
+      SnackBarUtils.show(context, AppLocalizations.of(context)!.bookSaveFailed,
+          tone: NyanSnackTone.error);
     }
   }
 
@@ -992,11 +1134,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       progressLabel: '${loc.readingProgress}  $progressPercent%',
       buttonLabel: progress <= 0 ? loc.startReading : loc.continueReading,
       onContinue: () {
-        context.push('/reader/${continueReadingBook.id}').then((_) {
-          if (mounted) {
-            _vm.loadBooks();
-          }
-        });
+        unawaited(_openReader(continueReadingBook));
       },
     );
   }
@@ -1011,11 +1149,13 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
   }) {
     final loc = AppLocalizations.of(context)!;
     final current = _vm.statusFilterFor(isPrivate: isPrivate);
+    final tags = _vm.tagsFor(isPrivate: isPrivate);
 
     final options = <(ShelfStatusFilter, String)>[
       (ShelfStatusFilter.all, loc.shelfFilterAll),
       (ShelfStatusFilter.reading, loc.shelfFilterReading),
       (ShelfStatusFilter.unread, loc.shelfFilterUnread),
+      (ShelfStatusFilter.finished, loc.shelfFilterFinished),
     ];
 
     return Padding(
@@ -1034,13 +1174,16 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         NyanSpacing.space16,
         NyanSpacing.space8,
       ),
-      child: Row(
+      child: Column(children: [
+      Row(
         children: [
           for (final (filter, label) in options) ...[
             Expanded(
               child: NyanPillButton(
                 label: label,
                 selected: current == filter,
+                // Four chips share the row; "Unread" must fit at 320pt.
+                horizontalPadding: 6.0,
                 // Fire-and-forget: persistence is best-effort UI state; the VM
                 // notifies synchronously so the shelf updates immediately.
                 onPressed: () => unawaited(
@@ -1053,6 +1196,26 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           ],
         ],
       ),
+      if (tags.isNotEmpty)
+        SizedBox(
+          height: NyanSpacing.minTapTarget,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: tags.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(width: NyanSpacing.space8),
+            itemBuilder: (_, index) => IntrinsicWidth(
+              child: NyanPillButton(
+                label: tags[index],
+                selected:
+                    _vm.tagFilterFor(isPrivate: isPrivate) == tags[index],
+                onPressed: () => _vm.toggleTagFilter(
+                    isPrivate: isPrivate, tag: tags[index]),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -1244,6 +1407,10 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
                         onMakePrivate: () =>
                             _moveSelectedBooks(context, !isOnPrivateTab),
                         onDelete: () => _deleteSelectedBooks(context),
+                        onTags: () => _editSelectedTags(context),
+                        allFinished: vm.selectedBooks.isNotEmpty &&
+                            vm.selectedBooks.every((b) => b.isFinished),
+                        onToggleFinished: () => _toggleFinished(context),
                         onDetails: singleBook != null
                             ? () => _openBookDetails(context, singleBook)
                             : null,
@@ -1299,7 +1466,8 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
               // A non-all status filter with zero matches is not an empty
               // shelf — say so instead of prompting a first import.
               child: _vm.statusFilterFor(isPrivate: isPrivate) !=
-                      ShelfStatusFilter.all
+                          ShelfStatusFilter.all ||
+                      _vm.tagFilterFor(isPrivate: isPrivate) != null
                   ? NyanEmptyState(
                       iconData: NyanIcons.books,
                       title: loc.shelfFilterNoMatches,
@@ -1389,6 +1557,29 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     ];
   }
 
+  /// Opens [book], then refreshes the shelf. Coming back from the last pages
+  /// asks once whether it is finished; the status never changes by itself
+  /// because progress is an estimate.
+  Future<void> _openReader(Book book) async {
+    await context.push('/reader/${book.id}');
+    await _vm.loadBooks();
+    if (!mounted || !BookshelfViewModel.reachedEnd(book, _vm.bookById(book.id))) {
+      return;
+    }
+    final loc = AppLocalizations.of(context)!;
+    final finished = await showNyanConfirmDialog(
+      context,
+      icon: NyanIcons.checkCircle,
+      title: loc.finishedPromptTitle,
+      description: loc.finishedPromptBody(book.title),
+      confirmLabel: loc.markFinished,
+      cancelLabel: loc.finishedPromptLater,
+    );
+    if (finished == true) {
+      await _runShelfEdit(() => _vm.setFinished([book], true));
+    }
+  }
+
   void _openBookDetails(BuildContext context, Book book) {
     Navigator.push(
       context,
@@ -1413,7 +1604,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             if (isSelectionMode) {
               vm.toggleBookSelection(book.id);
             } else {
-              context.push('/reader/${book.id}').then((_) => vm.loadBooks());
+              unawaited(_openReader(book));
             }
           },
           onLongPress: () {
@@ -1528,7 +1719,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             if (isSelectionMode) {
               vm.toggleBookSelection(book.id);
             } else {
-              context.push('/reader/${book.id}').then((_) => vm.loadBooks());
+              unawaited(_openReader(book));
             }
           },
           onLongPress: () {
@@ -1562,6 +1753,9 @@ class _SelectActionBar extends StatelessWidget {
     required this.selectedCount,
     required this.onMakePrivate,
     required this.onDelete,
+    required this.onTags,
+    required this.allFinished,
+    required this.onToggleFinished,
     this.onDetails,
   });
 
@@ -1577,6 +1771,11 @@ class _SelectActionBar extends StatelessWidget {
 
   final VoidCallback onMakePrivate;
   final VoidCallback onDelete;
+  final VoidCallback onTags;
+
+  /// Every selected book is finished: the action then un-marks them.
+  final bool allFinished;
+  final VoidCallback onToggleFinished;
 
   /// Navigates to the details of the single selected book. Only called when
   /// [selectedCount] == 1 (spec `SelectActionBar`: Details shown for single).
@@ -1611,17 +1810,20 @@ class _SelectActionBar extends StatelessWidget {
                 Icon(icon, size: 22, color: iconColor),
                 // Spec gap: 5px between icon and label.
                 const SizedBox(height: 5),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.caption,
-                    fontWeight: FontWeight.w500,
-                    height: 1.0,
-                    color: labelColor,
+                // Up to five actions share the dock: shrink, never clip.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.caption,
+                      fontWeight: FontWeight.w500,
+                      height: 1.0,
+                      color: labelColor,
+                    ),
+                    maxLines: 1,
                   ),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
                 ),
               ],
             ),
@@ -1661,6 +1863,18 @@ class _SelectActionBar extends StatelessWidget {
               ),
               hairline(),
             ],
+            action(
+              icon: NyanIcons.tag,
+              label: loc.bookTags,
+              onTap: onTags,
+            ),
+            hairline(),
+            action(
+              icon: allFinished ? NyanIcons.restart : NyanIcons.checkCircle,
+              label: allFinished ? loc.markUnfinished : loc.markFinished,
+              onTap: onToggleFinished,
+            ),
+            hairline(),
             if (showMakePrivate) ...[
               action(
                 icon: NyanIcons.lock,
@@ -2250,7 +2464,7 @@ class _ShelfToolbarDelegate extends SliverPersistentHeaderDelegate {
               children: [
                 NyanSquareActionButton(
                   icon: NyanIcons.search,
-                  tooltip: 'Search',
+                  tooltip: AppLocalizations.of(context)!.selectionSearch,
                   onPressed: onSearch,
                 ),
                 const SizedBox(width: 6),

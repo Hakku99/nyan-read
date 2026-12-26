@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import '../models/book.dart';
 import '../utils/title_sort_key.dart';
 
 /// Outcome of a `quick_check` run. [unknown] means the check could not be
@@ -36,7 +37,7 @@ class DatabaseService {
 
     final db = await openDatabase(
       path,
-      version: 9,
+      version: 10,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -102,6 +103,12 @@ class DatabaseService {
     }
     if (!columnNames.contains('title_sort_key')) {
       await db.execute('ALTER TABLE books ADD COLUMN title_sort_key TEXT');
+    }
+    if (!columnNames.contains('finished_at')) {
+      await db.execute('ALTER TABLE books ADD COLUMN finished_at INTEGER');
+    }
+    if (!columnNames.contains('tags')) {
+      await db.execute('ALTER TABLE books ADD COLUMN tags TEXT');
     }
     await _backfillMissingAddedAt(db);
     await _backfillMissingTitleSortKeys(db);
@@ -908,13 +915,20 @@ class DatabaseService {
       await db.execute(
           'CREATE INDEX IF NOT EXISTS idx_books_privacy_added_at ON books(is_private, added_at)');
     }
+    if (oldVersion < 10) {
+      // Both nullable: null already means "not finished" / "no tags", so no
+      // backfill. Rollback: an older build ignores the extra columns, but
+      // sqflite refuses a lower version unless user_version is reset to 9.
+      await db.execute('ALTER TABLE books ADD COLUMN finished_at INTEGER');
+      await db.execute('ALTER TABLE books ADD COLUMN tags TEXT');
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
     // 1. Books Table
-    // Note: cover_path is UNUSED — covers are cached on disk keyed by book id
-    // (BookCoverCache), so nothing reads or writes this column. It stays
-    // because §2.4 forbids dropping user columns in migrations.
+    // cover_path: file name of a cover the user chose (BookCoverStore). Null
+    // for extracted covers, which BookCoverCache keys by book id. tags: JSON
+    // list (Book.encodeTags).
     await db.execute('''
       CREATE TABLE books (
         id TEXT PRIMARY KEY,
@@ -933,7 +947,9 @@ class DatabaseService {
         last_position_type TEXT,
         last_position_payload TEXT,
         content_signature TEXT,
-        storage_type TEXT NOT NULL DEFAULT 'external_path'
+        storage_type TEXT NOT NULL DEFAULT 'external_path',
+        finished_at INTEGER,
+        tags TEXT
       )
     ''');
 
@@ -1140,6 +1156,35 @@ class DatabaseService {
           where: 'id = ?',
           whereArgs: [id],
         );
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
+  /// Marks books finished now, or not finished.
+  Future<void> updateBooksFinished(List<String> bookIds, bool finished) =>
+      _updateBooks({
+        for (final id in bookIds)
+          id: {
+            'finished_at':
+                finished ? DateTime.now().millisecondsSinceEpoch : null
+          }
+      });
+
+  /// Writes each book's encoded tag list ([Book.encodeTags]).
+  Future<void> updateBooksTags(Map<String, String?> tagsById) =>
+      _updateBooks({
+        for (final entry in tagsById.entries) entry.key: {'tags': entry.value}
+      });
+
+  Future<void> _updateBooks(Map<String, Map<String, Object?>> byId) async {
+    if (byId.isEmpty) return;
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final entry in byId.entries) {
+        batch.update('books', entry.value,
+            where: 'id = ?', whereArgs: [entry.key]);
       }
       await batch.commit(noResult: true);
     });
@@ -1381,6 +1426,9 @@ class DatabaseService {
   ///     logged with `[Restore][legacy]`.
   ///   - Progress fields are overwritten only by a strictly newer backup
   ///     (`last_read_at`); highlights/bookmarks are restored regardless.
+  ///   - A newer backup matched by signature also brings back an edited title
+  ///     and author. "Finished" and tags are filled in only where the local
+  ///     book has none.
   ///   - Rebind matched highlights/bookmarks to the local UUID before upsert.
   ///   - `is_private` is only ever tightened: a backup `is_private = 1` sets a
   ///     local public book private; a local private book is never made public.
@@ -1393,16 +1441,8 @@ class DatabaseService {
     // 1. Build TWO local indexes: the primary one keyed by content_signature,
     //    and a secondary one keyed by title for legacy fallback. Books with
     //    a null signature are only reachable via the title index.
-    final localBooksRaw = await db.query(
-      'books',
-      columns: [
-        'id',
-        'title',
-        'content_signature',
-        'last_read_at',
-        'is_private',
-      ],
-    );
+    final localBooksRaw = await db.query('books');
+    final localById = {for (final row in localBooksRaw) row['id']: row};
     final Map<String, String> localBySignature = {};
     final Map<String, List<String>> unsignedByTitle = {};
     final Map<String, int?> localLastRead = {};
@@ -1496,6 +1536,26 @@ class DatabaseService {
       }
       if (backupIsNewer) {
         progressUpdate['last_read_at'] = backupReadAt;
+      }
+      final local = localById[localBookId]!;
+      if (backupIsNewer && !matchedByLegacy) {
+        for (final key in const ['title', 'author']) {
+          final value = book[key];
+          if (value is String && value.isNotEmpty && value != local[key]) {
+            progressUpdate[key] = value;
+            if (key == 'title' && local.containsKey('title_sort_key')) {
+              progressUpdate['title_sort_key'] = buildTitleSortKey(value);
+            }
+          }
+        }
+      }
+      final finishedAt = book['finished_at'];
+      if (finishedAt is int && local['finished_at'] == null) {
+        progressUpdate['finished_at'] = finishedAt;
+      }
+      final tags = Book.decodeTags(book['tags']);
+      if (tags.isNotEmpty && Book.decodeTags(local['tags']).isEmpty) {
+        progressUpdate['tags'] = Book.encodeTags(tags);
       }
       // Tighten only: a backup-private book must not stay public here, but a
       // local private book is never exposed by an older backup.

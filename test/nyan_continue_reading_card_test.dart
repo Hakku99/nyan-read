@@ -5,6 +5,7 @@ import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_continue_reading_card.dart';
 import 'package:nyan_read/core/ui/components/nyan_primary_button.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 
 Book _makeBook({
   String title = 'The Tale of Genji',
@@ -34,6 +35,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: preset.themeData,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: NyanContinueReadingCard(
             book: book,

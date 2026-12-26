@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../reader_engine/reader_engine.dart';
 import 'reader_text_gestures.dart';
 
 /// A read-only rich editable using Flutter's public selection builder. Owning
@@ -16,6 +17,7 @@ class ReaderSelectableText extends StatefulWidget {
     required this.onSelectionChanged,
     required this.contextMenuBuilder,
     this.onTap,
+    this.textAlign,
   });
 
   final TextSpan span;
@@ -23,29 +25,54 @@ class ReaderSelectableText extends StatefulWidget {
   final SelectionChangedCallback onSelectionChanged;
   final EditableTextContextMenuBuilder contextMenuBuilder;
   final ValueChanged<Offset>? onTap;
+  final TextAlign? textAlign;
 
   @override
   State<ReaderSelectableText> createState() => _ReaderSelectableTextState();
 }
 
 class _SpanController extends TextEditingController {
-  _SpanController(this.span)
+  _SpanController(this.span, this.textAlign)
       : super(text: span.toPlainText(includeSemanticsLabels: false));
   TextSpan span;
+  TextAlign? textAlign;
 
   @override
   TextSpan buildTextSpan(
           {required BuildContext context,
           TextStyle? style,
           required bool withComposing}) =>
-      TextSpan(style: style, children: [span]);
+      TextSpan(style: style, children: [_painted]);
+
+  /// Justification drops whitespace at the start of a line, the first-line
+  /// indent included. Paint invisible full-width glyphs in its place: as wide
+  /// and as many characters, so offsets hold, and [text] keeps the spaces.
+  TextSpan get _painted {
+    const indent = ReaderConfig.indentPrefix;
+    final children = span.children;
+    final first = children?.firstOrNull;
+    if (textAlign != TextAlign.justify ||
+        first is! TextSpan ||
+        first.text != indent) {
+      return span;
+    }
+    return TextSpan(style: span.style, children: [
+      TextSpan(
+        text: '\u3001' * indent.length,
+        semanticsLabel: indent,
+        style: (first.style ?? const TextStyle())
+            .copyWith(color: Colors.transparent),
+      ),
+      ...children!.skip(1),
+    ]);
+  }
 }
 
 class _ReaderSelectableTextState extends State<ReaderSelectableText>
     implements TextSelectionGestureDetectorBuilderDelegate {
   @override
   final editableTextKey = GlobalKey<EditableTextState>();
-  late final _controller = _SpanController(widget.span);
+  late final _controller = _SpanController(widget.span, widget.textAlign);
   final _focus = FocusNode(skipTraversal: true);
   late final _gestures = _ReaderSelectionBuilder(this);
   ReaderTextGestures? routing;
@@ -79,6 +106,7 @@ class _ReaderSelectableTextState extends State<ReaderSelectableText>
   @override
   void didUpdateWidget(ReaderSelectableText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _controller.textAlign = widget.textAlign;
     if (widget.span != oldWidget.span) {
       _gestures.cancelPendingTap();
       _controller.span = widget.span;
@@ -155,10 +183,12 @@ class _ReaderSelectableTextState extends State<ReaderSelectableText>
           style: defaults.style.merge(widget.style),
           readOnly: true,
           showCursor: false,
-          forceLine: false,
+          // A shrink-wrapped box has nothing to align within.
+          forceLine: widget.textAlign != null,
           maxLines: defaults.maxLines,
           strutStyle: const StrutStyle(),
-          textAlign: defaults.textAlign ?? TextAlign.start,
+          textAlign:
+              widget.textAlign ?? defaults.textAlign ?? TextAlign.start,
           textWidthBasis: defaults.textWidthBasis,
           textHeightBehavior: defaults.textHeightBehavior,
           rendererIgnoresPointer: true,

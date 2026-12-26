@@ -12,6 +12,7 @@ import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import 'widgets/animated_book_card.dart';
 import '../../core/ui/components/nyan_book_grid_card.dart';
+import '../../core/ui/components/nyan_search_field.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../../l10n/app_localizations.dart';
@@ -55,11 +56,6 @@ SliverGridDelegateWithFixedCrossAxisCount _bookshelfGridDelegate(
 
 /// Height of the search-bar row (back button 40 + top 14 + bottom 12).
 const double _kBarHeight = 66.0;
-
-/// Search-field clear button glyph: 22px circle, 12px close icon.
-/// Source: `components/primitives/SearchField.jsx` clear `<button>`.
-const double _kClearGlyphSize = 22.0;
-const double _kClearIconSize = 12.0;
 
 class BookSearchPage extends ConsumerStatefulWidget {
   const BookSearchPage({super.key, required this.isPrivate});
@@ -196,7 +192,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                     ),
                     const SizedBox(width: 8),
                     // Search field — flex, 44h, r-control per spec SearchField
-                    Expanded(child: _SearchField(
+                    Expanded(child: NyanSearchField(
                       controller: _controller,
                       focusNode: _focusNode,
                       hint: loc.searchHint,
@@ -476,146 +472,6 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
               color: nyan.textSecondary.withValues(alpha: 0.74),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Search field ──────────────────────────────────────────────────────────────
-
-class _SearchField extends StatefulWidget {
-  const _SearchField({
-    required this.controller,
-    required this.focusNode,
-    required this.hint,
-    required this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final String hint;
-  final ValueChanged<String> onSubmitted;
-
-  @override
-  State<_SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<_SearchField> {
-  bool _focused = false;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.focusNode.addListener(_onFocusChange);
-  }
-
-  @override
-  void dispose() {
-    widget.focusNode.removeListener(_onFocusChange);
-    super.dispose();
-  }
-
-  void _onFocusChange() {
-    setState(() => _focused = widget.focusNode.hasFocus);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    final hasText = widget.controller.text.isNotEmpty;
-
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
-      height: 44,
-      decoration: BoxDecoration(
-        color: nyan.surface,
-        borderRadius: BorderRadius.circular(NyanRadius.control),
-        border: Border.all(
-          color: _focused
-              ? nyan.primary
-              : nyan.divider.withValues(alpha: 0.50),
-          width: 1.5,
-        ),
-        boxShadow: _focused
-            ? [
-                BoxShadow(
-                  color: nyan.primary.withValues(alpha: 0.12),
-                  blurRadius: 0,
-                  spreadRadius: 3,
-                ),
-              ]
-            : const [],
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 12),
-          Icon(
-            NyanIcons.search,
-            size: 18,
-            color: hasText ? nyan.primary : nyan.textMuted,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              style: TextStyle(
-                fontFamily: NyanTypography.uiFontFamily,
-                fontSize: 15,
-                fontWeight: FontWeight.w400,
-                height: 1.0,
-                color: nyan.textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: widget.hint,
-                hintStyle: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w400,
-                  height: 1.0,
-                  color: nyan.textMuted,
-                ),
-                // All border variants must be none — focusedBorder overrides border
-                // when focused and defaults to the theme primary outline otherwise.
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              textInputAction: TextInputAction.search,
-              onSubmitted: widget.onSubmitted,
-            ),
-          ),
-          if (hasText)
-            // 22pt glyph centred in a 44pt hit box (§4.3).
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => widget.controller.clear(),
-              child: SizedBox(
-                width: NyanSpacing.minTapTarget,
-                height: NyanSpacing.minTapTarget,
-                child: Center(
-                  child: Container(
-                    width: _kClearGlyphSize,
-                    height: _kClearGlyphSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: nyan.textPrimary.withValues(alpha: 0.12),
-                    ),
-                    child: Icon(
-                      NyanIcons.close,
-                      size: _kClearIconSize,
-                      color: nyan.surface,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 12),
         ],
       ),
     );

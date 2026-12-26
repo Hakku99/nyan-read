@@ -8,10 +8,12 @@ import 'reader_engine.dart';
 /// Mounted text geometry only. The engine remains the owner of reading position.
 /// Uses the actual SelectableText layout, including fallback fonts and scaling.
 class TextLayoutAnchors {
-  final _mounted = <int, ({BuildContext context, String text})>{};
+  final _mounted = <int, ({BuildContext context, String text, int prefix})>{};
 
-  void attach(int index, BuildContext context, String text) {
-    _mounted[index] = (context: context, text: text);
+  /// [prefix] is how many characters are drawn before [text] (first-line
+  /// indent, list marker). Anchors address [text], so they survive a change.
+  void attach(int index, BuildContext context, String text, {int prefix = 0}) {
+    _mounted[index] = (context: context, text: text, prefix: prefix);
   }
 
   void detach(int index, BuildContext context) {
@@ -57,7 +59,7 @@ class TextLayoutAnchors {
     if (render == null || rowTop == null) return position;
     final viewportTop = rowTop - (position.paragraphLeadingEdge ?? 0) * height;
     final textTop = render.localToGlobal(Offset.zero);
-    final text = _mounted[index]!.text;
+    final (context: _, :text, :prefix) = _mounted[index]!;
     var offset = preferredOffset;
     final paragraphStartsInView = (position.paragraphLeadingEdge ?? -1) >= 0;
     if (offset == null || offset < 0 || offset >= text.length) {
@@ -67,15 +69,18 @@ class TextLayoutAnchors {
       final rect =
           render.getLocalRectForCaret(TextPosition(offset: line.start));
       // Prefer the first fully visible line when the preceding one is clipped.
-      if (textTop.dy + rect.top < viewportTop - .5 && line.end < text.length) {
+      if (textTop.dy + rect.top < viewportTop - .5 && line.end < text.length + prefix) {
         point = TextPosition(offset: line.end + 1);
         line = render.getLineAtOffset(point);
       }
       // Caret rectangles can extend above their glyphs on device fonts. A
       // wholly visible paragraph must never skip its first line for that.
-      offset = paragraphStartsInView ? 0 : line.start;
+      offset = paragraphStartsInView || line.start < prefix
+          ? 0
+          : line.start - prefix;
     }
-    final caret = render.getLocalRectForCaret(TextPosition(offset: offset));
+    final caret =
+        render.getLocalRectForCaret(TextPosition(offset: offset + prefix));
     final lineY = textTop.dy + caret.top - viewportTop;
     if ((lineY + caret.height <= 0 &&
             !(paragraphStartsInView && offset == 0)) ||
@@ -104,7 +109,7 @@ class TextLayoutAnchors {
     final rowTop = _rowTop(index);
     if (render == null || rowTop == null) return null;
     final offset = position.textOffset;
-    final text = _mounted[index]!.text;
+    final (context: _, :text, :prefix) = _mounted[index]!;
     if (position.anchorVersion != 1 ||
         offset == null ||
         offset < 0 ||
@@ -117,7 +122,8 @@ class TextLayoutAnchors {
       if (boundary + cluster.length > offset) break;
       boundary += cluster.length;
     }
-    final caret = render.getLocalRectForCaret(TextPosition(offset: boundary));
+    final caret =
+        render.getLocalRectForCaret(TextPosition(offset: boundary + prefix));
     final y = render.localToGlobal(Offset(0, caret.top)).dy - rowTop;
     final fraction = position.textViewportOffset;
     final desired = fraction != null && fraction.isFinite

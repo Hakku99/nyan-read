@@ -86,7 +86,7 @@ Current core `ReaderEngine` responsibilities live in [`lib/modules/reader/reader
 - `getCurrentPosition()`
   - Return the current logical reading location.
 - `setConfig(ReaderConfig config)`
-  - Apply engine-supported reader appearance settings.
+  - Apply engine-supported reader appearance settings: colours, size, line height, bundled or user font, margins, paragraph spacing, first-line indent, justification. PDF uses only the colours.
 - `getProgress()`
   - Return normalized reading progress from `0.0` to `1.0`.
 - `seekToProgress(double progress)`
@@ -128,10 +128,21 @@ Methods:
 - `getParagraphText(int paragraphIndex)`
 
 Implemented by:
-- TXT and EPUB
+- TXT, EPUB and PDF
 
 Why:
-- These APIs are meaningful for paragraph-based text rendering, which TXT and EPUB share; PDF has no paragraph model.
+- TXT and EPUB share a paragraph model. In a PDF the "paragraph" is the page: `paragraph_index` of a highlight is the zero-based page, its offsets count UTF-16 units of the page's text.
+
+### `TextSearchCapability`
+
+Purpose:
+- find text in the whole book
+
+Methods:
+- `search(String query)`: a stream of `ReaderSearchHit` batches in reading order, at most `kMaxSearchHits` in total. Cancelling the subscription stops the work.
+
+Implemented by:
+- TXT, EPUB and PDF. TXT and EPUB search their paragraph bytes in an isolate; PDF goes page by page and also matches across line breaks. `text_search.dart` holds the shared matching.
 
 ### `TextExtractionCapability`
 
@@ -144,11 +155,10 @@ Methods:
 - `getTextAtPosition(ReadingPosition position)`
 
 Implemented by:
-- TXT only
+- TXT and EPUB
 
 Why:
-- TXT can resolve paragraph-based text reliably.
-- EPUB/PDF do not currently provide trustworthy snippet extraction in this architecture.
+- Both resolve paragraph text reliably; PDF bookmarks show the page number instead.
 
 ### `PageMetricsCapability`
 
@@ -290,7 +300,7 @@ Usage:
 File: [`lib/modules/reader/reader_engine/txt/txt_reader.dart`](./lib/modules/reader/reader_engine/txt/txt_reader.dart)
 
 Role:
-- decode TXT bytes
+- decode TXT bytes (UTF-8, UTF-16, GBK or Big5, detected from the content)
 - split content into paragraphs
 - detect chapters from text patterns
 - render paragraph list with highlights
@@ -486,6 +496,13 @@ Core characteristics:
 - typography/theme/highlights are engine-driven (`ReaderConfig` +
   `TextReaderCapability`), like TXT
 - page metrics are intentionally not exposed
+- inline formatting (bold, italics, underline, sup/sub, ruby, links), block
+  styles (headings, lists, quotes, alignment) and tables are kept beside the
+  paragraph text, which they never change: paragraph indices and offsets are
+  the same as without them. Book fonts, sizes and colours are dropped, and so
+  are CSS selectors with combinators or ids
+- a tap on a link reaches the reader through `onLinkTapped`: footnotes open in
+  a sheet, inner links jump with a way back, web links ask before opening
 
 Paragraph progress (14): each paragraph or image slot has equal weight.
 The engine divides the anchor index plus the fraction of that slot above the
@@ -555,12 +572,19 @@ File: [`lib/modules/reader/reader_engine/pdf/pdf_reader.dart`](./lib/modules/rea
 Role:
 - open PDF through `pdfx`
 - restore and persist location by page number
-- expose synthetic chapter entries every ten pages for minimal navigation
+- expose the document's outline as chapters, or an entry every ten pages when it has none
 
 Core characteristics:
 - true page-number navigation
-- no text highlights or snippets in the current architecture
-- synthetic TOC only, so `chapterNavigation` is `synthetic`
+- two libraries: pdfx draws the pages, `pdfrx_engine` (PDFium) opens the same
+  file for outline and text behind `PdfTextSource`. If that fails the book
+  still opens, without text. It is off on Windows and Linux: on Windows both
+  would call one `pdfium.dll` from two threads, which PDFium does not allow
+- `PdfPageOverlay` lies on each page image, inside the zoom, through the
+  vendored photo_view's `PhotoViewImageScope`: selection, handles, highlights
+- night mode: on dark canvases a colour matrix maps paper to the canvas colour
+  and ink to the text colour, keeping hues. Photos are recoloured as well
+- scanned PDFs have no text: nothing to select, highlight or find
 - the chapter list waits for the document's page count independently of
   position restoration and viewport attachment
 
@@ -613,14 +637,18 @@ PDF native resource ownership:
 
 Implements optional capabilities:
 - `PageMetricsCapability`
+- `TextReaderCapability`
+- `TextSearchCapability`
 
 ### Capability matrix
 
-| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes |
-| EPUB | full | full | full | full | none | semantic | Yes | Yes | No |
-| PDF | none | none | none | none | none | synthetic | No | No | Yes |
+| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability | TextSearchCapability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes | Yes |
+| EPUB | full | full | full | full | none | semantic | Yes | Yes | No | Yes |
+| PDF | none | limited | limited | limited | none | synthetic¹ | Yes | No | Yes | Yes |
+
+¹ Declared statically; chapters from a real outline have `isSynthetic == false`.
 
 ## 7. Navigation and Restore Flows
 
@@ -698,12 +726,11 @@ The reader architecture is much cleaner than before, but a few cleanup items rem
 2. `ReaderEngine.goToChapter(...)` still has a default no-op implementation.
    - It is harmless, but still a placeholder in the core contract.
 
-3. `ReaderEngine.setConfig(...)` remains a no-op in EPUB and PDF.
-   - UI capability gating hides unsupported controls, but the core contract still carries this method.
+3. ~~`ReaderEngine.setConfig(...)` remains a no-op in EPUB and PDF.~~ Resolved: EPUB applies all of it, PDF the colours.
 
-4. ~~`ReaderCapabilities` is still mostly boolean-only.~~ Resolved by P2-4: every capability is now a `CapabilityLevel` (`none / limited / full`). No engine currently declares `limited`, so the intermediate level is exercised only by the type system.
+4. ~~`ReaderCapabilities` is still mostly boolean-only.~~ Resolved by P2-4: every capability is now a `CapabilityLevel` (`none / limited / full`). PDF declares `limited` for theme, highlights and annotations.
 
-5. PDF chapter data is synthetic.
+5. PDF chapter data is synthetic when the file has no outline.
    - `ReaderChapter` supports `isSynthetic`, but there is no richer typed distinction yet.
 
 6. TXT page metrics are estimated, not exact layout pages.
@@ -718,8 +745,8 @@ The current architecture is well positioned for incremental extension:
    - add only the optional capabilities that are real
    - declare `ReaderCapabilities`
 
-2. Add EPUB text annotations later
-   - implement `TextReaderCapability` and/or `TextExtractionCapability` only when EPUB text lookup is reliable
+2. PDF text layer on Windows
+   - needs page drawing to move from pdfx to pdfrx as well, so that one library owns PDFium
 
 3. Use the `limited` capability level
    - the `none / limited / full` levels exist (P2-4); when an engine gains partial support (e.g. EPUB theme-only config), declare `limited` instead of adding new booleans

@@ -8,6 +8,7 @@ import '../../../core/models/highlight.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/utils/anchor_healer.dart';
 import '../reader_engine/reader_engine.dart';
+import '../reader_engine/text_search.dart';
 
 /// How many paragraphs either side of a highlight's stored paragraph the
 /// healer searches. 20 covers a book with a cover page plus a few dozen
@@ -104,8 +105,32 @@ class ContentMetaManager {
     onMetaChanged();
   }
 
+  /// Marks a search result on the page. Never stored, never listed.
+  static const String foundMarkId = 'search-result';
+  Highlight? _foundMark;
+
+  void markFound(ReaderSearchHit? hit) {
+    if (hit == null && _foundMark == null) return;
+    _foundMark = hit == null
+        ? null
+        : Highlight(
+            id: foundMarkId,
+            bookId: book.id,
+            paragraphIndex: hit.index,
+            startOffset: hit.start,
+            endOffset: hit.end,
+            selectedText: hit.match,
+            colorCode: HighlightColors.orange,
+            createdAt: DateTime.now(),
+          );
+    _syncTxtRenderHighlights();
+    onMetaChanged();
+  }
+
   void _syncTxtRenderHighlights() {
-    _textCapability?.setHighlights(_highlights);
+    final found = _foundMark;
+    _textCapability?.setHighlights(
+        found == null ? _highlights : [..._highlights, found]);
   }
 
   /// Heals highlight anchors whose stored offsets no longer select the
@@ -253,6 +278,16 @@ class ContentMetaManager {
       return;
     }
 
+    final newIndex = chapterIndexFor(position) ?? _currentChapterIndex ?? 0;
+    if (_currentChapterIndex != newIndex) {
+      _currentChapterIndex = newIndex;
+      onMetaChanged();
+    }
+  }
+
+  /// The chapter [position] is in; null for a position without a place.
+  int? chapterIndexFor(ReadingPosition position) {
+    if (_chapters.isEmpty) return null;
     int newIndex = 0;
 
     if (position.paragraphIndex != null) {
@@ -287,14 +322,10 @@ class ContentMetaManager {
           }
         }
       }
-    } else if (_currentChapterIndex != null) {
-      newIndex = _currentChapterIndex!;
+    } else {
+      return null;
     }
-
-    if (_currentChapterIndex != newIndex) {
-      _currentChapterIndex = newIndex;
-      onMetaChanged();
-    }
+    return newIndex;
   }
 
   Future<void> jumpToChapter(

@@ -26,7 +26,11 @@ class NotesListPage extends ConsumerStatefulWidget {
     required this.bookId,
     required this.bookTitle,
     this.onJumpToHighlight,
+    this.isPdf = false,
   });
+
+  /// PDF highlights are addressed by page, not by paragraph.
+  final bool isPdf;
 
   @override
   ConsumerState<NotesListPage> createState() => _NotesListPageState();
@@ -546,7 +550,9 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
   Widget _buildHighlightCard(Highlight highlight, int index) {
     final note = highlight.note?.trim();
     final excerpt = highlight.selectedText.trim();
-    final meta = _loc.paragraphIndex(highlight.paragraphIndex + 1);
+    final place = highlight.paragraphIndex + 1;
+    final meta =
+        widget.isPdf ? _loc.pdfPageStart(place) : _loc.paragraphIndex(place);
 
     return Dismissible(
       key: Key(highlight.id),

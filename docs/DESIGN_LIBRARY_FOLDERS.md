@@ -37,6 +37,8 @@ Android 持久化 URI 授权有平台配额：`MAX_PERSISTED_URI_GRANTS`（AOSP 
 
 ### 2.2 书籍管理（schema v9 → v10，触发 §3.5-3）
 
+> 2026-12-24：v10 已落地 `finished_at` 与 `tags`（读完标记、读完提示、标签均已实现）。`archived` 未做，归档需要再升一次版本（v11）。
+
 ```sql
 ALTER TABLE books ADD COLUMN finished_at INTEGER;        -- null = 未标记读完
 ALTER TABLE books ADD COLUMN archived INTEGER DEFAULT 0; -- 1 = 归档，主书架不显示

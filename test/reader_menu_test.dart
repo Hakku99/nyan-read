@@ -13,6 +13,7 @@ import 'package:nyan_read/core/models/book.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
+import 'package:nyan_read/modules/reader/reader_engine/text_search.dart';
 import 'package:nyan_read/modules/reader/reader_error.dart';
 import 'package:nyan_read/core/models/highlight.dart';
 import 'dart:ui';
@@ -214,6 +215,14 @@ class MockReaderController extends ChangeNotifier
   @override
   Future<void> previousPage({PageTurnRequest? request}) async {}
   @override
+  Future<void> jumpToPosition(ReadingPosition position) async {}
+  @override
+  Stream<List<ReaderSearchHit>> search(String query) => const Stream.empty();
+  @override
+  void showFound(ReaderSearchHit hit) {}
+  @override
+  void clearFound() {}
+  @override
   Future<void> jumpToChapter(int index, ChapterLocator locator) async {}
   @override
   Future<void> retry() async {}
@@ -280,9 +289,6 @@ class MockReaderController extends ChangeNotifier
 
   @override
   void setPageTurnMode(PageTurnMode mode) {}
-
-  @override
-  void setUseSerif(bool value) {}
 
   @override
   List<Highlight> get highlights => [];

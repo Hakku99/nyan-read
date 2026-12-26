@@ -1364,4 +1364,151 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToDeleteHighlight(String error) {
     return 'Failed to delete highlight: $error';
   }
+
+  @override
+  String get keepScreenOn => 'Keep Screen On';
+
+  @override
+  String get keepScreenOnSubtitle =>
+      'While reading; sleeps after 10 minutes without a touch';
+
+  @override
+  String get openDocumentFailed => 'Couldn\'t open this file';
+
+  @override
+  String get openDocumentUnsupported =>
+      'Nyan Read opens TXT, EPUB and PDF books.';
+
+  @override
+  String get readerFontImport => 'Import…';
+
+  @override
+  String get readerFontImportFailed => 'This file is not a usable font';
+
+  @override
+  String get readerMargins => 'Margins';
+
+  @override
+  String get readerMarginsNarrow => 'Narrow';
+
+  @override
+  String get readerMarginsWide => 'Wide';
+
+  @override
+  String get readerParagraphSpacing => 'Paragraph spacing';
+
+  @override
+  String get readerParagraphStyle => 'Paragraphs';
+
+  @override
+  String get readerFirstLineIndent => 'Indent';
+
+  @override
+  String get readerJustify => 'Justify';
+
+  @override
+  String get shelfFilterFinished => 'Finished';
+
+  @override
+  String get markFinished => 'Finished';
+
+  @override
+  String get markUnfinished => 'Not finished';
+
+  @override
+  String get bookTags => 'Tags';
+
+  @override
+  String get bookTagsNone => 'No tags';
+
+  @override
+  String get bookTagsNewHint => 'New tag';
+
+  @override
+  String get editBook => 'Edit book';
+
+  @override
+  String get bookTitleRequired => 'The title cannot be empty';
+
+  @override
+  String get bookSaveFailed => 'Could not save the change';
+
+  @override
+  String get bookCoverChange => 'Change cover';
+
+  @override
+  String get bookCoverReset => 'Remove';
+
+  @override
+  String get bookCoverFailed => 'Could not use this picture';
+
+  @override
+  String get finishedPromptTitle => 'Finished reading?';
+
+  @override
+  String get finishedPromptLater => 'Not yet';
+
+  @override
+  String finishedPromptBody(String title) {
+    return 'You reached the end of “$title”.';
+  }
+
+  @override
+  String get readerJumped => 'Jumped';
+
+  @override
+  String get readerJumpBack => 'Go back';
+
+  @override
+  String get readerGoToNote => 'Go to the note';
+
+  @override
+  String get readerOpenLinkTitle => 'Open this link in the browser?';
+
+  @override
+  String get readerOpenLink => 'Open';
+
+  @override
+  String get readerOpenLinkFailed => 'Could not open the link';
+
+  @override
+  String get readerSearchHint => 'Search in this book';
+
+  @override
+  String readerSearchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String readerSearchTooMany(int count) {
+    return 'First $count results. Add a word to narrow it down.';
+  }
+
+  @override
+  String get readerSearchNone => 'Not found in this book.';
+
+  @override
+  String get readerSearchNonePdf =>
+      'Not found. Scanned PDFs contain pictures, not text, and cannot be searched.';
+
+  @override
+  String get readerSearchFailed => 'Search failed. Please try again.';
+
+  @override
+  String get languageTraditionalHint => 'Chinese · Traditional';
+
+  @override
+  String get pinUnlockBiometrics => 'Unlock with biometrics';
+
+  @override
+  String get previousChapter => 'Previous chapter';
+
+  @override
+  String get nextChapter => 'Next chapter';
 }

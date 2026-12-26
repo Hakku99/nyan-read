@@ -56,6 +56,10 @@ dependencies:
   flutter_riverpod: ^3.3.1
   phosphor_flutter: ^2.1.0
   flutter_svg: ^2.0.0
+  # PDF outline and text (search, highlights); pdfx still draws the pages.
+  # pdfium_flutter only bundles the native library pdfrx_engine calls.
+  pdfrx_engine: ^0.3.9
+  pdfium_flutter: ^0.1.9
 
 # Keep pdfx and the reader on the same PhotoView gesture implementation.
 dependency_overrides:
@@ -87,9 +91,7 @@ flutter:
     - assets/images/
     - assets/brand/
 
-  # 本地字体注册（见 assets/fonts/README.md 获取 .ttf / .otf 文件）。
-  # 若对应字体文件缺失，Flutter 会在启动时打印 warning 并回落到平台 CJK 默认字体；
-  # 运行逻辑不会崩，但 serif 阅读模式不生效，UI 会使用平台字体。
+  # 本地字体注册：打包的是 assets/fonts/subset/ 下的子集（见 assets/fonts/README.md）。
   fonts:
     - family: Noto Sans SC
       fonts:
@@ -101,9 +103,9 @@ flutter:
           weight: 600
     - family: Source Han Serif SC
       fonts:
-        - asset: assets/fonts/SourceHanSerifSC-Regular.otf
+        - asset: assets/fonts/subset/SourceHanSerifSC-Regular.otf
           weight: 400
-        - asset: assets/fonts/SourceHanSerifSC-SemiBold.otf
+        - asset: assets/fonts/subset/SourceHanSerifSC-SemiBold.otf
           weight: 600
 
 

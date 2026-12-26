@@ -18,10 +18,15 @@ import '../bookmark/bookmark_list_page.dart';
 import '../notes/notes_list_page.dart';
 import 'reader_engine/reader_engine.dart';
 import 'reader_engine/page_turn_request.dart';
+import 'reader_engine/text_search.dart';
+import 'controllers/content_meta_manager.dart';
+import 'widgets/reader_search_page.dart';
 import 'page_turn_input_gate.dart';
 import 'reader_error.dart';
+import 'reading_wake_lock.dart';
 import 'widgets/reader_error_view.dart';
 import 'widgets/highlight_note_dialog.dart';
+import 'widgets/reader_link_actions.dart';
 import 'widgets/reader_menu.dart';
 import 'dart:async';
 import '../../l10n/app_localizations.dart';
@@ -115,6 +120,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   );
   Timer? _chapterSyncDebounce;
   bool _isChapterJumping = false;
+  late final ReadingWakeLock _wakeLock;
   final GlobalKey<SmoothPageReaderState> _smoothPageReaderKey =
       GlobalKey<SmoothPageReaderState>();
 
@@ -131,6 +137,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     super.initState();
     final databaseService = ref.read(databaseServiceRpProvider);
     final readerPreferencesService = ref.read(readerPreferencesRpProvider);
+    _wakeLock = ReadingWakeLock(readerPreferencesService)..poke();
     _bookFuture = databaseService.getBookById(widget.bookId);
     // Not awaited: initState is sync; this only refines _isPrivateBook once
     // the row is known, and failures keep the fail-closed default.
@@ -160,6 +167,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
 
   @override
   void dispose() {
+    _wakeLock.dispose();
     _pageTurns.dispose();
     _readingIntervalTimer?.cancel();
     _countdownTimer?.cancel();
@@ -244,8 +252,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         ..cancelQueue()
         ..cancelPresentation();
       _readingIntervalTimer?.cancel();
-    } else if (state == AppLifecycleState.resumed && !_showRestReminder) {
-      _setupReadingTimer();
+      _wakeLock.release();
+    } else if (state == AppLifecycleState.resumed) {
+      _wakeLock.poke();
+      if (!_showRestReminder) _setupReadingTimer();
     }
   }
 
@@ -255,7 +265,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     return PrivateContentScope(
       isPrivate: _isPrivateBook,
       onLocked: _exitForLock,
-      child: Builder(builder: _buildReader),
+      child: Listener(
+        onPointerDown: (_) => _wakeLock.poke(),
+        child: Builder(builder: _buildReader),
+      ),
     );
   }
 
@@ -328,11 +341,19 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           },
           onHighlightTapped: (highlight) {
             if (!mounted) return;
+            if (highlight.id == ContentMetaManager.foundMarkId) {
+              controller.clearFound();
+              return;
+            }
             _showHighlightNoteDialog(context, controller, highlight);
           },
           onContentTap: (globalPosition) {
             if (!mounted) return;
             _handleContentTap(context, globalPosition, controller);
+          },
+          onLinkTapped: (link) {
+            if (!mounted) return;
+            unawaited(followReaderLink(context, controller, link));
           },
         );
 
@@ -446,9 +467,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                   (
                                                     int,
                                                     PageTurnMode,
-                                                    double,
-                                                    double,
-                                                    bool,
+                                                    Object,
                                                     Color,
                                                     Color
                                                   )>(
@@ -460,9 +479,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                 selector: () => (
                                                   controller.renderEpoch,
                                                   readerPrefs.pageTurnMode,
-                                                  readerPrefs.fontSize,
-                                                  readerPrefs.lineHeight,
-                                                  readerPrefs.useSerif,
+                                                  readerPrefs.textLayoutKey,
                                                   controller.backgroundColor,
                                                   controller.textColor,
                                                 ),
@@ -475,9 +492,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                       controller.book.format !=
                                                           'pdf',
                                                   layoutIdentity: (
-                                                    readerPrefs.fontSize,
-                                                    readerPrefs.lineHeight,
-                                                    readerPrefs.useSerif,
+                                                    readerPrefs.textLayoutKey,
                                                     controller.backgroundColor,
                                                     controller.textColor,
                                                   ),
@@ -748,6 +763,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                             context,
                             controller,
                           ),
+                          onSearch: () => unawaited(
+                              _openSearch(context, controller)),
                           onToggleBrightness: _toggleBrightnessPopover,
                           brightnessActive: _brightnessPopoverOpen,
                           onOpenSettings: () => Navigator.push(
@@ -1159,6 +1176,28 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     }
   }
 
+  String _lastSearch = '';
+
+  Future<void> _openSearch(
+      BuildContext context, ReaderController controller) async {
+    _setControlsVisible(false);
+    _pageTurns.cancelQueue();
+    final hit = await Navigator.push<ReaderSearchHit>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReaderSearchPage(
+          controller: controller,
+          isPrivate: _isPrivateBook,
+          initialQuery: _lastSearch,
+          onQueryChanged: (query) => _lastSearch = query,
+        ),
+      ),
+    );
+    if (hit == null || !context.mounted) return;
+    controller.showFound(hit);
+    await jumpWithReturn(context, controller, hit.position);
+  }
+
   Future<void> _openHighlightsPage(
     BuildContext context,
     ReaderController controller,
@@ -1173,6 +1212,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         builder: (_) => NotesListPage(
           bookId: controller.book.id,
           bookTitle: controller.book.title,
+          isPdf: controller.book.format == 'pdf',
           onJumpToHighlight: (_) {},
         ),
       ),

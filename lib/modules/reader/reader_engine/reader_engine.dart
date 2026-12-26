@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'inline_run.dart';
 import 'page_turn_request.dart';
+import 'text_search.dart';
 
 import 'package:flutter/material.dart';
 
 import '../../../core/models/highlight.dart';
 import '../../../core/services/reader_preferences_service.dart';
+import '../../../core/theme/nyan_typography.dart';
 
 class ReadingPosition {
   final int? paragraphIndex;
@@ -120,6 +123,7 @@ typedef ReaderHighlightTapCallback = void Function(Highlight highlight);
 
 /// Global position in logical pixels (same as [PointerEvent.globalPosition]).
 typedef ReaderContentTapCallback = void Function(Offset globalPosition);
+typedef ReaderLinkTapCallback = void Function(ReaderLink link);
 
 class ChapterLocator {
   final int? chapterIndex;
@@ -172,6 +176,24 @@ class ReaderConfig {
   /// (e.g. PDF) may ignore this field.
   final bool useSerif;
 
+  /// Registered family of the user's own font file; wins over [useSerif].
+  final String? customFontFamily;
+
+  /// Added to each engine's standard side margin (logical px, may be negative).
+  final double marginOffset;
+
+  /// Gap below a paragraph, as a multiple of [fontSize].
+  final double paragraphSpacing;
+
+  /// Indents body paragraphs by two characters.
+  final bool firstLineIndent;
+  final bool justify;
+
+  static const double defaultParagraphSpacing = 0.6;
+
+  /// Two ideographic spaces: exactly 2em in any CJK font.
+  static const String indentPrefix = '\u3000\u3000';
+
   const ReaderConfig({
     required this.backgroundColor,
     required this.textColor,
@@ -180,7 +202,53 @@ class ReaderConfig {
     this.pageTurnMode = PageTurnMode.swipe,
     this.pageAnimation = PageAnimation.fade,
     this.useSerif = false,
+    this.customFontFamily,
+    this.marginOffset = 0,
+    this.paragraphSpacing = defaultParagraphSpacing,
+    this.firstLineIndent = false,
+    this.justify = false,
   });
+
+  String get fontFamily =>
+      customFontFamily ??
+      (useSerif
+          ? NyanTypography.readingSerifFontFamily
+          : NyanTypography.uiFontFamily);
+
+  /// Many books already type their indent; a second one would double it.
+  bool wantsIndent(String text) =>
+      firstLineIndent && text.isNotEmpty && text.trimLeft() == text;
+
+  double get paragraphGap => fontSize * paragraphSpacing;
+
+  (String?, double, double, bool, bool) get _typography => (
+        customFontFamily,
+        marginOffset,
+        paragraphSpacing,
+        firstLineIndent,
+        justify
+      );
+
+  /// Whether text laid out for [other] still fits: everything that moves
+  /// lines, i.e. not colours or page turning.
+  bool sameTextLayout(ReaderConfig other) =>
+      other.fontSize == fontSize &&
+      other.lineHeight == lineHeight &&
+      other.useSerif == useSerif &&
+      other._typography == _typography;
+
+  /// Extra entries for an engine's layout identity. Empty at the defaults, so
+  /// positions saved before these options existed still match exactly.
+  List<Object?> get typographyIdentity =>
+      _typography == (null, 0.0, defaultParagraphSpacing, false, false)
+          ? const []
+          : [
+              customFontFamily,
+              marginOffset,
+              paragraphSpacing,
+              firstLineIndent,
+              justify,
+            ];
 
   // Value equality lets ReaderSettingsManager skip no-op config pushes, which
   // otherwise rebuild the whole body list (e.g. on every warmth slider frame).
@@ -194,11 +262,12 @@ class ReaderConfig {
           other.lineHeight == lineHeight &&
           other.pageTurnMode == pageTurnMode &&
           other.pageAnimation == pageAnimation &&
-          other.useSerif == useSerif;
+          other.useSerif == useSerif &&
+          other._typography == _typography;
 
   @override
   int get hashCode => Object.hash(backgroundColor, textColor, fontSize,
-      lineHeight, pageTurnMode, pageAnimation, useSerif);
+      lineHeight, pageTurnMode, pageAnimation, useSerif, _typography);
 }
 
 class ReaderCapabilities {
@@ -255,6 +324,7 @@ abstract class TextReaderCapability {
     ReaderTextHighlightCallback? onTextHighlighted,
     ReaderHighlightTapCallback? onHighlightTapped,
     ReaderContentTapCallback? onContentTap,
+    ReaderLinkTapCallback? onLinkTapped,
   });
 
   void setHighlights(List<Highlight> highlights);
@@ -274,6 +344,12 @@ abstract class PageMetricsCapability {
   int getCurrentPageIndex();
 }
 
+/// Full-text search. Hits arrive in book order, in batches, so a long PDF can
+/// show the first ones early; cancelling the subscription stops the work.
+abstract class TextSearchCapability {
+  Stream<List<ReaderSearchHit>> search(String query);
+}
+
 /// Optional readiness for formats whose navigation completes before painting.
 /// False means presentation should reveal the normal loader without animating it.
 abstract class PagePresentationCapability {
@@ -288,6 +364,9 @@ extension ReaderEngineCapabilityAccess on ReaderEngine {
       this is TextExtractionCapability
           ? this as TextExtractionCapability
           : null;
+
+  TextSearchCapability? get searchCapability =>
+      this is TextSearchCapability ? this as TextSearchCapability : null;
 
   PageMetricsCapability? get pageMetricsCapability =>
       this is PageMetricsCapability ? this as PageMetricsCapability : null;
