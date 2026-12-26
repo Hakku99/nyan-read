@@ -8,6 +8,7 @@ import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/ui/components/nyan_pill_button.dart';
+import '../../../../core/ui/components/nyan_switch.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
 import '../../../../core/utils/snackbar_utils.dart';
 import '../../reader_engine/reader_engine.dart';
@@ -260,19 +261,21 @@ class ReaderSettingsTextPanel extends StatelessWidget {
         SizedBox(height: gap),
         ReaderSettingsKnob(
           label: loc.readerParagraphStyle,
-          child: _pills([
-            (
-              label: loc.readerFirstLineIndent,
-              selected: preferences.firstLineIndent,
-              onPressed: () =>
-                  preferences.setFirstLineIndent(!preferences.firstLineIndent),
-            ),
-            (
-              label: loc.readerJustify,
-              selected: preferences.justify,
-              onPressed: () => preferences.setJustify(!preferences.justify),
-            ),
-          ]),
+          // Switches, not pills: these two are independent of each other.
+          child: Column(
+            children: [
+              _SwitchRow(
+                label: loc.readerFirstLineIndent,
+                value: preferences.firstLineIndent,
+                onChanged: preferences.setFirstLineIndent,
+              ),
+              _SwitchRow(
+                label: loc.readerJustify,
+                value: preferences.justify,
+                onChanged: preferences.setJustify,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -357,6 +360,53 @@ class _FontPreviewTile extends StatelessWidget {
           color: textColor,
         ),
         child: const Text(_sample),
+      ),
+    );
+  }
+}
+
+/// Label and switch; the whole row toggles, for a full-height tap target.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!value),
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.meta,
+                    fontWeight: FontWeight.w400,
+                    height: 1.35,
+                    color: context.nyanTheme.textSecondary,
+                  ),
+                ),
+              ),
+              NyanSwitch(value: value, onChanged: onChanged),
+            ],
+          ),
+        ),
       ),
     );
   }
