@@ -52,6 +52,36 @@ void main() {
     expect(_typeset.wantsIndent('text'), isTrue);
   });
 
+  testWidgets('justified text keeps its first-line indent', (tester) async {
+    Future<double> firstCharacter(TextAlign align) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: HighlightableText(
+            text: '春天来了花园里的小猫在阳光下打盹' * 8,
+            prefix: ReaderConfig.indentPrefix,
+            paragraphIndex: 0,
+            highlights: const [],
+            textAlign: align,
+            style: const TextStyle(fontSize: 19, color: Colors.black),
+            backgroundColor: Colors.white,
+          ),
+        ),
+      ));
+      final state = tester.state<EditableTextState>(find.byType(EditableText));
+      // Copying takes the controller's text: real spaces, not the stand-in.
+      expect(state.textEditingValue.text, startsWith(ReaderConfig.indentPrefix));
+      return state.renderEditable
+          .getLocalRectForCaret(const TextPosition(offset: 2))
+          .left;
+    }
+
+    final plain = await firstCharacter(TextAlign.start);
+    expect(plain, closeTo(38, 1));
+    // Justifying may widen the gaps a little, never swallow the indent.
+    expect(await firstCharacter(TextAlign.justify), closeTo(plain, 3));
+    expect(await firstCharacter(TextAlign.start), plain);
+  });
+
   testWidgets('prefix, inline styles, links and highlights share offsets',
       (tester) async {
     ReaderLink? tapped;

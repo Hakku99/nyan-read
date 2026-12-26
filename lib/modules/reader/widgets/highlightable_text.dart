@@ -278,7 +278,13 @@ class _HighlightableTextState extends State<HighlightableText> {
 
     TextSpan result;
     if (placed.isEmpty && widget.runs.isEmpty) {
-      result = TextSpan(text: widget.prefix + text, style: widget.style);
+      // The prefix stays a span of its own: see ReaderSelectableText.
+      result = widget.prefix.isEmpty
+          ? TextSpan(text: text, style: widget.style)
+          : TextSpan(style: widget.style, children: [
+              TextSpan(text: widget.prefix),
+              TextSpan(text: text),
+            ]);
     } else {
       final cuts = <int>{
         0,
