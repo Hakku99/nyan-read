@@ -1163,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDataSubtitle =>
-      'Progress, bookmarks and notes — no book files';
+      'Progress, notes, covers and settings — no book files';
 
   @override
   String get exportDataSheetSubtitle =>
@@ -1186,7 +1186,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importDataSubtitle =>
-      'Restores progress, bookmarks and notes — import your book files first';
+      'Brings back progress, notes, covers and reading settings';
 
   @override
   String importSuccess(int count) {
@@ -1640,4 +1640,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diagnosticLogDestination =>
       'A text file you can read before sending it. Book titles, file paths and book text are left out.';
+
+  @override
+  String restoreMissingTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books aren\'t on this device',
+      one: '1 book isn\'t on this device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get restoreMissingBody =>
+      'Choose the folder your books are in. They are recognised by their content, so a new name or place doesn\'t matter.';
+
+  @override
+  String get restoreChooseFolder => 'Choose folder';
+
+  @override
+  String get restoreSkip => 'Not now';
+
+  @override
+  String get restoreSearching => 'Looking for your books';
+
+  @override
+  String get restoreSearchingBody => 'Reading the folder...';
+
+  @override
+  String restoreSearchingProgress(int current, int total) {
+    return 'Checked $current of $total files';
+  }
+
+  @override
+  String get restoreNoneFound =>
+      'None of the missing books are in that folder. Try another one.';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get privacyPolicySubtitle =>
+      'Nothing is collected; what can leave this device, and when';
 }

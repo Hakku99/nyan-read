@@ -2130,7 +2130,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Progress, bookmarks and notes — no book files'**
+  /// **'Progress, notes, covers and settings — no book files'**
   String get exportDataSubtitle;
 
   /// No description provided for @exportDataSheetSubtitle.
@@ -2172,7 +2172,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDataSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Restores progress, bookmarks and notes — import your book files first'**
+  /// **'Brings back progress, notes, covers and reading settings'**
   String get importDataSubtitle;
 
   /// No description provided for @importSuccess.
@@ -2852,6 +2852,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A text file you can read before sending it. Book titles, file paths and book text are left out.'**
   String get diagnosticLogDestination;
+
+  /// No description provided for @restoreMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 book isn\'t on this device} other{{count} books aren\'t on this device}}'**
+  String restoreMissingTitle(int count);
+
+  /// No description provided for @restoreMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the folder your books are in. They are recognised by their content, so a new name or place doesn\'t matter.'**
+  String get restoreMissingBody;
+
+  /// No description provided for @restoreChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get restoreChooseFolder;
+
+  /// No description provided for @restoreSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get restoreSkip;
+
+  /// No description provided for @restoreSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for your books'**
+  String get restoreSearching;
+
+  /// No description provided for @restoreSearchingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the folder...'**
+  String get restoreSearchingBody;
+
+  /// No description provided for @restoreSearchingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {current} of {total} files'**
+  String restoreSearchingProgress(int current, int total);
+
+  /// No description provided for @restoreNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'None of the missing books are in that folder. Try another one.'**
+  String get restoreNoneFound;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is collected; what can leave this device, and when'**
+  String get privacyPolicySubtitle;
 }
 
 class _AppLocalizationsDelegate

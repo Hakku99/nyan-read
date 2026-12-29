@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import '../ui/nyan_app_keys.dart';
 import '../../modules/bookshelf/home_screen.dart';
@@ -9,6 +10,9 @@ import '../../modules/admin/admin_panel.dart';
 final appRouter = GoRouter(
   navigatorKey: nyanRootNavigatorKey,
   initialLocation: '/splash',
+  // MainActivity is exported, so any app could name the first page through the
+  // launch intent's "route" extra and skip the private shelf's PIN.
+  overridePlatformDefaultLocation: true,
   routes: [
     GoRoute(
       path: '/splash',
@@ -25,9 +29,11 @@ final appRouter = GoRouter(
         return ReaderPage(bookId: bookId);
       },
     ),
-    GoRoute(
-      path: '/admin',
-      builder: (context, state) => const AdminPanel(),
-    ),
+    // The panel can unlock the private shelf without its PIN.
+    if (kDebugMode)
+      GoRoute(
+        path: '/admin',
+        builder: (context, state) => const AdminPanel(),
+      ),
   ],
 );

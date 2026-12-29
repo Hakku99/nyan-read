@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nyan_read/core/services/language_manager.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 
+import '../../core/services/backup_recovery_service.dart';
 import '../../core/services/database_service.dart';
 import '../../core/services/reader_preferences_service.dart';
 import '../../core/services/riverpod_providers.dart';
@@ -19,16 +21,15 @@ import '../../core/theme/theme_presets.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_theme_context.dart';
+import '../../core/utils/app_version.dart';
+import '../../core/utils/book_source_platform.dart';
 import '../../core/utils/export_file_sheet.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../bookshelf/bookshelf_view_model_provider.dart';
 import '../privacy/privacy_lock_service.dart';
+import 'privacy_policy_page.dart';
 
 const double _kHPad = NyanSpacing.space16;
-
-/// Hardcoded until package_info_plus is added to pubspec.yaml.
-/// TODO(#package-info): replace with PackageInfo.fromPlatform() build string.
-const String _kAppVersion = 'v1.0.0';
 
 // ── Valid reminder interval values (minutes) in picker order ─────────────────
 const List<int> _kReminderIntervals = [15, 30, 45, 60, 90];
@@ -115,7 +116,7 @@ Future<void> _handleExportLog(BuildContext context, WidgetRef ref) async {
   try {
     final path = await ref
         .read(diagnosticLogRpProvider)
-        .export(details: 'Nyan Read $_kAppVersion');
+        .export(details: 'Nyan Read ${await appVersion()}');
     if (!context.mounted) return;
     await showExportFileSheet(
       context,
@@ -178,32 +179,119 @@ Future<void> _handleImportData(BuildContext context, WidgetRef ref) async {
   final loc = AppLocalizations.of(context)!;
   // Read before the await: the page may be gone when the restore finishes.
   final shelfVm = ref.read(bookshelfViewModelRpProvider);
-  _showLoadingDialog(
-    context,
-    title: loc.importData,
-    description: loc.importDataSubtitle,
-  );
+  final backupService = ref.read(backupRecoveryServiceRpProvider);
+  var dialogOpen = false;
+  void closeDialog() {
+    if (dialogOpen && context.mounted) _closeDialog(context);
+    dialogOpen = false;
+  }
 
   try {
-    final backupService = ref.read(backupRecoveryServiceRpProvider);
-    final result = await backupService.importGlobalUserData();
-    if (context.mounted) _closeDialog(context);
+    final backup = await backupService.pickBackup();
+    if (backup == null || !context.mounted) return;
+    _showLoadingDialog(
+      context,
+      title: loc.importData,
+      description: loc.importDataSubtitle,
+    );
+    dialogOpen = true;
+    var result = await backupService.restoreBackup(backup);
+    closeDialog();
+
+    // Only Android grants access to a whole folder.
+    String? note;
+    while (Platform.isAndroid && context.mounted) {
+      final missing = (await backupService.missingBooks(backup)).length;
+      if (missing == 0 || !context.mounted) break;
+      final choose = await showNyanConfirmDialog(
+        context,
+        title: loc.restoreMissingTitle(missing),
+        description: note ?? loc.restoreMissingBody,
+        confirmLabel: loc.restoreChooseFolder,
+        cancelLabel: loc.restoreSkip,
+        barrierDismissible: false,
+      );
+      if (choose != true || !context.mounted) break;
+      final folder = await BookSourcePlatform.pickLibraryFolder();
+      if (folder?['uri'] case final String uri when context.mounted) {
+        try {
+          (result, note) =
+              await _restoreFromFolder(context, backupService, backup, result, uri);
+        } catch (e) {
+          debugPrint('Restoring from a folder failed: ${e.runtimeType}');
+          note = loc.libraryFolderUnreadable;
+        }
+      }
+    }
+
     // The shelf VM is app-lifetime, so is_private changes and fresh progress
     // only show up after an explicit reload.
-    if (result != null && result.written > 0) {
-      unawaited(shelfVm.loadBooks());
-    }
+    if (result.written > 0) unawaited(shelfVm.loadBooks());
     if (!context.mounted) return;
     showRestoreResult(context, result);
   } catch (e) {
-    if (context.mounted) {
-      _closeDialog(context);
-      SnackBarUtils.show(
-        context,
-        loc.importFailed(e.toString()),
-        tone: NyanSnackTone.error,
-      );
-    }
+    closeDialog();
+    if (!context.mounted) return;
+    SnackBarUtils.show(
+      context,
+      loc.importFailed(e.toString()),
+      tone: NyanSnackTone.error,
+    );
+  }
+}
+
+/// Searches one folder for the books still missing, with progress and a way to
+/// stop. The note says what to know before choosing another folder, if any.
+Future<(RestoreResult, String?)> _restoreFromFolder(
+  BuildContext context,
+  BackupRecoveryService service,
+  Map<String, dynamic> backup,
+  RestoreResult previous,
+  String folderUri,
+) async {
+  final loc = AppLocalizations.of(context)!;
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final description = ValueNotifier(loc.restoreSearchingBody);
+  final cancelled = ValueNotifier(false);
+  unawaited(showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: NyanOverlayStyle.modalBarrierColor(context),
+    builder: (_) => ListenableBuilder(
+      listenable: Listenable.merge([description, cancelled]),
+      builder: (_, __) => NyanProgressDialog(
+        title: loc.restoreSearching,
+        description: description.value,
+        cancelLabel: loc.cancel,
+        onCancel: cancelled.value ? null : () => cancelled.value = true,
+      ),
+    ),
+  ));
+  try {
+    final scan = await BookSourcePlatform.listTreeDocuments(folderUri);
+    final documents = ((scan['documents'] as List?) ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .toList();
+    final result = await service.restoreFromFolder(
+      backup,
+      previous: previous,
+      documents: documents,
+      isCancelled: () => cancelled.value,
+      onProgress: (current) => description.value =
+          loc.restoreSearchingProgress(current, documents.length),
+    );
+    final found = result.written > previous.written;
+    return (
+      result,
+      scan['truncated'] == true
+          ? loc.libraryFolderTruncated
+          : found
+              ? null
+              : loc.restoreNoneFound,
+    );
+  } finally {
+    // Not disposed: the closing dialog still listens to both.
+    if (navigator.mounted) navigator.pop();
   }
 }
 
@@ -424,9 +512,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       ],
                     ),
 
-                    // ── Admin — only shown when the user is Pro ───────────
+                    // ── Admin — debug builds only, when the user is Pro ───
                     // Spec (bundle4.jsx): Admin section with subtitle only when isPro=true.
-                    if (featureManager.isPro) ...[
+                    if (kDebugMode && featureManager.isPro) ...[
                       NyanSectionHeader(
                         title: loc.admin,
                         withLeadingDot: true,
@@ -458,11 +546,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           title: loc.license,
                           subtitle: loc.licenseSubtitle,
                           showChevron: true,
-                          onTap: () => showLicensePage(
-                            context: context,
-                            applicationName: 'Nyan Read',
-                            applicationVersion: _kAppVersion,
-                            applicationLegalese: loc.licenseLegalese,
+                          onTap: () => unawaited(_showLicenses(context, loc)),
+                        ),
+                        NyanListRow(
+                          leadingIcon: NyanIcons.shield,
+                          title: loc.privacyPolicy,
+                          subtitle: loc.privacyPolicySubtitle,
+                          showChevron: true,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PrivacyPolicyPage(),
+                            ),
                           ),
                         ),
                         NyanListRow(
@@ -481,6 +575,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _showLicenses(BuildContext context, AppLocalizations loc) async {
+    final version = await appVersion();
+    if (!context.mounted) return;
+    showLicensePage(
+      context: context,
+      applicationName: 'Nyan Read',
+      applicationVersion: version,
+      applicationLegalese: loc.licenseLegalese,
     );
   }
 
@@ -649,6 +754,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 // ── About card ────────────────────────────────────────────────────────────────
 
 class _AboutCard extends StatelessWidget {
+  static final Future<String> _version = appVersion();
+
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
@@ -698,15 +805,18 @@ class _AboutCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  '$_kAppVersion · ฅ^•ﻌ•^ฅ',
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    // Spec: `font: "400 13px/1.3"`.
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    height: 1.3,
-                    color: nyan.textSecondary,
+                FutureBuilder<String>(
+                  future: _version,
+                  builder: (context, version) => Text(
+                    'v${version.data ?? ''} · ฅ^•ﻌ•^ฅ',
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      // Spec: `font: "400 13px/1.3"`.
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      height: 1.3,
+                      color: nyan.textSecondary,
+                    ),
                   ),
                 ),
               ],

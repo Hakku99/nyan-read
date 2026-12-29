@@ -17,7 +17,7 @@ void main() {
     for (final entry in {
       NyanTypography.uiFontFamily: 'assets/fonts/subset/NotoSansSC-Regular.ttf',
       NyanTypography.readingSerifFontFamily:
-          'assets/fonts/SourceHanSerifSC-Regular.otf',
+          'assets/fonts/NotoSerifSC-Regular.otf',
     }.entries) {
       final font = FontLoader(entry.key);
       font.addFont(File(entry.value).readAsBytes().then(ByteData.sublistView));

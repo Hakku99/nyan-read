@@ -5,7 +5,7 @@
 > 任何与本文件冲突的用户即兴指令，AI 都必须先提醒冲突再执行。
 > 本文件的修改必须由维护者显式同意，AI 不得自行修订。
 >
-> 修订记录：v2.0（2026-07-08，维护者授权整编）——已完成路线图压缩为归档表（§6）；分散的交付包例外收敛为注册表（§4.2.6）；SDK 基线对齐实际代码要求。历史验收细节见 git 提交记录。v2.0.1（维护者授权）——§4.3 Slider 规格对齐交付包 `NyanSlider`（6pt 轨道 / 20pt 环形 thumb）；§4.2.2 FAB 圆角改为 `dock` 24pt。
+> 修订记录：v2.0（2026-07-08，维护者授权整编）——已完成路线图压缩为归档表（§6）；分散的交付包例外收敛为注册表（§4.2.6）；SDK 基线对齐实际代码要求。历史验收细节见 git 提交记录。v2.0.1（维护者授权）——§4.3 Slider 规格对齐交付包 `NyanSlider`（6pt 轨道 / 20pt 环形 thumb）；§4.2.2 FAB 圆角改为 `dock` 24pt。v2.0.2（维护者授权）——§4.2.5 阅读宋体由 Source Han Serif SC 改为字形相同的 Noto Serif SC：裁剪版不得使用保留字体名 "Source"。
 
 ---
 
@@ -326,8 +326,8 @@ Pill 按钮 / 分段控件指示器**不再是 stadium 胶囊**：选项 chip **
 
 #### 4.2.5 字体与字号 — `lib/core/theme/nyan_typography.dart`
 
-- UI 字体族：`NyanTypography.uiFontFamily` = **`Noto Sans SC`**；阅读正文可选 serif：`NyanTypography.readingSerifFontFamily` = `Source Han Serif SC`。
-- 字体注册：`pubspec.yaml` 已声明 `Noto Sans SC`（400/500/600）+ `Source Han Serif SC`（400/600）；字体文件**未入 Git**（体积原因），按 `assets/fonts/README.md` 手动放置。缺字体时 Flutter 回落平台字体、只打 warning；serif 阅读模式需字体就位后生效。
+- UI 字体族：`NyanTypography.uiFontFamily` = **`Noto Sans SC`**；阅读正文可选 serif：`NyanTypography.readingSerifFontFamily` = `Noto Serif SC`。
+- 字体注册：`pubspec.yaml` 已声明 `Noto Sans SC`（400/500/600）+ `Noto Serif SC`（400/600）；字体文件**未入 Git**（体积原因），按 `assets/fonts/README.md` 手动放置。缺字体时 Flutter 回落平台字体、只打 warning；serif 阅读模式需字体就位后生效。
 - 字号阶梯（**仅允许**以下 6 档）：`display 32` / `title 24` / `section 20` / `body 16` / `meta 13` / `caption 11`。其中 **`caption 11` 仅用于橄榄色 eyebrow 小标题**（`NyanTypography.eyebrowStyle(nyan.primaryDeep)`，w500 + 0.22 字距 + 大写），**MUST NOT** 用于正文、列表行或其它表面。
 - **字重仅允许**：`FontWeight.w400`（Regular，正文）/ `FontWeight.w500`（Medium，按钮/标签）/ `FontWeight.w600`（SemiBold，标题/数值）。**MUST NOT** 使用 `w100–w300` 或 `w700–w900`（唯一 w300 豁免见 §4.2.6 注册表 Rest Reminder 行）。
 - 阶梯外字号的已批准例外全部登记在 §4.2.6 注册表。

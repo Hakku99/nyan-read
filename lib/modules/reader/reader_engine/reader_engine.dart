@@ -171,7 +171,7 @@ class ReaderConfig {
   final PageTurnMode pageTurnMode;
   final PageAnimation pageAnimation;
 
-  /// When true, engines render reading body text in Source Han Serif SC
+  /// When true, engines render reading body text in Noto Serif SC
   /// rather than Noto Sans SC.  Engines that do not control body font
   /// (e.g. PDF) may ignore this field.
   final bool useSerif;

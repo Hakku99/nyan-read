@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +9,7 @@ import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/ui/components/nyan_primary_button.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
+import '../../../../core/utils/app_version.dart';
 import '../../../../core/utils/snackbar_utils.dart';
 import '../reader_error.dart';
 
@@ -35,6 +38,16 @@ const _kIconBorderAlpha = 0.22;
 const _kTitleOpacity = 0.84;
 const _kBodyOpacity = 0.74;
 const _kBodyMaxWidth = 268.0;
+
+/// The text of a report to the developer. Never the technical message, which
+/// may name the book or its file.
+@visibleForTesting
+Future<String> readerErrorReport(ReaderErrorState state) async => [
+      'Nyan Read ${await appVersion()}',
+      '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+      'Error: ${state.type.name}',
+      if (state.report != null) state.report!,
+    ].join('\n');
 
 class ReaderErrorView extends StatefulWidget {
   final ReaderErrorState errorState;
@@ -100,14 +113,13 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
   }
 
   Future<void> _reportError(AppLocalizations loc) async {
-    final errorText =
-        widget.errorState.technicalMessage ?? _metaFor(widget.errorState.type).getBody(loc);
+    final body = await readerErrorReport(widget.errorState);
     final Uri emailUri = Uri(
       scheme: 'mailto',
       path: 'ivanlee9906@gmail.com',
       query: _encodeQueryParameters(<String, String>{
         'subject': 'Nyan Read Error Report',
-        'body': 'Error Details:\n$errorText',
+        'body': body,
       }),
     );
 

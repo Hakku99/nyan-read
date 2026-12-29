@@ -95,7 +95,7 @@ class ReaderPreferencesService extends ChangeNotifier {
   double _minPhysicalBrightness = 0.10; // User preferred hardware floor
   double _followSystemOffset = 0.0; // +/- offset from system brightness
 
-  /// When true the reading body uses Source Han Serif SC; otherwise Noto Sans SC.
+  /// When true the reading body uses Noto Serif SC; otherwise Noto Sans SC.
   bool _useSerif = false;
 
   // The user's own font: stored file (also its family) and display name.
@@ -251,6 +251,59 @@ class ReaderPreferencesService extends ChangeNotifier {
         debugPrint('Discarding malformed TXT encodings: ${e.runtimeType}');
       }
     }
+  }
+
+  /// What a backup carries: how reading looks and behaves. Brightness belongs
+  /// to one screen and the user's own font is a file, so neither is in here.
+  /// The checks keep a damaged backup from storing a value of another type,
+  /// which would throw on every launch.
+  static final Map<String, bool Function(Object?)> _portable = {
+    'page_turn_mode': _index(PageTurnMode.values.length),
+    'page_animation': _index(PageAnimation.values.length),
+    'reader_font_size': _between(8, 64),
+    'reader_line_height': _between(1, 4),
+    'reader_background_color': (v) => v is int,
+    'reader_background_follows_theme': _isBool,
+    'reader_warmth': _between(0, 1),
+    'reader_use_serif': _isBool,
+    'reader_margin_offset': _between(-64, 64),
+    'reader_paragraph_spacing': _between(0, 5),
+    'reader_first_line_indent': _isBool,
+    'reader_justify': _isBool,
+    'reader_keep_screen_on': _isBool,
+    'reader_immersive': _isBool,
+    'reader_volume_keys_turn_pages': _isBool,
+    'reader_edge_brightness_gesture_enabled': _isBool,
+  };
+
+  static bool _isBool(Object? v) => v is bool;
+  static bool Function(Object?) _index(int length) =>
+      (v) => v is int && v >= 0 && v < length;
+  static bool Function(Object?) _between(double min, double max) =>
+      (v) => v is double && v >= min && v <= max;
+
+  /// The settings the user has changed, for a backup.
+  Future<Map<String, Object>> exportSettings() async {
+    await flushPendingWrites();
+    return {
+      for (final key in _portable.keys)
+        if (_prefs?.get(key) case final Object value) key: value,
+    };
+  }
+
+  /// Takes over settings from a backup, except those already chosen here.
+  Future<void> importSettings(Map<String, dynamic> settings) async {
+    final prefs = _prefs;
+    if (prefs == null) return;
+    await flushPendingWrites();
+    for (final MapEntry(:key, value: isValid) in _portable.entries) {
+      final value = settings[key];
+      if (prefs.containsKey(key) || !isValid(value)) continue;
+      _pendingWrites[key] = _PendingPrefWrite.value(value as Object);
+    }
+    await flushPendingWrites();
+    _loadPreferences();
+    notifyListeners();
   }
 
   // 设置翻页方式

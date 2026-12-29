@@ -8,8 +8,9 @@ plugins {
 }
 
 // Release signing: copy android/key.properties.example to android/key.properties
-// (git-ignored) and point it at your keystore. Without it, release builds fall
-// back to the debug key: fine for local testing, rejected by app stores.
+// (git-ignored) and point it at your keystore. Without it, release builds stop:
+// an app signed with the debug key could never be updated to a real release.
+// To try one locally anyway, set NYAN_ALLOW_DEBUG_SIGNING=true.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -57,6 +58,18 @@ android {
             signingConfig =
                 signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
+    }
+}
+
+gradle.taskGraph.whenReady {
+    val packagesRelease = allTasks.any {
+        it.project == project && it.name in setOf("packageRelease", "bundleRelease")
+    }
+    if (packagesRelease && keystoreProperties.isEmpty &&
+        System.getenv("NYAN_ALLOW_DEBUG_SIGNING") != "true") {
+        throw GradleException(
+            "No release key: create android/key.properties (see README), or set " +
+                "NYAN_ALLOW_DEBUG_SIGNING=true for a build that is only for testing.")
     }
 }
 

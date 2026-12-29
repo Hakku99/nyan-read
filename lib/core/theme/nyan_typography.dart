@@ -5,7 +5,7 @@ class NyanTypography {
 
   static const String uiFontFamily = 'Noto Sans SC';
   static const String readingSansFontFamily = 'Noto Sans SC';
-  static const String readingSerifFontFamily = 'Source Han Serif SC';
+  static const String readingSerifFontFamily = 'Noto Serif SC';
 
   /// Generic platform monospace for locators and other technical strings.
   static const String monoFontFamily = 'monospace';

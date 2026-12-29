@@ -9,14 +9,14 @@
 | `NotoSansSC-Regular.ttf`  | UI 正文（w400）      | Google Fonts / Noto CJK | SIL OFL 1.1 |
 | `NotoSansSC-Medium.ttf`   | UI 标签/按钮（w500） | Google Fonts / Noto CJK | SIL OFL 1.1 |
 | `NotoSansSC-SemiBold.ttf` | UI 标题（w600）      | Google Fonts / Noto CJK | SIL OFL 1.1 |
-| `SourceHanSerifSC-Regular.otf`  | 阅读 serif 正文（w400） | Adobe / 思源宋体 | SIL OFL 1.1 |
-| `SourceHanSerifSC-SemiBold.otf` | 阅读 serif 强调（w600） | Adobe / 思源宋体 | SIL OFL 1.1 |
+| `NotoSerifSC-Regular.otf`  | 阅读 serif 正文（w400） | Noto CJK | SIL OFL 1.1 |
+| `NotoSerifSC-SemiBold.otf` | 阅读 serif 强调（w600） | Noto CJK | SIL OFL 1.1 |
 
 子集覆盖 U+4E00–U+9FA5 全部汉字（简繁都在内）与常用标点，每个约 7–8 MB。更生僻的字回落到系统字体。
 
 ## 2. 重新生成子集
 
-Source Han Serif 的完整字体（每个约 24 MB）不入 Git。需要重新生成时，从 <https://github.com/adobe-fonts/source-han-serif/tree/release/OTF/SimplifiedChinese> 下载**原始文件**（用 Raw / Download 按钮；直接保存网页会得到 HTML），放到本目录后运行：
+Noto Serif SC 的完整字体（每个约 12 MB）不入 Git。它与思源宋体字形相同，但版权声明没有保留字体名；思源宋体保留了 "Source"，裁剪版不能再用这个名字，所以不要换回去。需要重新生成时，从 <https://github.com/notofonts/noto-cjk/tree/main/Serif/SubsetOTF/SC> 下载**原始文件**（用 Raw / Download 按钮；直接保存网页会得到 HTML），放到本目录后运行：
 
 ```bash
 pip install fonttools brotli zopfli

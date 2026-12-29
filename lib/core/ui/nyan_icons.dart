@@ -170,6 +170,7 @@ class NyanIcons {
   static const IconData lockFilled = PhosphorIconsFill.lockSimple;
   // Regular stroke fingerprint — spec `ph ph-fingerprint` (not fill).
   static const IconData fingerprint = PhosphorIconsRegular.fingerprint;
+  static const IconData shield = PhosphorIconsRegular.shieldCheck;
   static const IconData shieldCheckFilled = PhosphorIconsFill.shieldCheck;
   static const IconData warningCircleFilled = PhosphorIconsFill.warningCircle;
   // backspace is already defined above (shared with text-editing contexts).

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/nyan_spacing.dart';
 import 'nyan_overlay_style.dart';
+import 'nyan_primary_button.dart';
 
 class NyanProgressDialog extends StatelessWidget {
   const NyanProgressDialog({
@@ -9,11 +10,17 @@ class NyanProgressDialog extends StatelessWidget {
     required this.title,
     required this.description,
     this.icon,
+    this.cancelLabel,
+    this.onCancel,
   });
 
   final String title;
   final String description;
   final IconData? icon;
+
+  /// Shows a button to stop the work; null [onCancel] disables it.
+  final String? cancelLabel;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +79,15 @@ class NyanProgressDialog extends StatelessWidget {
                     color: palette.secondary,
                   ),
                 ),
+                if (cancelLabel != null) ...[
+                  const SizedBox(height: NyanSpacing.space12),
+                  NyanPrimaryButton(
+                    label: cancelLabel!,
+                    onPressed: onCancel,
+                    variant: NyanPrimaryButtonVariant.ghost,
+                    size: NyanPrimaryButtonSize.compact,
+                  ),
+                ],
               ],
             ),
           ),

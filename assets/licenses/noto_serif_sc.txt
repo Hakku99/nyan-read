@@ -1,8 +1,9 @@
-Source Han Serif SC (font)
+Noto Serif SC (font)
 
-Copyright 2017-2022 Adobe (http://www.adobe.com/), with Reserved Font
-Name 'Source'. Source is a trademark of Adobe in the United States
-and/or other countries.
+Copyright 2017-2024 Adobe (http://www.adobe.com/).
+Noto is a trademark of Google Inc.
+
+Bundled as a subset, made with scripts/subset_fonts.py.
 
 This Font Software is licensed under the SIL Open Font License,
 Version 1.1.

@@ -29,7 +29,7 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 | `bookmark` / `notes` | Browse & jump-to for bookmarks, highlights and notes |
 | `privacy` | PIN / biometric gate for the private shelf |
 | `settings` | App & reading preferences UI |
-| `admin` | Debug panel, feature-flag toggles |
+| `admin` | Debug panel, feature-flag toggles (debug builds only) |
 | `ads` / `tts` | Placeholder / stub modules (feature-flagged, not shipped) |
 
 ## 3. Service Layer (`lib/core/services/`)
@@ -37,7 +37,7 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 | Service | Role |
 |---|---|
 | `DatabaseService` | Single SQLite entry point (`nyan_read.db`, schema v10); self-heal + cold-backup restore path |
-| `BackupRecoveryService` | `VACUUM INTO` cold backups on app pause (max 3), cleanup in isolate |
+| `BackupRecoveryService` | `VACUUM INTO` cold backups on app pause (max 3), cleanup in isolate; the exported backup (progress, notes, chosen covers, TXT encodings, reading settings), and finding its books again in a folder the user picks, by content signature only |
 | `SignatureBackfillService` | Backfills `content_signature` for legacy rows after startup |
 | `ReaderPreferencesService` | Reader UI prefs via SharedPreferences, 300ms debounced writes |
 | `BookshelfPreferencesService` | Shelf sort/view prefs |

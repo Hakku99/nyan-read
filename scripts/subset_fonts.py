@@ -43,12 +43,12 @@ TARGETS = [
     FontTarget(FONTS_DIR / "NotoSansSC-Medium.ttf", "NotoSansSC-Medium.ttf"),
     FontTarget(FONTS_DIR / "NotoSansSC-SemiBold.ttf", "NotoSansSC-SemiBold.ttf"),
     FontTarget(
-        FONTS_DIR / "SourceHanSerifSC-Regular.otf",
-        "SourceHanSerifSC-Regular.otf",
+        FONTS_DIR / "NotoSerifSC-Regular.otf",
+        "NotoSerifSC-Regular.otf",
     ),
     FontTarget(
-        FONTS_DIR / "SourceHanSerifSC-SemiBold.otf",
-        "SourceHanSerifSC-SemiBold.otf",
+        FONTS_DIR / "NotoSerifSC-SemiBold.otf",
+        "NotoSerifSC-SemiBold.otf",
     ),
 ]
 
