@@ -297,16 +297,10 @@ Future<EpubParseResult> computeEpubParseResultForPackage(
                 ? ReaderLink(url: href)
                 : null;
           }
-          final String target;
-          final String? anchor;
-          try {
-            final resolved = resolveHref(format.chapterDir, href);
-            // "#note" alone stays in the same file.
-            target = href.startsWith('#') ? format.path : resolved.path;
-            anchor = resolved.anchor;
-          } on ArgumentError {
-            return null; // Broken percent-encoding.
-          }
+          final resolved = resolveHref(format.chapterDir, href);
+          // "#note" alone stays in the same file.
+          final target = href.startsWith('#') ? format.path : resolved.path;
+          final anchor = resolved.anchor;
           final start = fileStart[target];
           if (start == null || start >= paragraphCount) return null;
           final offset = fileAnchors[target]?[anchor];
@@ -354,12 +348,8 @@ EpubStylesheet _chapterStylesheet(Archive archive, String html,
     final tag = link.group(0)!;
     final href = _hrefAttribute.firstMatch(tag)?.group(1);
     if (href == null || !tag.toLowerCase().contains('stylesheet')) continue;
-    try {
-      final path = resolveHref(chapterDir, href).path;
-      sheet.addCss(cache[path] ??= readZipText(archive, path) ?? '');
-    } on ArgumentError {
-      continue; // Broken percent-encoding: unstyled is still readable.
-    }
+    final path = resolveHref(chapterDir, href).path;
+    sheet.addCss(cache[path] ??= readZipText(archive, path) ?? '');
   }
   for (final style in _styleElement.allMatches(html)) {
     sheet.addCss(style.group(1)!);
@@ -973,14 +963,13 @@ String _resolveImagePath(String chapterDir, String rawSrc) {
     return '';
   }
   try {
-    // Strip literal suffixes before decoding so encoded # and ? can be part
-    // of the ZIP entry name.
-    return resolveHref(href.startsWith('/') ? '' : chapterDir, href).path;
-  } on ArgumentError {
-    return '';
-  } on FormatException {
-    return '';
+    Uri.decodeComponent(href);
+  } catch (_) {
+    return ''; // Broken percent-encoding: an empty image slot.
   }
+  // Strip literal suffixes before decoding so encoded # and ? can be part
+  // of the ZIP entry name.
+  return resolveHref(href.startsWith('/') ? '' : chapterDir, href).path;
 }
 
 Map<String, String?> _uniqueFoldedPaths(Archive archive) {

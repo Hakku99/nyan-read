@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nyan_read/core/services/language_manager.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/services/database_service.dart';
 import '../../core/services/reader_preferences_service.dart';
@@ -21,6 +19,7 @@ import '../../core/theme/theme_presets.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_theme_context.dart';
+import '../../core/utils/export_file_sheet.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../bookshelf/bookshelf_view_model_provider.dart';
 import '../privacy/privacy_lock_service.dart';
@@ -94,7 +93,14 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
     final exportFilePath = await backupService.exportGlobalUserData();
     if (context.mounted) _closeDialog(context);
     if (!context.mounted) return;
-    await _showExportSheet(context, exportFilePath, loc);
+    await showExportFileSheet(
+      context,
+      path: exportFilePath,
+      fileName: 'nyan_read_export.json',
+      mimeType: 'application/json',
+      title: loc.exportData,
+      subtitle: loc.exportDataSheetSubtitle,
+    );
   } catch (e) {
     if (context.mounted) {
       _closeDialog(context);
@@ -104,66 +110,27 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
   }
 }
 
-Future<void> _showExportSheet(
-  BuildContext context,
-  String exportFilePath,
-  AppLocalizations loc,
-) async {
-  await showNyanOptionSheet<String>(
-    context: context,
-    title: loc.exportData,
-    subtitle: loc.exportDataSheetSubtitle,
-    isActionSheet: true,
-    options: [
-      NyanOptionItem(
-        value: 'save',
-        label: loc.saveToDevice,
-        hint: loc.saveToDeviceSubtitle,
-        icon: NyanIcons.download,
-        action: () => unawaited(_saveToDevice(context, exportFilePath, loc)),
-      ),
-      NyanOptionItem(
-        value: 'share',
-        label: loc.shareVia,
-        hint: loc.shareViaSubtitle,
-        icon: NyanIcons.share,
-        action: () => unawaited(_shareFile(exportFilePath)),
-      ),
-    ],
-  );
-}
-
-Future<void> _saveToDevice(
-  BuildContext context,
-  String exportFilePath,
-  AppLocalizations loc,
-) async {
-  final file = File(exportFilePath);
+Future<void> _handleExportLog(BuildContext context, WidgetRef ref) async {
+  final loc = AppLocalizations.of(context)!;
   try {
-    final savedPath = await FilePicker.platform.saveFile(
-      dialogTitle: loc.saveToDevice,
-      fileName: 'nyan_read_export.json',
-      bytes: await file.readAsBytes(),
+    final path = await ref
+        .read(diagnosticLogRpProvider)
+        .export(details: 'Nyan Read $_kAppVersion');
+    if (!context.mounted) return;
+    await showExportFileSheet(
+      context,
+      path: path,
+      fileName: 'nyan_read_log.txt',
+      mimeType: 'text/plain',
+      title: loc.diagnosticLog,
+      subtitle: loc.diagnosticLogDestination,
     );
-    if (savedPath != null && context.mounted) {
-      SnackBarUtils.show(context, loc.exportSaved, tone: NyanSnackTone.success);
-    }
-  } finally {
-    // The saved copy is independent; don't leave plaintext notes in cache.
-    // Dismissed/shared exports are removed by the next-launch scavenger.
-    try {
-      await file.delete();
-    } catch (e) {
-      debugPrint('Export temp cleanup failed: ${e.runtimeType}');
-    }
+  } catch (e) {
+    debugPrint('Log export failed: ${e.runtimeType}');
+    if (!context.mounted) return;
+    SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+        tone: NyanSnackTone.error);
   }
-}
-
-Future<void> _shareFile(String exportFilePath) async {
-  final xFile = XFile(exportFilePath, mimeType: 'application/json');
-  await SharePlus.instance.share(
-    ShareParams(files: [xFile], subject: 'Nyan Read Export'),
-  );
 }
 
 // ── Import flow ───────────────────────────────────────────────────────────────
@@ -358,6 +325,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                               ),
                             ),
                             NyanListRow(
+                              leadingIcon: NyanIcons.phone,
+                              title: loc.immersiveReading,
+                              subtitle: loc.immersiveReadingSubtitle,
+                              trailing: NyanSwitch(
+                                value: readerPrefs.immersive,
+                                onChanged: readerPrefs.setImmersive,
+                              ),
+                            ),
+                            // iOS and desktop keep the volume keys to
+                            // themselves.
+                            if (defaultTargetPlatform == TargetPlatform.android)
+                              NyanListRow(
+                                leadingIcon: NyanIcons.pageTurnVertical,
+                                title: loc.volumeKeyPageTurn,
+                                subtitle: loc.volumeKeyPageTurnSubtitle,
+                                trailing: NyanSwitch(
+                                  value: readerPrefs.volumeKeysTurnPages,
+                                  onChanged: readerPrefs.setVolumeKeysTurnPages,
+                                ),
+                              ),
+                            NyanListRow(
                               leadingIcon: NyanIcons.bell,
                               title: loc.readingReminder,
                               subtitle: loc.readingReminderSubtitle,
@@ -462,6 +450,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       withLeadingDot: true,
                     ),
                     _AboutCard(),
+                    const SizedBox(height: NyanSpacing.space12),
+                    NyanRowGroup(
+                      children: [
+                        NyanListRow(
+                          leadingIcon: NyanIcons.info,
+                          title: loc.license,
+                          subtitle: loc.licenseSubtitle,
+                          showChevron: true,
+                          onTap: () => showLicensePage(
+                            context: context,
+                            applicationName: 'Nyan Read',
+                            applicationVersion: _kAppVersion,
+                            applicationLegalese: loc.licenseLegalese,
+                          ),
+                        ),
+                        NyanListRow(
+                          leadingIcon: NyanIcons.bug,
+                          title: loc.diagnosticLog,
+                          subtitle: loc.diagnosticLogSubtitle,
+                          showChevron: true,
+                          onTap: () => _handleExportLog(context, ref),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

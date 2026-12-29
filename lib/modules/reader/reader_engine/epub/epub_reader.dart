@@ -221,7 +221,7 @@ class EpubReaderEngine
       if (parseResult.missingResourcePaths.isNotEmpty) {
         debugPrint(
           '--- [EpubReaderEngine] Auto-healed missing EPUB resources: '
-          '${parseResult.missingResourcePaths.join(', ')} ---',
+          '${parseResult.missingResourcePaths.length} ---',
         );
       }
 

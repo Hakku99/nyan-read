@@ -14,6 +14,9 @@ import '../../../../core/utils/snackbar_utils.dart';
 import '../../reader_engine/reader_engine.dart';
 import 'reader_settings_common.dart';
 
+String txtEncodingLabel(TxtEncoding encoding, AppLocalizations loc) =>
+    encoding == TxtEncoding.auto ? loc.txtEncodingAuto : encoding.label;
+
 /// Typography controls (Text tab).
 ///
 /// Layout per spec `reader.jsx` `TextPanel`:
@@ -32,6 +35,8 @@ class ReaderSettingsTextPanel extends StatelessWidget {
     required this.onSetLineHeight,
     required this.preferences,
     required this.loc,
+    this.bookId = '',
+    this.onPickTxtEncoding,
     this.denseLayout = false,
   });
 
@@ -46,6 +51,10 @@ class ReaderSettingsTextPanel extends StatelessWidget {
   /// rebuilds this panel when a layout option changes.
   final ReaderPreferencesService preferences;
   final AppLocalizations loc;
+  final String bookId;
+
+  /// Set for TXT books only.
+  final VoidCallback? onPickTxtEncoding;
   final bool denseLayout;
 
   // Spec line-height presets (reader.jsx TextPanel): 1.45 / 1.75 / 2.05.
@@ -277,6 +286,20 @@ class ReaderSettingsTextPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (onPickTxtEncoding case final onPick?) ...[
+          SizedBox(height: gap),
+          ReaderSettingsKnob(
+            label: loc.txtEncoding,
+            hint: loc.txtEncodingHint,
+            child: _pills([
+              (
+                label: txtEncodingLabel(preferences.txtEncodingFor(bookId), loc),
+                selected: false,
+                onPressed: onPick,
+              ),
+            ]),
+          ),
+        ],
       ],
     );
   }

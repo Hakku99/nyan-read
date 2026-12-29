@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/services/database_service.dart';
@@ -15,6 +16,7 @@ import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller_provider.dart';
+import 'package:nyan_read/modules/reader/reader_engine/page_turn_request.dart';
 import 'package:nyan_read/modules/reader/reader_page.dart';
 import 'package:nyan_read/modules/reader/widgets/one_paper_dock.dart';
 import 'package:nyan_read/modules/reader/widgets/reader_brightness_popover.dart';
@@ -41,14 +43,25 @@ class _CanvasController extends MockReaderController {
   Color get backgroundColor => canvas;
 }
 
+class _TurnCounter extends MockReaderController {
+  final turns = <String>[];
+  @override
+  Future<void> nextPage({PageTurnRequest? request}) async => turns.add('next');
+  @override
+  Future<void> previousPage({PageTurnRequest? request}) async =>
+      turns.add('previous');
+}
+
 void main() {
   Future<void> openReader(WidgetTester tester,
-      {Color canvas = Colors.white}) async {
+      {Color canvas = Colors.white,
+      Map<String, Object> settings = const {},
+      ReaderController? controller}) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(settings);
     final prefs = ReaderPreferencesService();
     await prefs.initialize();
     final themeManager = MockThemeManager();
@@ -64,7 +77,8 @@ void main() {
         privacyScreenRpProvider
             .overrideWithValue(PrivacyScreenService(nativeEnabled: false)),
         readerControllerRpProvider
-            .overrideWith((ref, args) => _CanvasController(canvas)),
+            .overrideWith(
+                (ref, args) => controller ?? _CanvasController(canvas)),
       ],
       child: MaterialApp(
         navigatorKey: navKey,
@@ -150,5 +164,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReaderPage), findsOneWidget);
     expect(popoverVisible(), isFalse);
+  });
+
+  testWidgets('volume keys turn pages only when asked to', (tester) async {
+    final off = _TurnCounter();
+    await openReader(tester, controller: off);
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown),
+        isFalse);
+    expect(off.turns, isEmpty);
+  });
+
+  testWidgets('volume down is forward; an open sheet gives the keys back',
+      (tester) async {
+    final controller = _TurnCounter();
+    await openReader(tester,
+        controller: controller,
+        settings: {'reader_volume_keys_turn_pages': true});
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown),
+        isTrue);
+    await tester.pumpAndSettle();
+    // Turns are spaced by a real clock.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 250)));
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeUp), isTrue);
+    await tester.pumpAndSettle();
+    expect(controller.turns, ['next', 'previous']);
+
+    tester
+        .widget<DockFooter>(find.byType(DockFooter))
+        .onAction(DockAction.settings);
+    await tester.pumpAndSettle();
+    expect(sheetOpen(tester), isTrue);
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown),
+        isFalse);
+    expect(controller.turns, hasLength(2));
   });
 }

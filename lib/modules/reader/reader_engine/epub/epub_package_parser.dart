@@ -350,7 +350,13 @@ List<EpubTocEntry> _parseNavPoints(XmlElement parent, String ncxDir) {
     href = href.substring(0, hash);
     if (anchor.isEmpty) anchor = null;
   }
-  href = Uri.decodeComponent(href);
+  try {
+    href = Uri.decodeComponent(href);
+  } catch (_) {
+    // Not percent-encoded after all ("100%.xhtml"), or encoded in a legacy
+    // charset: the name as written is the best guess, and one odd name must
+    // not keep the whole book from opening.
+  }
 
   // Resolve against baseDir with ../ handling.
   final segments = <String>[

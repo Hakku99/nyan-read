@@ -2,6 +2,7 @@ enum ReaderErrorType {
   fileNotFound,
   unsupportedFormat,
   parseFailed,
+  passwordRequired,
   unknown,
 }
 

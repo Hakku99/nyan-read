@@ -13,6 +13,7 @@ import '../../../core/utils/lifecycle_registry.dart';
 import 'brightness_controller.dart';
 import '../reader_engine/epub/epub_reader.dart';
 import '../reader_engine/pdf/pdf_reader.dart';
+import '../reader_engine/pdf/pdfium_document.dart' show PdfPasswordRequired;
 import '../reader_engine/reader_engine.dart';
 import '../reader_engine/text_search.dart';
 import '../reader_engine/page_turn_request.dart';
@@ -47,7 +48,10 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     Brightness appBrightness = Brightness.light,
   })  : _readerPreferencesService = readerPreferencesService,
         _databaseService = databaseService {
-    engine = ReaderEngineFactory.create(book);
+    engine = ReaderEngineFactory.create(
+      book,
+      txtEncoding: readerPreferencesService.txtEncodingFor(book.id),
+    );
     WidgetsBinding.instance.addObserver(this);
 
     settingsManager = ReaderSettingsManager(
@@ -127,6 +131,8 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
 
       if (!await BookSourceAccess.isAvailable(book)) {
+        debugPrint(
+            'Book source unavailable (${book.format}, ${book.sourceType})');
         _errorState = ReaderErrorState(
           type: ReaderErrorType.fileNotFound,
           userMessage: BookSourceAccess.unavailableMessage,
@@ -172,6 +178,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
         await _setPdfOpenError(reader.documentError!);
         return;
       }
+      debugPrint('Book failed to open (${book.format}): $e\n$stack');
       ReaderErrorType type = ReaderErrorType.unknown;
       final errorStr = e.toString().toLowerCase();
 
@@ -216,12 +223,24 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     _errorState = ReaderErrorState(
       type: isMissing
           ? ReaderErrorType.fileNotFound
-          : ReaderErrorType.parseFailed,
+          : error is PdfPasswordRequired
+              ? ReaderErrorType.passwordRequired
+              : ReaderErrorType.parseFailed,
       userMessage: isMissing ? BookSourceAccess.unavailableMessage : null,
       technicalMessage: describePdfOpenError(error),
     );
     _renderEpoch++;
     notifyListeners();
+  }
+
+  /// Opens a locked PDF with [password]; false when that is not its password.
+  Future<bool> unlockPdf(String password) async {
+    final reader = engine;
+    if (reader is! PdfReaderEngine || !await reader.unlock(password)) {
+      return false;
+    }
+    retry();
+    return true;
   }
 
   Future<void> _loadPdfChapters() async {

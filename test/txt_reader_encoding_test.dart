@@ -9,6 +9,7 @@ import 'dart:typed_data';
 
 import 'package:fast_gbk/fast_gbk.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/modules/reader/reader_engine/txt/txt_reader.dart';
 
 const _cjkSample = '第一章 起点\n她说：“你好，世界。”\n第二章 终点\n完。\n';
@@ -106,6 +107,38 @@ void main() {
       final whole = _utf16Bytes(_cjkSample, endian: Endian.little);
       final truncated = Uint8List.fromList([...whole, 0x4E]);
       expect(decodeTxtBytesForParse(truncated), _cjkSample);
+    });
+  });
+
+  group('an encoding picked by hand', () {
+    test('reads each supported encoding', () {
+      final cases = {
+        TxtEncoding.utf8: utf8.encode(_cjkSample),
+        TxtEncoding.gbk: gbk.encode(_cjkSample),
+        TxtEncoding.big5: [0xA4, 0xA4, 0xA4, 0xE5], // 中文
+        TxtEncoding.utf16le: _utf16Bytes(_cjkSample, endian: Endian.little),
+        TxtEncoding.utf16be:
+            _utf16Bytes(_cjkSample, endian: Endian.big, bom: false),
+        TxtEncoding.latin1: latin1.encode('caf\u00e9'),
+      };
+      cases.forEach((encoding, bytes) {
+        expect(
+            decodeTxtBytesForParse(Uint8List.fromList(bytes), encoding),
+            switch (encoding) {
+              TxtEncoding.big5 => '中文',
+              TxtEncoding.latin1 => 'caf\u00e9',
+              _ => _cjkSample,
+            },
+            reason: encoding.name);
+      });
+    });
+
+    test('never fails, and keeps the lines where they are', () {
+      final bytes = Uint8List.fromList(gbk.encode(_cjkSample));
+      for (final encoding in [TxtEncoding.utf8, TxtEncoding.big5]) {
+        expect(decodeTxtBytesForParse(bytes, encoding).split('\n'),
+            hasLength(_cjkSample.split('\n').length));
+      }
     });
   });
 }

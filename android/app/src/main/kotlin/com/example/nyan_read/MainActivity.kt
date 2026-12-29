@@ -9,7 +9,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.view.KeyEvent
+import android.view.View
 import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragment
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -101,6 +104,18 @@ class MainActivity : FlutterFragmentActivity() {
             "text/plain" -> ".txt"
             else -> ""
         }
+    }
+
+    /// Android hands a key to the focused view only, and nothing focuses the
+    /// Flutter view until a text field does. The reader decides in Dart whether
+    /// a volume key turns the page; a key it does not take comes back here and
+    /// changes the volume as usual.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (currentFocus == null && (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
+                event.keyCode == KeyEvent.KEYCODE_VOLUME_UP)) {
+            findViewById<View>(FlutterFragment.FLUTTER_VIEW_ID)?.requestFocus()
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onDestroy() {

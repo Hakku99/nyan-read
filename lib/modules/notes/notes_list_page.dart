@@ -10,10 +10,12 @@ import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_theme_context.dart';
+import '../../core/utils/export_file_sheet.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../reader/widgets/highlight_note_dialog.dart';
 import 'annotations_load_error.dart';
 import 'book_annotations_provider.dart';
+import 'notes_export.dart';
 
 /// Page to view all highlights and notes for a book
 class NotesListPage extends ConsumerStatefulWidget {
@@ -155,6 +157,60 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
     );
   }
 
+  String _placeOf(Highlight highlight) {
+    final place = highlight.paragraphIndex + 1;
+    return widget.isPdf ? _loc.pdfPageStart(place) : _loc.paragraphIndex(place);
+  }
+
+  Future<void> _export() async {
+    final loc = _loc;
+    final format = await showNyanOptionSheet<NotesFormat>(
+      context: context,
+      title: loc.exportNotes,
+      subtitle: loc.exportNotesSubtitle,
+      options: [
+        NyanOptionItem(
+          value: NotesFormat.markdown,
+          label: loc.exportNotesMarkdown,
+          hint: loc.exportNotesMarkdownHint,
+          icon: NyanIcons.editNote,
+        ),
+        NyanOptionItem(
+          value: NotesFormat.text,
+          label: loc.exportNotesText,
+          hint: loc.exportNotesTextHint,
+          icon: NyanIcons.file,
+        ),
+      ],
+    );
+    if (format == null || !mounted) return;
+    try {
+      final path = await ref.read(bookAnnotationsRpProvider).writeExport(
+            notesFileName(widget.bookTitle, format),
+            formatNotes(
+              bookTitle: widget.bookTitle,
+              highlights: _highlights,
+              format: format,
+              noteLabel: loc.exportNoteLabel,
+              placeOf: _placeOf,
+            ),
+          );
+      if (!mounted) return;
+      await showExportFileSheet(
+        context,
+        path: path,
+        mimeType: format.mimeType,
+        title: loc.exportNotes,
+        subtitle: loc.exportNotesDestination,
+      );
+    } catch (e) {
+      debugPrint('[NotesListPage] Export failed: ${e.runtimeType}');
+      if (!mounted) return;
+      SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+          tone: NyanSnackTone.error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
@@ -217,6 +273,14 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
                     padding: EdgeInsets.zero,
                   ),
                 ),
+                actions: [
+                  if (_highlights.isNotEmpty)
+                    IconButton(
+                      onPressed: _export,
+                      icon: const Icon(NyanIcons.exportData),
+                      tooltip: loc.exportNotes,
+                    ),
+                ],
               ),
               Expanded(child: _buildBody()),
             ],
@@ -550,9 +614,6 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
   Widget _buildHighlightCard(Highlight highlight, int index) {
     final note = highlight.note?.trim();
     final excerpt = highlight.selectedText.trim();
-    final place = highlight.paragraphIndex + 1;
-    final meta =
-        widget.isPdf ? _loc.pdfPageStart(place) : _loc.paragraphIndex(place);
 
     return Dismissible(
       key: Key(highlight.id),
@@ -570,7 +631,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
         excerpt: excerpt,
         note: note,
         noteTagLabel: _loc.noteTagLabel,
-        meta: meta,
+        meta: _placeOf(highlight),
         highlightColor: _parseColor(highlight.colorCode),
         onTap: widget.onJumpToHighlight == null
             ? null

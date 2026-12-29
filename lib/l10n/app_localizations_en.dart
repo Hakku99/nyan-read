@@ -1173,7 +1173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveToDevice => 'Save to Device';
 
   @override
-  String get saveToDeviceSubtitle => 'Store a JSON backup in your Files';
+  String get saveToDeviceSubtitle => 'Store it in a folder you choose';
 
   @override
   String get shareVia => 'Share...';
@@ -1511,4 +1511,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextChapter => 'Next chapter';
+
+  @override
+  String get failedToLoadShelf => 'Couldn\'t open your bookshelf';
+
+  @override
+  String get deleteBooksWithFilesBody =>
+      'Their reading progress, bookmarks, notes and the files on this device are removed too.';
+
+  @override
+  String importSomeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be imported.',
+      one: '$count file could not be imported.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryFolderTruncated =>
+      'The folder is too large or too deep, so only part of it was scanned. Add its subfolders separately.';
+
+  @override
+  String get libraryFolderUnreadable =>
+      'The folder can\'t be read. It may have been moved, or access has expired. Add it again to restore it.';
+
+  @override
+  String get libraryRescanNothingNew => 'No new books in your library folders';
+
+  @override
+  String get rescanLibraryFolders => 'Rescan library folders';
+
+  @override
+  String rescanLibraryFoldersSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add new books from your $count folders',
+      one: 'Add new books from your $count folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get immersiveReading => 'Full-screen Reading';
+
+  @override
+  String get immersiveReadingSubtitle =>
+      'Hides the system bars until you tap the page';
+
+  @override
+  String get volumeKeyPageTurn => 'Volume Keys Turn Pages';
+
+  @override
+  String get volumeKeyPageTurnSubtitle =>
+      'Volume down goes forward, volume up goes back';
+
+  @override
+  String get exportNotes => 'Export Notes';
+
+  @override
+  String get exportNotesSubtitle => 'Highlights and notes, in book order';
+
+  @override
+  String get exportNotesMarkdown => 'Markdown';
+
+  @override
+  String get exportNotesMarkdownHint => 'For Obsidian, Notion and similar apps';
+
+  @override
+  String get exportNotesText => 'Plain text';
+
+  @override
+  String get exportNotesTextHint => 'Opens anywhere';
+
+  @override
+  String get exportNotesDestination => 'Choose where the notes go';
+
+  @override
+  String get txtEncoding => 'Text Encoding';
+
+  @override
+  String get txtEncodingHint => 'Change this if the text looks garbled';
+
+  @override
+  String get txtEncodingAuto => 'Detect automatically';
+
+  @override
+  String get pdfPasswordTitle => 'This PDF is locked';
+
+  @override
+  String get pdfPasswordBody =>
+      'Enter its password to read it. The password is not saved.';
+
+  @override
+  String get pdfPasswordEnter => 'Enter password';
+
+  @override
+  String get pdfPasswordWrong => 'That password doesn\'t open this PDF.';
+
+  @override
+  String get exportNoteLabel => 'Note:';
+
+  @override
+  String get libraryFolderSomeUnreadable =>
+      'Some library folders can\'t be read. Add them again to restore them.';
+
+  @override
+  String get license => 'License';
+
+  @override
+  String get licenseSubtitle =>
+      'Free for noncommercial use · fonts and packages';
+
+  @override
+  String get licenseLegalese =>
+      'Copyright 2026 Hakku99. Free for noncommercial use under PolyForm Noncommercial 1.0.0; commercial use needs permission.';
+
+  @override
+  String get diagnosticLog => 'Export Diagnostic Log';
+
+  @override
+  String get diagnosticLogSubtitle =>
+      'The last 3 days, kept on this device only';
+
+  @override
+  String get diagnosticLogDestination =>
+      'A text file you can read before sending it. Book titles, file paths and book text are left out.';
 }

@@ -46,7 +46,11 @@ class ReaderErrorView extends StatefulWidget {
     required this.errorState,
     required this.onBack,
     this.onRetry,
+    this.action,
   });
+
+  /// What can fix this error, e.g. entering a password.
+  final ({String label, IconData icon, VoidCallback onPressed})? action;
 
   @override
   State<ReaderErrorView> createState() => _ReaderErrorViewState();
@@ -70,6 +74,13 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
           getBody: (l) => l.errorParseFailedBody,
           showRetry: true,
           showTechDetails: true,
+        ),
+      ReaderErrorType.passwordRequired => _ErrorMeta(
+          icon: NyanIcons.lock,
+          getTitle: (l) => l.pdfPasswordTitle,
+          getBody: (l) => l.pdfPasswordBody,
+          showRetry: false,
+          showTechDetails: false,
         ),
       ReaderErrorType.unsupportedFormat => _ErrorMeta(
           icon: NyanIcons.fileDashed,
@@ -216,7 +227,14 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
                 icon: const Icon(NyanIcons.back),
                 variant: NyanPrimaryButtonVariant.ghost,
               ),
-              if (meta.showRetry && widget.onRetry != null)
+              if (widget.action case final action?)
+                NyanPrimaryButton(
+                  label: action.label,
+                  onPressed: action.onPressed,
+                  icon: Icon(action.icon),
+                  variant: NyanPrimaryButtonVariant.primary,
+                )
+              else if (meta.showRetry && widget.onRetry != null)
                 NyanPrimaryButton(
                   label: loc.retry,
                   onPressed: widget.onRetry,

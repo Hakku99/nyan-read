@@ -227,6 +227,8 @@ class MockReaderController extends ChangeNotifier
   @override
   Future<void> retry() async {}
   @override
+  Future<bool> unlockPdf(String password) async => false;
+  @override
   Future<void> updateHighlight(String id,
       {String? colorCode, String? note}) async {}
   @override

@@ -18,6 +18,7 @@ import '../text_search.dart';
 import 'pdf_page_overlay.dart';
 import 'pdf_position.dart';
 import 'pdf_text_source.dart';
+import 'pdfium_document.dart';
 
 /// Log/report-safe summary of a PDF open failure: type and platform code only.
 /// Platform and file-system messages can embed the source path (§2.2.4).
@@ -74,10 +75,18 @@ class PdfReaderEngine
     lineHeight: 1.5,
   );
 
-  PdfReaderEngine(this.book, {PdfTextOpener openText = openPdfTextSource})
-      : _openText = openText;
+  PdfReaderEngine(
+    this.book, {
+    PdfTextOpener openText = openPdfTextSource,
+    PdfiumOpener openPdfium = openPdfiumDocument,
+  })  : _openText = openText,
+        _openPdfium = openPdfium;
 
   final PdfTextOpener _openText;
+  final PdfiumOpener _openPdfium;
+
+  /// Set once [unlock] succeeded; the next [initialize] shows it.
+  PdfiumDocument? _unlocked;
   String? _sourcePath;
 
   /// Opens after the pages do; null without one (or before the document).
@@ -115,6 +124,8 @@ class PdfReaderEngine
   String? getParagraphText(int paragraphIndex) => _pageTexts[paragraphIndex];
 
   Future<PdfTextSource?> _openTextSource() async {
+    final document = _document;
+    if (document is PdfiumDocument) return document.text;
     try {
       return await _openText(_sourcePath!);
     } catch (error) {
@@ -285,7 +296,32 @@ class PdfReaderEngine
     );
   }
 
+  /// Tries [password] on a document whose [documentError] is
+  /// [PdfPasswordRequired]. True when it opened: [initialize] then shows it.
+  Future<bool> unlock(String password) async {
+    final path = _sourcePath;
+    if (path == null || _disposed) return false;
+    try {
+      final document = await _openPdfium(path, password: password);
+      if (document == null) return false;
+      if (_disposed) {
+        await document.close();
+        return false;
+      }
+      _unlocked = document;
+      return true;
+    } on PdfPasswordRequired {
+      return false;
+    } catch (error) {
+      debugPrint('PDF unlock failed (${error.runtimeType}).');
+      return false;
+    }
+  }
+
   Future<PdfDocument> _preparePdfDocument() async {
+    // Still reads the source prepared by the failed attempt: keep that file.
+    final unlocked = _unlocked;
+    if (unlocked != null) return unlocked;
     // A retry replaces the failed attempt's temporary copy; drop the old one.
     final previousTemp = _temporaryPdfPath;
     if (previousTemp != null) {
@@ -295,7 +331,22 @@ class PdfReaderEngine
     final source = await BookSourceAccess.preparePdfCompatibleSource(book);
     _temporaryPdfPath = source.isTemporary ? source.path : null;
     _sourcePath = source.path;
-    return PdfDocument.openFile(source.path);
+    try {
+      return await PdfDocument.openFile(source.path);
+    } catch (error, stack) {
+      // pdfx does not say why it failed. PDFium does, and opens some files
+      // the system renderer refuses.
+      PdfiumDocument? document;
+      try {
+        document = await _openPdfium(source.path);
+      } on PdfPasswordRequired {
+        rethrow;
+      } catch (_) {
+        // Broken for PDFium too: the first error is the one to report.
+      }
+      if (document == null) Error.throwWithStackTrace(error, stack);
+      return document;
+    }
   }
 
   @override
@@ -635,9 +686,10 @@ class PdfReaderEngine
         await Future.wait(_pageWork);
       }
       await (await _textSource)?.close();
-      final document = _document;
-      if (document != null && !document.isClosed) {
-        await document.close();
+      // _unlocked differs from _document only when the reader closed between
+      // unlocking and showing it.
+      for (final document in {_document, _unlocked}) {
+        if (document != null && !document.isClosed) await document.close();
       }
     } catch (error, stack) {
       // The reader has exited; route cleanup failures to the application error

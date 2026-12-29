@@ -26,11 +26,18 @@ class BookshelfViewModel extends ChangeNotifier {
   List<Book> _publicBooks = [];
   List<Book> _privateBooks = [];
   bool _isLoading = true;
+  bool _hasLoaded = false;
   String? _error;
 
   List<Book> get publicBooks => _publicBooks;
   List<Book> get privateBooks => _privateBooks;
+
+  /// Only until the first successful read. A reload keeps the current books on
+  /// screen: swapping them for a spinner would throw away the scroll position.
   bool get isLoading => _isLoading;
+
+  /// The shelf has never been read successfully, so it must not look empty.
+  bool get loadFailed => !_hasLoaded && !_isLoading;
   String? get error => _error;
 
   int get publicCount => _publicBooks.length;
@@ -246,8 +253,10 @@ class BookshelfViewModel extends ChangeNotifier {
   // --- Actions ---
 
   Future<void> loadBooks() async {
-    _isLoading = true;
-    notifyListeners();
+    if (!_hasLoaded) {
+      _isLoading = true;
+      notifyListeners();
+    }
 
     try {
       final orderBy = _prefs.getOrderByClause();
@@ -261,6 +270,7 @@ class BookshelfViewModel extends ChangeNotifier {
       _publicBooks = results[0].map((e) => Book.fromMap(e)).toList();
       _privateBooks = results[1].map((e) => Book.fromMap(e)).toList();
       _rebuildVisibleBooks();
+      _hasLoaded = true;
       _error = null;
       if (!_orphanCopiesSwept) {
         _orphanCopiesSwept = true;
@@ -272,6 +282,7 @@ class BookshelfViewModel extends ChangeNotifier {
             [for (final b in _publicBooks.followedBy(_privateBooks)) b.coverPath]));
       }
     } catch (e) {
+      debugPrint('Shelf load failed (${e.runtimeType})');
       _error = e.toString();
     } finally {
       _isLoading = false;

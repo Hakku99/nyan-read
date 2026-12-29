@@ -61,6 +61,7 @@ ALTER TABLE books ADD COLUMN archived INTEGER DEFAULT 0; -- 1 = 归档，主书�
 
 - **导入**：`ImportBookSheet` 加"添加书库文件夹"行（Android-only）→ pick → scan → 复用现有逐文件导入循环（指纹去重、私密归属、toast 全部复用）；差异仅：跳过 `persistReadPermission`、sourceType 写 `androidTreeUri`。**全量自动导入**（已拍板），靠去重保证幂等；
 - **重扫**：文件夹管理页每行"重新扫描"→ 重跑 scan+import，只进新书；
+  2026-12-29 先落地为导入面板的"重新扫描书库文件夹"一行（管理页未做）：只扫当前书架上的书所属的文件夹，从 locator 取树 URI，不用系统授权表（两者写法可能不同，见 §10.1），也避免把私密文件夹的新书放到公开书架。已移出书架但文件仍在的书会重新导入；
 - **访问**：`BookSourceAccess` 三个 switch 各加一个 case 转发 `androidContentUri` 分支（`isUriReadable`/`copyUriToTempFile` 通吃 child URI）。
 
 ## 5. 书籍管理与书架防臃肿

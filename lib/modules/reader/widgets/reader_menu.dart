@@ -30,6 +30,7 @@ class ReaderMenu extends StatefulWidget {
     this.showSheetChrome = true,
     this.showHeader = true,
     this.bottomInsetOverride,
+    this.onPickTxtEncoding,
   });
 
   final ReaderController controller;
@@ -39,6 +40,9 @@ class ReaderMenu extends StatefulWidget {
   final bool showSheetChrome;
   final bool showHeader;
   final double? bottomInsetOverride;
+
+  /// Set for TXT books only.
+  final VoidCallback? onPickTxtEncoding;
 
   @override
   State<ReaderMenu> createState() => _ReaderMenuState();
@@ -274,6 +278,8 @@ class _ReaderMenuState extends State<ReaderMenu> {
           onSetFontSize: controller.setFontSize,
           onSetLineHeight: controller.setLineHeight,
           preferences: controller.settingsManager.preferences,
+          bookId: controller.book.id,
+          onPickTxtEncoding: widget.onPickTxtEncoding,
           loc: loc,
           denseLayout: denseLayout,
         );

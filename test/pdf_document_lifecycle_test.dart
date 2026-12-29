@@ -11,6 +11,8 @@ import 'package:nyan_read/core/services/database_service.dart';
 import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller.dart';
 import 'package:nyan_read/modules/reader/reader_engine/pdf/pdf_reader.dart';
+import 'package:nyan_read/modules/reader/reader_engine/pdf/pdf_text_source.dart';
+import 'package:nyan_read/modules/reader/reader_engine/pdf/pdfium_document.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
 import 'package:nyan_read/modules/reader/reader_error.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -80,6 +82,24 @@ class _PdfHarness {
 
   void finishOpen({int pagesCount = 25}) =>
       opened.complete({'id': 'lifecycle', 'pagesCount': pagesCount});
+}
+
+class _UnlockedPdf extends Fake implements PdfiumDocument {
+  @override
+  String get id => 'unlocked';
+  @override
+  int get pagesCount => 3;
+  @override
+  bool isClosed = false;
+  @override
+  PdfTextSource get text => _NoText();
+  @override
+  Future<void> close() async => isClosed = true;
+}
+
+class _NoText extends Fake implements PdfTextSource {
+  @override
+  Future<void> close() async {}
 }
 
 class _PdfTestDatabase extends Fake implements DatabaseService {
@@ -635,4 +655,52 @@ void main() {
       expect(harness.documentCloses, 1);
     });
   }
+
+  testWidgets('a locked PDF asks for its password and opens with it',
+      (tester) async {
+    final unlocked = _UnlockedPdf();
+    harness.failOpen = true;
+    engine = PdfReaderEngine(
+      Book(
+          id: 'locked',
+          title: '',
+          author: '',
+          filePath: 'locked.pdf',
+          format: 'pdf'),
+      openPdfium: (_, {password}) async => password == 'right'
+          ? unlocked
+          : throw const PdfPasswordRequired(),
+    );
+    await engine.initialize();
+    harness.finishOpen();
+    await _flushUntil(tester, () => engine.documentError != null);
+    expect(engine.documentError, isA<PdfPasswordRequired>());
+
+    expect(await engine.unlock('wrong'), isFalse);
+    expect(engine.documentError, isA<PdfPasswordRequired>());
+    expect(await engine.unlock('right'), isTrue);
+    await engine.initialize();
+    await _flushUntil(tester, () async {
+      await engine.documentLoadComplete;
+      return true;
+    });
+    expect(engine.documentError, isNull);
+
+    engine.dispose();
+    await _flushUntil(tester, () => unlocked.isClosed);
+  });
+
+  testWidgets('a file PDFium cannot open either keeps the first error',
+      (tester) async {
+    harness.failOpen = true;
+    engine = PdfReaderEngine(
+      Book(id: 'x', title: '', author: '', filePath: 'x.pdf', format: 'pdf'),
+      openPdfium: (_, {password}) async => throw StateError('broken'),
+    );
+    await engine.initialize();
+    harness.finishOpen();
+    await _flushUntil(tester, () => engine.documentError != null);
+    expect(engine.documentError, isA<PlatformException>());
+    engine.dispose();
+  });
 }

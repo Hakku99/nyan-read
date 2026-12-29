@@ -1,31 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/theme_presets.dart';
+import '../bookshelf/bookshelf_view_model_provider.dart';
 
-class SplashPage extends StatefulWidget {
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends ConsumerState<SplashPage> {
+  /// Services are ready before this page shows, so nothing is waited for: just
+  /// long enough for the picture to read as a greeting and not as a flicker.
+  static const _shown = Duration(milliseconds: 500);
+
   @override
   void initState() {
     super.initState();
-    debugPrint('--- [Splash] 页面 initState 开始 ---');
-
-    Future.delayed(const Duration(milliseconds: 2000), () {
-      debugPrint('--- [Splash] 2秒延时结束，检查 mounted 状态：$mounted ---');
-      if (mounted) {
-        debugPrint('--- [Splash] 准备执行 context.go ---');
-        context.go('/');
-        debugPrint('--- [Splash] context.go 执行完毕 ---');
-      }
+    // Creating the view model starts reading the shelf behind the splash.
+    ref.read(bookshelfViewModelRpProvider);
+    Future.delayed(_shown, () {
+      if (mounted) context.go('/');
     });
-
-    debugPrint('--- [Splash] 页面 initState 同步逻辑执行完毕 ---');
   }
 
   @override

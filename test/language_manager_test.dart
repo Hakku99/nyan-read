@@ -30,4 +30,21 @@ void main() {
         '繼續閱讀');
     expect(lookupAppLocalizations(const Locale('zh')).continueReading, '继续阅读');
   });
+
+  test('without a choice the app follows the system languages', () {
+    Locale match(List<Locale> system) => LanguageManager.matchSystem(system);
+    const hant = LanguageManager.traditionalChinese;
+    expect(match(const [Locale('zh', 'CN')]), const Locale('zh'));
+    expect(match(const [Locale('zh', 'TW')]), hant);
+    expect(
+        match(const [
+          Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'HK')
+        ]),
+        const Locale('zh'));
+    expect(match(const [hant]), hant);
+    expect(match(const [Locale('fr'), Locale('zh', 'HK')]), hant);
+    expect(match(const [Locale('en', 'GB'), Locale('zh')]), const Locale('en'));
+    expect(match(const [Locale('fr')]), const Locale('en'));
+  });
 }

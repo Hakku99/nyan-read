@@ -1105,7 +1105,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saveToDevice => '保存到设备';
 
   @override
-  String get saveToDeviceSubtitle => '将 JSON 备份存储到文件';
+  String get saveToDeviceSubtitle => '存储到你选择的文件夹';
 
   @override
   String get shareVia => '分享...';
@@ -1408,6 +1408,113 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get nextChapter => '下一章';
+
+  @override
+  String get failedToLoadShelf => '无法打开书架';
+
+  @override
+  String get deleteBooksWithFilesBody => '阅读进度、书签、笔记及设备上的源文件将一并删除。';
+
+  @override
+  String importSomeFailed(int count) {
+    return '有 $count 个文件未能导入。';
+  }
+
+  @override
+  String get libraryFolderTruncated => '文件夹太大或层级太深，只扫描了一部分，其余请按子文件夹分别添加。';
+
+  @override
+  String get libraryFolderUnreadable => '无法读取该文件夹，可能已被移动或授权已失效，请重新添加。';
+
+  @override
+  String get libraryRescanNothingNew => '书库文件夹里没有新书';
+
+  @override
+  String get rescanLibraryFolders => '重新扫描书库文件夹';
+
+  @override
+  String rescanLibraryFoldersSubtitle(int count) {
+    return '从已添加的 $count 个文件夹导入新书';
+  }
+
+  @override
+  String get immersiveReading => '全屏阅读';
+
+  @override
+  String get immersiveReadingSubtitle => '阅读时隐藏系统状态栏和导航栏，点按页面中央恢复';
+
+  @override
+  String get volumeKeyPageTurn => '音量键翻页';
+
+  @override
+  String get volumeKeyPageTurnSubtitle => '音量减键下一页，音量加键上一页';
+
+  @override
+  String get exportNotes => '导出笔记';
+
+  @override
+  String get exportNotesSubtitle => '按书中顺序导出高亮和笔记';
+
+  @override
+  String get exportNotesMarkdown => 'Markdown';
+
+  @override
+  String get exportNotesMarkdownHint => '适合 Obsidian、Notion 等笔记软件';
+
+  @override
+  String get exportNotesText => '纯文本';
+
+  @override
+  String get exportNotesTextHint => '任何软件都能打开';
+
+  @override
+  String get exportNotesDestination => '选择笔记的保存方式';
+
+  @override
+  String get txtEncoding => '文字编码';
+
+  @override
+  String get txtEncodingHint => '文字显示为乱码时，可在此更换';
+
+  @override
+  String get txtEncodingAuto => '自动识别';
+
+  @override
+  String get pdfPasswordTitle => '此 PDF 已加密';
+
+  @override
+  String get pdfPasswordBody => '输入密码后即可阅读，密码不会被保存。';
+
+  @override
+  String get pdfPasswordEnter => '输入密码';
+
+  @override
+  String get pdfPasswordWrong => '密码不正确，无法打开此 PDF。';
+
+  @override
+  String get exportNoteLabel => '笔记：';
+
+  @override
+  String get libraryFolderSomeUnreadable => '有书库文件夹无法读取，请重新添加。';
+
+  @override
+  String get license => '许可证';
+
+  @override
+  String get licenseSubtitle => '个人及非商业使用免费 · 字体与开源组件';
+
+  @override
+  String get licenseLegalese =>
+      'Copyright 2026 Hakku99。依 PolyForm Noncommercial 1.0.0 免费供非商业使用，商业使用须取得许可。';
+
+  @override
+  String get diagnosticLog => '导出诊断日志';
+
+  @override
+  String get diagnosticLogSubtitle => '最近 3 天的记录，只保存在本机';
+
+  @override
+  String get diagnosticLogDestination => '文本文件，发送前可先查看。书名、文件路径和书籍内容均已去除。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2511,7 +2618,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get saveToDevice => '儲存到裝置';
 
   @override
-  String get saveToDeviceSubtitle => '將 JSON 備份儲存到檔案';
+  String get saveToDeviceSubtitle => '儲存到你選擇的資料夾';
 
   @override
   String get shareVia => '分享...';
@@ -2814,4 +2921,111 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get nextChapter => '下一章';
+
+  @override
+  String get failedToLoadShelf => '無法開啟書架';
+
+  @override
+  String get deleteBooksWithFilesBody => '閱讀進度、書籤、筆記及裝置上的原始檔案將一併刪除。';
+
+  @override
+  String importSomeFailed(int count) {
+    return '有 $count 個檔案未能匯入。';
+  }
+
+  @override
+  String get libraryFolderTruncated => '資料夾太大或層級太深，只掃描了一部分，其餘請按子資料夾分別新增。';
+
+  @override
+  String get libraryFolderUnreadable => '無法讀取該資料夾，可能已被移動或授權已失效，請重新新增。';
+
+  @override
+  String get libraryRescanNothingNew => '書庫資料夾裡沒有新書';
+
+  @override
+  String get rescanLibraryFolders => '重新掃描書庫資料夾';
+
+  @override
+  String rescanLibraryFoldersSubtitle(int count) {
+    return '從已新增的 $count 個資料夾匯入新書';
+  }
+
+  @override
+  String get immersiveReading => '全螢幕閱讀';
+
+  @override
+  String get immersiveReadingSubtitle => '閱讀時隱藏系統狀態列和導覽列，點按頁面中央恢復';
+
+  @override
+  String get volumeKeyPageTurn => '音量鍵翻頁';
+
+  @override
+  String get volumeKeyPageTurnSubtitle => '音量減鍵下一頁，音量加鍵上一頁';
+
+  @override
+  String get exportNotes => '匯出筆記';
+
+  @override
+  String get exportNotesSubtitle => '按書中順序匯出劃線和筆記';
+
+  @override
+  String get exportNotesMarkdown => 'Markdown';
+
+  @override
+  String get exportNotesMarkdownHint => '適合 Obsidian、Notion 等筆記軟體';
+
+  @override
+  String get exportNotesText => '純文字';
+
+  @override
+  String get exportNotesTextHint => '任何軟體都能開啟';
+
+  @override
+  String get exportNotesDestination => '選擇筆記的儲存方式';
+
+  @override
+  String get txtEncoding => '文字編碼';
+
+  @override
+  String get txtEncodingHint => '文字顯示為亂碼時，可在此更換';
+
+  @override
+  String get txtEncodingAuto => '自動識別';
+
+  @override
+  String get pdfPasswordTitle => '此 PDF 已加密';
+
+  @override
+  String get pdfPasswordBody => '輸入密碼後即可閱讀，密碼不會被儲存。';
+
+  @override
+  String get pdfPasswordEnter => '輸入密碼';
+
+  @override
+  String get pdfPasswordWrong => '密碼不正確，無法開啟此 PDF。';
+
+  @override
+  String get exportNoteLabel => '筆記：';
+
+  @override
+  String get libraryFolderSomeUnreadable => '有書庫資料夾無法讀取，請重新新增。';
+
+  @override
+  String get license => '授權條款';
+
+  @override
+  String get licenseSubtitle => '個人及非商業使用免費 · 字型與開源元件';
+
+  @override
+  String get licenseLegalese =>
+      'Copyright 2026 Hakku99。依 PolyForm Noncommercial 1.0.0 免費供非商業使用，商業使用須取得許可。';
+
+  @override
+  String get diagnosticLog => '匯出診斷記錄';
+
+  @override
+  String get diagnosticLogSubtitle => '最近 3 天的記錄，只儲存在本機';
+
+  @override
+  String get diagnosticLogDestination => '文字檔，傳送前可先查看。書名、檔案路徑和書籍內容均已去除。';
 }
