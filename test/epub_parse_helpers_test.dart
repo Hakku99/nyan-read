@@ -815,4 +815,28 @@ void main() {
       expect(result.paragraphCount, 2);
     });
   });
+
+  test('hrefs that are not valid percent-encoding are taken as written', () {
+    expect(resolveHref('OEBPS', 'a%20b.xhtml#x'),
+        (path: 'OEBPS/a b.xhtml', anchor: 'x'));
+    expect(resolveHref('OEBPS', '100%.xhtml').path, 'OEBPS/100%.xhtml');
+    // A legacy-charset escape: decodes to bytes that are not UTF-8.
+    expect(resolveHref('', '%B5%DA1.xhtml').path, '%B5%DA1.xhtml');
+  });
+
+  test('a chapter file named with a bare percent sign opens', () {
+    final archive = Archive();
+    void add(String name, String content) {
+      final bytes = utf8.encode(content);
+      archive.addFile(ArchiveFile(name, bytes.length, bytes));
+    }
+
+    add('META-INF/container.xml',
+        '<container><rootfiles><rootfile full-path="c.opf"/></rootfiles></container>');
+    add('c.opf',
+        '<package><manifest><item id="a" href="100%.xhtml"/></manifest>'
+        '<spine><itemref idref="a"/></spine></package>');
+    add('100%.xhtml', _html(['<p>hello</p>']));
+    expect(parseEpubPackageFromArchive(archive).spinePaths, ['100%.xhtml']);
+  });
 }

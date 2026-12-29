@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/models/highlight.dart';
+import '../../core/services/backup_recovery_service.dart';
 import '../../core/services/database_service.dart';
 import '../reader/reader_engine/reader_engine.dart';
 
@@ -52,6 +57,17 @@ class BookAnnotationsController {
 
   Future<void> updateHighlight(String id, {String? note, String? colorCode}) =>
       _db.updateHighlight(id, note: note, colorCode: colorCode);
+
+  /// Writes [content] to a temporary [fileName] to hand on, and returns its
+  /// path. The next launch removes it (BackupRecoveryService's scavenger).
+  Future<String> writeExport(String fileName, String content) async {
+    final dir = Directory(p.join((await getTemporaryDirectory()).path,
+        BackupRecoveryService.notesExportDirName));
+    await dir.create(recursive: true);
+    final file = File(p.join(dir.path, fileName));
+    await file.writeAsString(content, flush: true);
+    return file.path;
+  }
 
   Future<void> deleteHighlight(String id) => _db.deleteHighlight(id);
 

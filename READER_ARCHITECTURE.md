@@ -300,7 +300,10 @@ Usage:
 File: [`lib/modules/reader/reader_engine/txt/txt_reader.dart`](./lib/modules/reader/reader_engine/txt/txt_reader.dart)
 
 Role:
-- decode TXT bytes (UTF-8, UTF-16, GBK or Big5, detected from the content)
+- decode TXT bytes (UTF-8, UTF-16, GBK or Big5, detected from the content, or
+  the encoding the user picked: `ReaderPreferencesService.txtEncodingFor`).
+  Picking one reopens the book with a new controller; line indexes stay valid
+  between UTF-8, GBK and Big5, which share the line break byte
 - split content into paragraphs
 - detect chapters from text patterns
 - render paragraph list with highlights
@@ -580,6 +583,11 @@ Core characteristics:
   file for outline and text behind `PdfTextSource`. If that fails the book
   still opens, without text. It is off on Windows and Linux: on Windows both
   would call one `pdfium.dll` from two threads, which PDFium does not allow
+- `PdfiumDocument` lets PDFium draw the pages as well, for files pdfx cannot
+  open. That includes encrypted ones: pdfx takes no password on phones. The
+  engine reports `PdfPasswordRequired`, `unlock()` tries a password, the next
+  `initialize()` shows the document. Passwords are not stored and nothing
+  decrypted is written to disk
 - `PdfPageOverlay` lies on each page image, inside the zoom, through the
   vendored photo_view's `PhotoViewImageScope`: selection, handles, highlights
 - night mode: on dark canvases a colour matrix maps paper to the canvas colour

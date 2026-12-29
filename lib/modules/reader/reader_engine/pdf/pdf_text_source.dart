@@ -93,21 +93,27 @@ abstract interface class PdfTextSource {
 
 typedef PdfTextOpener = Future<PdfTextSource?> Function(String path);
 
-/// Opens [path] with PDFium; null where that is not available.
-Future<PdfTextSource?> openPdfTextSource(String path) async {
+/// Whether PDFium can be called here; prepares it when it can.
+bool initPdfium() {
   // ponytail: not on Windows. pdfx and pdfrx would share one pdfium.dll there
   // and call it from two threads, which PDFium does not allow. Moving page
   // drawing to pdfrx as well would lift this.
-  if (!Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS) return null;
+  if (!Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS) return false;
   pdfrx.Pdfrx.getCacheDirectory ??=
       () async => (await getTemporaryDirectory()).path;
-  return _PdfiumTextSource(await pdfrx.PdfDocument.openFile(path));
+  return true;
 }
 
-class _PdfiumTextSource implements PdfTextSource {
-  _PdfiumTextSource(this._document);
+/// Opens [path] with PDFium; null where that is not available.
+Future<PdfTextSource?> openPdfTextSource(String path) async => initPdfium()
+    ? PdfiumTextSource(await pdfrx.PdfDocument.openFile(path))
+    : null;
+
+class PdfiumTextSource implements PdfTextSource {
+  PdfiumTextSource(this._document, {bool ownsIt = true}) : _ownsIt = ownsIt;
 
   final pdfrx.PdfDocument _document;
+  final bool _ownsIt;
 
   @override
   Future<List<PdfOutlineEntry>> outline() async {
@@ -159,5 +165,7 @@ class _PdfiumTextSource implements PdfTextSource {
   }
 
   @override
-  Future<void> close() => _document.dispose();
+  Future<void> close() async {
+    if (_ownsIt) await _document.dispose();
+  }
 }

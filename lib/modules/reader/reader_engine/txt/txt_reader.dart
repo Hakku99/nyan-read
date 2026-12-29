@@ -78,8 +78,8 @@ class _TxtParseResult {
   final List<int> chapterParagraphIndexes;
 }
 
-_TxtParseResult _parseTxtInIsolate(Uint8List bytes) {
-  final content = decodeTxtBytesForParse(bytes);
+_TxtParseResult _parseTxtInIsolate((Uint8List, TxtEncoding) source) {
+  final content = decodeTxtBytesForParse(source.$1, source.$2);
   final lines = content.split('\n');
   final totalLength = content.length;
   final paginationSample = totalLength > _kPaginationSampleSize
@@ -161,8 +161,28 @@ _TxtParseResult _parseTxtInIsolate(Uint8List bytes) {
 ///  4. latin1 as last resort only for plausible Latin text; a high-byte-heavy
 ///     payload (CJK in some unsupported encoding) throws instead of silently
 ///     rendering mojibake that would pollute highlight/progress anchors.
+///
+/// An [encoding] the user picked skips all of that and never fails: whether
+/// the text looks right is then for them to see.
 @visibleForTesting
-String decodeTxtBytesForParse(Uint8List bytes) {
+String decodeTxtBytesForParse(Uint8List bytes,
+    [TxtEncoding encoding = TxtEncoding.auto]) {
+  switch (encoding) {
+    case TxtEncoding.auto:
+      break;
+    case TxtEncoding.utf8:
+      return utf8.decode(bytes, allowMalformed: true); // Drops a BOM.
+    case TxtEncoding.gbk:
+      return gbk.decode(bytes, allowMalformed: true);
+    case TxtEncoding.big5:
+      return decodeBig5(bytes);
+    case TxtEncoding.utf16le || TxtEncoding.utf16be:
+      final text = _decodeUtf16(bytes, 0,
+          encoding == TxtEncoding.utf16le ? Endian.little : Endian.big);
+      return text.startsWith('\uFEFF') ? text.substring(1) : text;
+    case TxtEncoding.latin1:
+      return latin1.decode(bytes);
+  }
   if (bytes.length >= 3 &&
       bytes[0] == 0xEF &&
       bytes[1] == 0xBB &&
@@ -481,6 +501,7 @@ class TxtReaderEngine
   );
 
   final Book book;
+  final TxtEncoding encoding;
   String _getLine(int index) {
     final start = _lineRanges[index * 2];
     final end = _lineRanges[index * 2 + 1];
@@ -632,6 +653,7 @@ class TxtReaderEngine
 
   TxtReaderEngine(
     this.book, {
+    this.encoding = TxtEncoding.auto,
     PaginationEstimateCalculator paginationCalculator =
         PaginationHelper.calculatePageEstimate,
   }) : _paginationCalculator = paginationCalculator {
@@ -722,7 +744,7 @@ class TxtReaderEngine
       // chapter detection.  Previously only the byte decode was off-thread
       // and everything else ran on the UI isolate, which could lock the
       // main thread for seconds on 20MB+ novels.
-      final parsed = await compute(_parseTxtInIsolate, bytes);
+      final parsed = await compute(_parseTxtInIsolate, (bytes, encoding));
       _rawUtf8 = parsed.rawUtf8;
       _lineRanges = parsed.lineRanges;
       _lineCount = parsed.lineCount;

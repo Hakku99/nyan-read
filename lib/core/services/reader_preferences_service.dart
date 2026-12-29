@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,6 +26,22 @@ enum PageAnimation {
   fade, // 淡入淡出
   paper, // 纸张效果 (极弱曲线动画)
   none, // 无动画
+}
+
+/// How to read a TXT file's bytes. Stored by name.
+enum TxtEncoding {
+  auto(''),
+  utf8('UTF-8'),
+  gbk('GBK'),
+  big5('Big5'),
+  utf16le('UTF-16 LE'),
+  utf16be('UTF-16 BE'),
+  latin1('Latin-1');
+
+  const TxtEncoding(this.label);
+
+  /// Technical name, the same in every language; empty for [auto].
+  final String label;
 }
 
 /// Internal tagged wrapper for a pending SharedPreferences write.  Keeps the
@@ -99,6 +116,16 @@ class ReaderPreferencesService extends ChangeNotifier {
   /// Screen stays on while reading (until idle, see ReadingWakeLock).
   bool _keepScreenOn = true;
 
+  /// System bars are hidden while the reader's own controls are.
+  bool _immersive = true;
+
+  /// Off by default: it takes the volume keys away from music and audiobooks.
+  bool _volumeKeysTurnPages = false;
+
+  /// Encodings picked by hand, by book id. Kept here rather than on the book
+  /// row because it only says how to display the file.
+  Map<String, String> _txtEncodings = {};
+
   // Coalesced-write state.  Keyed by SharedPreferences key so that a second
   // write to the same key supersedes the first (no write amplification).
   final Map<String, _PendingPrefWrite> _pendingWrites = {};
@@ -143,6 +170,11 @@ class ReaderPreferencesService extends ChangeNotifier {
         _justify,
       );
   bool get keepScreenOn => _keepScreenOn;
+  bool get immersive => _immersive;
+  bool get volumeKeysTurnPages => _volumeKeysTurnPages;
+
+  TxtEncoding txtEncodingFor(String bookId) =>
+      TxtEncoding.values.asNameMap()[_txtEncodings[bookId]] ?? TxtEncoding.auto;
   bool get edgeBrightnessGestureEnabled => _edgeBrightnessGestureEnabled;
 
   /// Returns the gamma-corrected brightness value (0.0 - 1.0)
@@ -208,6 +240,17 @@ class ReaderPreferencesService extends ChangeNotifier {
     _firstLineIndent = _prefs?.getBool('reader_first_line_indent') ?? false;
     _justify = _prefs?.getBool('reader_justify') ?? false;
     _keepScreenOn = _prefs?.getBool('reader_keep_screen_on') ?? true;
+    _immersive = _prefs?.getBool('reader_immersive') ?? true;
+    _volumeKeysTurnPages =
+        _prefs?.getBool('reader_volume_keys_turn_pages') ?? false;
+    final encodings = _prefs?.getString('reader_txt_encodings');
+    if (encodings != null) {
+      try {
+        _txtEncodings = Map<String, String>.from(jsonDecode(encodings) as Map);
+      } catch (e) {
+        debugPrint('Discarding malformed TXT encodings: ${e.runtimeType}');
+      }
+    }
   }
 
   // 设置翻页方式
@@ -332,6 +375,31 @@ class ReaderPreferencesService extends ChangeNotifier {
     if (_keepScreenOn == value) return;
     _keepScreenOn = value;
     _schedulePrefWrite('reader_keep_screen_on', value);
+    notifyListeners();
+  }
+
+  Future<void> setImmersive(bool value) async {
+    if (_immersive == value) return;
+    _immersive = value;
+    _schedulePrefWrite('reader_immersive', value);
+    notifyListeners();
+  }
+
+  Future<void> setVolumeKeysTurnPages(bool value) async {
+    if (_volumeKeysTurnPages == value) return;
+    _volumeKeysTurnPages = value;
+    _schedulePrefWrite('reader_volume_keys_turn_pages', value);
+    notifyListeners();
+  }
+
+  Future<void> setTxtEncoding(String bookId, TxtEncoding encoding) async {
+    if (txtEncodingFor(bookId) == encoding) return;
+    if (encoding == TxtEncoding.auto) {
+      _txtEncodings.remove(bookId);
+    } else {
+      _txtEncodings[bookId] = encoding.name;
+    }
+    _schedulePrefWrite('reader_txt_encodings', jsonEncode(_txtEncodings));
     notifyListeners();
   }
 

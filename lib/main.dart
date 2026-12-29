@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'core/services/backup_recovery_service.dart';
+import 'core/services/diagnostic_log.dart';
 import 'core/services/riverpod_providers.dart';
 import 'core/services/signature_backfill_service.dart';
 import 'core/theme/theme_presets.dart';
@@ -15,8 +17,21 @@ import 'core/router/app_router.dart';
 import 'core/ui/nyan_app_keys.dart';
 import 'modules/privacy/privacy_screen_cover.dart';
 
+// Created before the service locator, whose failures it has to record.
+final _log = DiagnosticLog();
+
+Widget _app() => ProviderScope(
+      overrides: [diagnosticLogRpProvider.overrideWithValue(_log)],
+      child: const NyanApp(),
+    );
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _log.attach();
+
+  // Android 15+ always draws edge to edge. Asking for it everywhere keeps the
+  // window the same size when the reader hides the system bars.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   // 0. Global Error Monitoring
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -37,11 +52,7 @@ void main() async {
     return;
   }
 
-  runApp(
-    ProviderScope(
-      child: const NyanApp(),
-    ),
-  );
+  runApp(_app());
 }
 
 /// Runs DI setup with a two-stage timeout: 5s fast path, then a 25s grace
@@ -149,7 +160,7 @@ class _BootstrapErrorAppState extends State<_BootstrapErrorApp> {
       // re-running so registerSingletonAsync does not throw on duplicates.
       await getIt.reset();
       await _bootstrapServices();
-      runApp(ProviderScope(child: const NyanApp()));
+      runApp(_app());
     } catch (e, stack) {
       debugPrint('DI retry failed: $e\n$stack');
       if (mounted) {
@@ -158,6 +169,17 @@ class _BootstrapErrorAppState extends State<_BootstrapErrorApp> {
           _retrying = false;
         });
       }
+    }
+  }
+
+  Future<void> _shareLog() async {
+    try {
+      final path = await _log.export();
+      await SharePlus.instance
+          .share(ShareParams(files: [XFile(path, mimeType: 'text/plain')]));
+    } catch (e) {
+      debugPrint('Sharing the log failed: ${e.runtimeType}');
+      if (mounted) setState(() => _error = 'Could not share the log.');
     }
   }
 
@@ -182,6 +204,12 @@ class _BootstrapErrorAppState extends State<_BootstrapErrorApp> {
                         onPressed: _retry,
                         child: const Text('Retry'),
                       ),
+                // Settings, where the log is normally exported, is out of
+                // reach from here.
+                TextButton(
+                  onPressed: () => unawaited(_shareLog()),
+                  child: const Text('Share diagnostic log'),
+                ),
               ],
             ),
           ),

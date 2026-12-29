@@ -2148,7 +2148,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveToDeviceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Store a JSON backup in your Files'**
+  /// **'Store it in a folder you choose'**
   String get saveToDeviceSubtitle;
 
   /// No description provided for @shareVia.
@@ -2648,6 +2648,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next chapter'**
   String get nextChapter;
+
+  /// No description provided for @failedToLoadShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open your bookshelf'**
+  String get failedToLoadShelf;
+
+  /// No description provided for @deleteBooksWithFilesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their reading progress, bookmarks, notes and the files on this device are removed too.'**
+  String get deleteBooksWithFilesBody;
+
+  /// No description provided for @importSomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file could not be imported.} other{{count} files could not be imported.}}'**
+  String importSomeFailed(int count);
+
+  /// No description provided for @libraryFolderTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder is too large or too deep, so only part of it was scanned. Add its subfolders separately.'**
+  String get libraryFolderTruncated;
+
+  /// No description provided for @libraryFolderUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder can\'t be read. It may have been moved, or access has expired. Add it again to restore it.'**
+  String get libraryFolderUnreadable;
+
+  /// No description provided for @libraryRescanNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'No new books in your library folders'**
+  String get libraryRescanNothingNew;
+
+  /// No description provided for @rescanLibraryFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan library folders'**
+  String get rescanLibraryFolders;
+
+  /// No description provided for @rescanLibraryFoldersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Add new books from your {count} folder} other{Add new books from your {count} folders}}'**
+  String rescanLibraryFoldersSubtitle(int count);
+
+  /// No description provided for @immersiveReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen Reading'**
+  String get immersiveReading;
+
+  /// No description provided for @immersiveReadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the system bars until you tap the page'**
+  String get immersiveReadingSubtitle;
+
+  /// No description provided for @volumeKeyPageTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume Keys Turn Pages'**
+  String get volumeKeyPageTurn;
+
+  /// No description provided for @volumeKeyPageTurnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume down goes forward, volume up goes back'**
+  String get volumeKeyPageTurnSubtitle;
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Notes'**
+  String get exportNotes;
+
+  /// No description provided for @exportNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights and notes, in book order'**
+  String get exportNotesSubtitle;
+
+  /// No description provided for @exportNotesMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown'**
+  String get exportNotesMarkdown;
+
+  /// No description provided for @exportNotesMarkdownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For Obsidian, Notion and similar apps'**
+  String get exportNotesMarkdownHint;
+
+  /// No description provided for @exportNotesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text'**
+  String get exportNotesText;
+
+  /// No description provided for @exportNotesTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens anywhere'**
+  String get exportNotesTextHint;
+
+  /// No description provided for @exportNotesDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the notes go'**
+  String get exportNotesDestination;
+
+  /// No description provided for @txtEncoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Encoding'**
+  String get txtEncoding;
+
+  /// No description provided for @txtEncodingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change this if the text looks garbled'**
+  String get txtEncodingHint;
+
+  /// No description provided for @txtEncodingAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect automatically'**
+  String get txtEncodingAuto;
+
+  /// No description provided for @pdfPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF is locked'**
+  String get pdfPasswordTitle;
+
+  /// No description provided for @pdfPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter its password to read it. The password is not saved.'**
+  String get pdfPasswordBody;
+
+  /// No description provided for @pdfPasswordEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get pdfPasswordEnter;
+
+  /// No description provided for @pdfPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password doesn\'t open this PDF.'**
+  String get pdfPasswordWrong;
+
+  /// No description provided for @exportNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note:'**
+  String get exportNoteLabel;
+
+  /// No description provided for @libraryFolderSomeUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some library folders can\'t be read. Add them again to restore them.'**
+  String get libraryFolderSomeUnreadable;
+
+  /// No description provided for @license.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get license;
+
+  /// No description provided for @licenseSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for noncommercial use · fonts and packages'**
+  String get licenseSubtitle;
+
+  /// No description provided for @licenseLegalese.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright 2026 Hakku99. Free for noncommercial use under PolyForm Noncommercial 1.0.0; commercial use needs permission.'**
+  String get licenseLegalese;
+
+  /// No description provided for @diagnosticLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Diagnostic Log'**
+  String get diagnosticLog;
+
+  /// No description provided for @diagnosticLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 3 days, kept on this device only'**
+  String get diagnosticLogSubtitle;
+
+  /// No description provided for @diagnosticLogDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'A text file you can read before sending it. Book titles, file paths and book text are left out.'**
+  String get diagnosticLogDestination;
 }
 
 class _AppLocalizationsDelegate

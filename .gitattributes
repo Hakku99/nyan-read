@@ -1,0 +1,2 @@
+# Flutter splits these on LF; CRLF would lose the entry names.
+assets/licenses/*.txt text eol=lf

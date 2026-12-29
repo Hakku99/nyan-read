@@ -181,13 +181,18 @@ class BackupRecoveryService extends WidgetsBindingObserver {
     }
   }
 
-  /// Export JSON lives in the temp dir until shared/saved. Share targets may
+  static const String exportFilePrefix = 'nyan_read_export_';
+
+  /// Exported notes keep the book's name, so their folder marks them instead.
+  static const String notesExportDirName = 'nyan_read_export_notes';
+
+  /// Exports (reading data, diagnostic log) live in the temp dir until shared/saved. Share targets may
   /// read it after `share()` returns, so it can't be deleted right away; a
   /// previous session's export is always stale, so the scavenger removes it
   /// regardless of age.
   static bool _isExportFile(String path) {
-    final name = basename(path);
-    return name.startsWith('nyan_read_export_') && name.endsWith('.json');
+    if (basename(dirname(path)) == notesExportDirName) return true;
+    return basename(path).startsWith(exportFilePrefix);
   }
 
   /// 顶级方法，用于被 Isolate.run() 调用
@@ -306,7 +311,8 @@ class BackupRecoveryService extends WidgetsBindingObserver {
       // 4. I/O 写入临时沙盒目录
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final tempFile =
-          File(join(payload.tempDirPath, 'nyan_read_export_$timestamp.json'));
+          File(join(
+              payload.tempDirPath, '$exportFilePrefix$timestamp.json'));
       await tempFile.writeAsString(jsonString, flush: true);
 
       debugPrint(

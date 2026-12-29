@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyan_read/core/models/book.dart';
 import 'package:nyan_read/modules/bookshelf/folder_import_runner.dart';
 
 List<Map<Object?, Object?>> _docs(int n) => [
@@ -117,5 +118,42 @@ void main() {
       },
     );
     expect((r.imported, r.skipped, r.relinked), (1, 0, 2));
+  });
+
+  test('failures are counted, unusable entries included', () async {
+    final r = await importFolderDocs(
+      [
+        ..._docs(3),
+        {'uri': '', 'name': 'x.txt'},
+      ],
+      isCancelled: () => false,
+      onProgress: (_, __) {},
+      importOne: (_, name) async => name == 'b1.txt'
+          ? ImportOutcome.failed
+          : ImportOutcome.imported,
+    );
+    expect((r.imported, r.failed), (2, 2));
+  });
+
+  test('library folders are read off the books, once each', () {
+    Book book(String locator, String type) => Book(
+        id: locator,
+        title: '',
+        author: '',
+        format: 'txt',
+        sourceLocator: locator,
+        sourceType: type);
+    const tree = 'content://p/tree/primary%3ABooks';
+    expect(
+      libraryFoldersOf([
+        book('$tree/document/primary%3ABooks%2Fa.txt',
+            BookSourceType.androidTreeUri),
+        book('$tree/document/primary%3ABooks%2Fb.txt',
+            BookSourceType.androidTreeUri),
+        book('content://p/document/1', BookSourceType.androidContentUri),
+        book('/sdcard/c.txt', BookSourceType.filePath),
+      ]),
+      [tree],
+    );
   });
 }

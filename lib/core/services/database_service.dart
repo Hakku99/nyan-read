@@ -1603,7 +1603,7 @@ class DatabaseService {
 
       if (matchedByLegacy) legacyFallbackCount++;
       debugPrint(
-          '--- [Restore]${matchedByLegacy ? '[legacy] Title-fallback' : ' Signature'} matched "${title ?? '(no title)'}" -> $localBookId, ${wrote ? 'wrote data' : 'nothing to write'} ---');
+          '--- [Restore]${matchedByLegacy ? '[legacy] Title-fallback' : ' Signature'} matched $localBookId, ${wrote ? 'wrote data' : 'nothing to write'} ---');
       if (wrote) syncedBookCount++;
     }
 

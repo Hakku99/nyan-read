@@ -27,6 +27,7 @@ import '../../core/ui/nyan_theme_context.dart';
 import 'package:go_router/go_router.dart';
 import '../settings/settings_page.dart';
 import '../ads/ads_ui.dart';
+import '../notes/annotations_load_error.dart';
 import '../privacy/privacy_lock_service.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/utils/book_import_fingerprint.dart';
@@ -281,6 +282,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       isDismissible: false,
       builder: (sheetCtx) => DeleteBooksSheetContent(
         books: books,
+        initialAlsoDeleteFiles: _prefs.deleteFilesOnRemove,
         onDelete: (alsoDelete) =>
             Navigator.pop(sheetCtx, (confirmed: true, alsoDeleteFiles: alsoDelete)),
         onCancel: () =>
@@ -457,13 +459,17 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       int successCount = 0;
       int skippedCount = 0;
       int relinkedCount = 0;
+      int failedCount = 0;
       final knownSignatures = <String>{...existingIndex.signatures};
       final knownLocators = <String>{...existingIndex.normalizedLocators};
       final knownBooks = copyBooksBySignature(existingIndex.booksBySignature);
 
       for (final file in result.files) {
         final importSource = await _resolveImportedSource(file);
-        if (importSource == null) continue;
+        if (importSource == null) {
+          failedCount++;
+          continue;
+        }
 
         final outcome = await _importResolvedSource(
           db: db,
@@ -477,6 +483,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         if (outcome == ImportOutcome.imported) successCount++;
         if (outcome == ImportOutcome.skipped) skippedCount++;
         if (outcome == ImportOutcome.relinked) relinkedCount++;
+        if (outcome == ImportOutcome.failed) failedCount++;
       }
 
       await _cleanupPickerTempFiles();
@@ -484,44 +491,15 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       if (!context.mounted) return;
       await _awaitMinLoadingDisplay(loadingShownAt);
       if (!context.mounted) return;
-
-      final shelfLabel = isPrivate ? loc.privateShelf : loc.publicShelf;
-      // Re-link toasts carry a count only: titles could belong to private
-      // books while this import runs on the public shelf.
-      if (successCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.importedBooks(successCount, shelfLabel),
-          description:
-              relinkedCount > 0 ? loc.booksRelinked(relinkedCount) : null,
-          tone: NyanSnackTone.success,
-        );
-      } else if (relinkedCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.booksRelinked(relinkedCount),
-          tone: NyanSnackTone.success,
-        );
-      } else if (skippedCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.duplicatesSkipped(skippedCount),
-          tone: NyanSnackTone.skipped,
-        );
-      } else {
-        // Every file failed or was unresolvable (per-file errors are logged
-        // above). Without this branch the loading toast just vanishes with
-        // no outcome at all (M3-4).
-        SnackBarUtils.show(
-          context,
-          loc.importNothingSucceeded(result.files.length),
-          tone: NyanSnackTone.error,
-        );
-      }
-
-      if (successCount > 0 || relinkedCount > 0) {
-        _vm.loadBooks();
-      }
+      _showImportResult(
+        ImportResult(
+          imported: successCount,
+          skipped: skippedCount,
+          relinked: relinkedCount,
+          failed: failedCount,
+        ),
+        isPrivate: isPrivate,
+      );
     } catch (e) {
       if (context.mounted && loadingShownAt != null) {
         await _awaitMinLoadingDisplay(loadingShownAt);
@@ -534,6 +512,56 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         );
       }
     }
+  }
+
+  /// The one toast that ends an import. Whatever did not make it onto the
+  /// shelf is always named: a partial import must not read like a full one.
+  /// Counts only, never titles: they could belong to private books while this
+  /// import runs on the public shelf.
+  void _showImportResult(
+    ImportResult result, {
+    required bool isPrivate,
+    bool truncated = false,
+    bool folderMissing = false,
+    bool isRescan = false,
+  }) {
+    final loc = AppLocalizations.of(context)!;
+    final ImportResult(:imported, :skipped, :relinked, :failed) = result;
+    final cancelled = result.stoppedEarly;
+
+    final (String title, NyanSnackTone tone) = switch (result) {
+      _ when imported > 0 => (
+          loc.importedBooks(
+              imported, isPrivate ? loc.privateShelf : loc.publicShelf),
+          NyanSnackTone.success
+        ),
+      _ when relinked > 0 => (
+          loc.booksRelinked(relinked),
+          NyanSnackTone.success
+        ),
+      _ when skipped > 0 => (
+          isRescan ? loc.libraryRescanNothingNew : loc.duplicatesSkipped(skipped),
+          NyanSnackTone.skipped
+        ),
+      _ when cancelled => (loc.importCancelled, NyanSnackTone.skipped),
+      _ => (loc.importNothingSucceeded(failed), NyanSnackTone.error),
+    };
+    final titleIsFailure = tone == NyanSnackTone.error;
+    SnackBarUtils.show(
+      context,
+      title,
+      description: joinToastDescription([
+        if (imported > 0 && relinked > 0) loc.booksRelinked(relinked),
+        if (failed > 0 && !titleIsFailure) loc.importSomeFailed(failed),
+        if (truncated) loc.libraryFolderTruncated,
+        if (folderMissing) loc.libraryFolderSomeUnreadable,
+        if (cancelled && title != loc.importCancelled) loc.importCancelled,
+      ]),
+      tone: tone,
+    );
+
+    // Reports its own failures through the view model.
+    if (imported > 0 || relinked > 0) unawaited(_vm.loadBooks());
   }
 
   /// Waits until [shownAt] is at least 600ms in the past.
@@ -553,8 +581,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
   /// Shared per-source import core for both the file-picker and
   /// library-folder flows: fingerprint dedupe → Book row insert. Mutates the
   /// known-sets so a batch also dedupes against itself; failures are logged
-  /// and reported as [ImportOutcome.failed] (callers count neither way,
-  /// matching the historical loop).
+  /// and reported as [ImportOutcome.failed].
   Future<ImportOutcome> _importResolvedSource({
     required DatabaseService db,
     required _ImportedBookSource importSource,
@@ -571,6 +598,12 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         importSource.sourceType,
         importSource.sourceLocator,
       );
+      // The very same source: a duplicate whatever it contains, and its grant
+      // was already re-persisted upstream. Checked before reading the file, so
+      // rescanning a folder costs nothing for books already on the shelf.
+      if (knownLocators.contains(normalizedSourceLocator)) {
+        return ImportOutcome.skipped;
+      }
       final contentSignature = await BookImportFingerprint.computeForSource(
         sourceType: importSource.sourceType,
         sourceLocator: importSource.sourceLocator,
@@ -578,17 +611,12 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         transientFilePath: transientFilePath,
       );
 
-      final isLocatorHit = knownLocators.contains(normalizedSourceLocator);
-      final isDuplicate = isLocatorHit ||
-          (contentSignature != null &&
-              knownSignatures.contains(contentSignature));
-      if (isDuplicate) {
+      if (contentSignature != null &&
+          knownSignatures.contains(contentSignature)) {
         // Same content under a new locator: the old book may just have lost
-        // its source (SAF grant reclaimed, file moved). Locator-only hits are
-        // the same source, whose grant was already re-persisted upstream.
-        final candidates =
-            contentSignature == null ? null : knownBooks[contentSignature];
-        if (!isLocatorHit && candidates != null) {
+        // its source (SAF grant reclaimed, file moved).
+        final candidates = knownBooks[contentSignature];
+        if (candidates != null) {
           final relinked = await BookImportFingerprint.relinkIfStale(
             db,
             candidates: candidates,
@@ -597,7 +625,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             newStorageType: importSource.storageType,
           );
           if (relinked != null) {
-            debugPrint('Relinked book source: $fileName');
+            debugPrint('Relinked book source');
             knownLocators.add(normalizedSourceLocator);
             candidates[candidates.indexOf(relinked)] = BookSourceRef(
               bookId: relinked.bookId,
@@ -607,7 +635,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             return ImportOutcome.relinked;
           }
         }
-        debugPrint('Skipping duplicate import: $fileName');
+        debugPrint('Skipping duplicate import');
         return ImportOutcome.skipped;
       }
 
@@ -652,7 +680,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       }
       return ImportOutcome.imported;
     } catch (e) {
-      debugPrint('Error importing ${importSource.displayName}: $e');
+      debugPrint('Error importing a book: $e');
       return ImportOutcome.failed;
     }
   }
@@ -678,6 +706,16 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final treeUri = picked['uri'] as String?;
     if (treeUri == null || treeUri.isEmpty) return;
     if (!context.mounted) return;
+    await _importFromTrees(context, [treeUri]);
+  }
+
+  /// Imports every book under [treeUris] that is not on a shelf yet.
+  Future<void> _importFromTrees(
+    BuildContext context,
+    List<String> treeUris, {
+    bool isRescan = false,
+  }) async {
+    final loc = AppLocalizations.of(context)!;
 
     // Cancel stops before the next book; the one in flight finishes, and
     // everything imported so far stays. Available from the first toast so a
@@ -717,11 +755,30 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             tone: NyanSnackTone.skipped);
       }
 
-      final scan = await BookSourcePlatform.listTreeDocuments(treeUri);
-      final docs = ((scan['documents'] as List?) ?? const [])
-          .whereType<Map<Object?, Object?>>()
-          .toList(growable: false);
+      final docs = <Map<Object?, Object?>>[];
+      var truncated = false;
+      var unreadable = 0;
+      for (final treeUri in treeUris) {
+        if (cancelled) return finishCancelled();
+        try {
+          final scan = await BookSourcePlatform.listTreeDocuments(treeUri);
+          docs.addAll(((scan['documents'] as List?) ?? const [])
+              .whereType<Map<Object?, Object?>>());
+          truncated |= scan['truncated'] == true;
+        } catch (e) {
+          // One folder that is gone must not stop the others.
+          debugPrint('Library folder scan failed: ${e.runtimeType}');
+          unreadable++;
+        }
+      }
 
+      if (unreadable == treeUris.length) {
+        await _awaitMinLoadingDisplay(loadingShownAt);
+        if (!context.mounted) return;
+        SnackBarUtils.show(context, loc.libraryFolderUnreadable,
+            tone: NyanSnackTone.error);
+        return;
+      }
       if (docs.isEmpty) {
         await _awaitMinLoadingDisplay(loadingShownAt);
         if (!context.mounted) return;
@@ -764,58 +821,14 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           isPrivate: isPrivate,
         ),
       );
-      final successCount = result.imported;
-      final skippedCount = result.skipped;
-      final relinkedCount = result.relinked;
-
       if (!context.mounted) return;
       await _awaitMinLoadingDisplay(loadingShownAt);
       if (!context.mounted) return;
-
-      final shelfLabel = isPrivate ? loc.privateShelf : loc.publicShelf;
-      // A cancel that left files behind must not read like a full import.
-      final cancelNote = result.stoppedEarly ? loc.importCancelled : null;
-      if (successCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.importedBooks(successCount, shelfLabel),
-          description: joinToastDescription([
-            relinkedCount > 0 ? loc.booksRelinked(relinkedCount) : null,
-            cancelNote,
-          ]),
-          tone: NyanSnackTone.success,
-        );
-      } else if (relinkedCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.booksRelinked(relinkedCount),
-          description: cancelNote,
-          tone: NyanSnackTone.success,
-        );
-      } else if (skippedCount > 0) {
-        SnackBarUtils.show(
-          context,
-          loc.duplicatesSkipped(skippedCount),
-          description: cancelNote,
-          tone: NyanSnackTone.skipped,
-        );
-      } else if (result.stoppedEarly) {
-        SnackBarUtils.show(
-          context,
-          loc.importCancelled,
-          tone: NyanSnackTone.skipped,
-        );
-      } else {
-        SnackBarUtils.show(
-          context,
-          loc.importNothingSucceeded(docs.length),
-          tone: NyanSnackTone.error,
-        );
-      }
-
-      if (successCount > 0 || relinkedCount > 0) {
-        _vm.loadBooks();
-      }
+      _showImportResult(result,
+          isPrivate: isPrivate,
+          truncated: truncated,
+          folderMissing: unreadable > 0,
+          isRescan: isRescan);
     } catch (e) {
       if (context.mounted && loadingShownAt != null) {
         await _awaitMinLoadingDisplay(loadingShownAt);
@@ -876,7 +889,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         } catch (e) {
           // Fall back to the picked path: the import still succeeds, the
           // book just keeps the legacy at-risk lifetime.
-          debugPrint('Sandbox copy failed for $pickedPath, '
+          debugPrint('Sandbox copy failed, '
               'falling back to external path: $e');
         }
       }
@@ -888,7 +901,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       );
     }
 
-    debugPrint('Unable to resolve a stable import source for ${file.name}');
+    debugPrint('Unable to resolve a stable import source');
     return null;
   }
 
@@ -912,6 +925,9 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final activeBooks = isPrivateShelf ? vm.privateBooks : vm.publicBooks;
     final loc = AppLocalizations.of(context)!;
     final shelfLabel = isPrivateShelf ? loc.privateShelf : loc.publicShelf;
+    // Only the folders of the shelf in front: rescanning a private folder from
+    // the public shelf would put its new books, and their names, in the open.
+    final folders = libraryFoldersOf(activeBooks);
 
     showNyanSheet(
       context: context,
@@ -929,6 +945,13 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
                   _importLibraryFolder(parentContext);
                 }
               : null,
+          folderCount: folders.length,
+          onRescanFolders: folders.isEmpty
+              ? null
+              : () {
+                  Navigator.pop(context);
+                  _importFromTrees(parentContext, folders, isRescan: true);
+                },
         );
       },
     );
@@ -1357,6 +1380,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         final selectedTabIndex = showPrivacyTab ? _tabController.index : 0;
 
         final isOnPrivateTab = showPrivacyTab && _tabController.index == 1;
+        final loc = AppLocalizations.of(context)!;
 
         return Scaffold(
           appBar: isSelectionMode
@@ -1372,6 +1396,11 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
                   padding: EdgeInsets.zero,
                   child: vm.isLoading
                       ? const Center(child: CircularProgressIndicator())
+                      : vm.loadFailed
+                      ? AnnotationsLoadError(
+                          title: loc.failedToLoadShelf,
+                          onRetry: vm.loadBooks,
+                        )
                       : _buildLibrarySurface(
                           context,
                           featureManager: featureManager,
@@ -1914,9 +1943,13 @@ class DeleteBooksSheetContent extends StatefulWidget {
     required this.books,
     required this.onDelete,
     required this.onCancel,
+    this.initialAlsoDeleteFiles = false,
   });
 
   final List<Book> books;
+
+  /// The "delete files on remove" setting; still changeable for this delete.
+  final bool initialAlsoDeleteFiles;
   final void Function(bool alsoDeleteFiles) onDelete;
   final VoidCallback onCancel;
 
@@ -1926,7 +1959,7 @@ class DeleteBooksSheetContent extends StatefulWidget {
 }
 
 class _DeleteBooksSheetContentState extends State<DeleteBooksSheetContent> {
-  bool _alsoDeleteFiles = false;
+  late bool _alsoDeleteFiles = widget.initialAlsoDeleteFiles;
 
   @override
   Widget build(BuildContext context) {
@@ -2040,7 +2073,9 @@ class _DeleteBooksSheetContentState extends State<DeleteBooksSheetContent> {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 286),
                         child: Text(
-                          loc.actionCannotBeUndone,
+                          _alsoDeleteFiles
+                              ? loc.deleteBooksWithFilesBody
+                              : loc.actionCannotBeUndone,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,

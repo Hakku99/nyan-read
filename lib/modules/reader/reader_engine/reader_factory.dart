@@ -1,20 +1,22 @@
 import 'package:flutter/widgets.dart';
 
 import '../../../core/models/book.dart';
+import '../../../core/services/reader_preferences_service.dart';
 import 'reader_engine.dart';
 import 'epub/epub_reader.dart';
 import 'pdf/pdf_reader.dart';
 import 'txt/txt_reader.dart';
 
 class ReaderEngineFactory {
-  static ReaderEngine create(Book book) {
+  static ReaderEngine create(Book book,
+      {TxtEncoding txtEncoding = TxtEncoding.auto}) {
     switch (book.format.toLowerCase()) {
       case 'epub':
         return EpubReaderEngine(book);
       case 'pdf':
         return PdfReaderEngine(book);
       case 'txt':
-        return TxtReaderEngine(book);
+        return TxtReaderEngine(book, encoding: txtEncoding);
       default:
         // Deliberately NOT falling back to TxtReaderEngine: parsing a PDF
         // (or anything binary) as TXT renders mojibake instead of telling

@@ -17,12 +17,19 @@ class ImportBookSheet extends StatelessWidget {
   /// (non-Android platforms).
   final VoidCallback? onImportFolder;
 
+  /// Looks for new books in the [folderCount] folders this shelf came from;
+  /// row hidden when null.
+  final VoidCallback? onRescanFolders;
+  final int folderCount;
+
   const ImportBookSheet({
     super.key,
     required this.isEmptyShelf,
     required this.shelfLabel,
     required this.onImportFiles,
     this.onImportFolder,
+    this.onRescanFolders,
+    this.folderCount = 0,
   });
 
   @override
@@ -98,13 +105,27 @@ class ImportBookSheet extends StatelessWidget {
                     ),
                     color: nyan.divider.withValues(alpha: 0.34),
                   ),
-                  if (onImportFolder != null) ...[
+                  for (final (icon, title, subtitle, onTap) in [
+                    (
+                      NyanIcons.books,
+                      loc.addLibraryFolder,
+                      loc.addLibraryFolderSubtitle,
+                      onImportFolder,
+                    ),
+                    (
+                      NyanIcons.refresh,
+                      loc.rescanLibraryFolders,
+                      loc.rescanLibraryFoldersSubtitle(folderCount),
+                      onRescanFolders,
+                    ),
+                  ])
+                  if (onTap != null) ...[
                     NyanListRow(
-                      leadingIcon: NyanIcons.books,
-                      title: loc.addLibraryFolder,
-                      subtitle: loc.addLibraryFolderSubtitle,
+                      leadingIcon: icon,
+                      title: title,
+                      subtitle: subtitle,
                       showChevron: true,
-                      onTap: onImportFolder,
+                      onTap: onTap,
                     ),
                     Container(
                       height: 0.5,

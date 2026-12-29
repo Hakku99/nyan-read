@@ -91,6 +91,12 @@ flutter:
     - assets/images/
     - assets/brand/
 
+  # Shown with every package's licence on the in-app licence page. LICENSE
+  # at the root is picked up by itself.
+  licenses:
+    - assets/licenses/noto_sans_sc.txt
+    - assets/licenses/source_han_serif_sc.txt
+
   # 本地字体注册：打包的是 assets/fonts/subset/ 下的子集（见 assets/fonts/README.md）。
   fonts:
     - family: Noto Sans SC

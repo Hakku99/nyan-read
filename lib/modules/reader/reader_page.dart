@@ -13,6 +13,8 @@ import '../../core/theme/nyan_shadows.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/theme/theme_presets.dart';
+import '../../core/ui/components/nyan_option_sheet.dart';
+import '../../core/ui/components/nyan_secure_entry_dialog.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../bookmark/bookmark_list_page.dart';
 import '../notes/notes_list_page.dart';
@@ -41,6 +43,9 @@ import 'brightness/overlay_widget.dart';
 import 'widgets/chapter_list_widget.dart';
 import 'widgets/one_paper_dock.dart';
 import 'widgets/reader_brightness_popover.dart';
+import 'widgets/reader_settings/reader_settings_text_panel.dart'
+    show txtEncodingLabel;
+import 'widgets/reader_system_bars.dart';
 import 'widgets/smooth_page_reader.dart';
 import 'widgets/reader_tap_zone.dart';
 import 'widgets/reader_text_gestures.dart';
@@ -78,6 +83,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   /// Guards the exit sequence (back key, top bar, private-shelf lock) so two
   /// triggers never save twice or pop two routes.
   bool _exiting = false;
+
+  /// For the moment between dropping the book's controller and opening the
+  /// book again with other settings (TXT encoding).
+  bool _reopening = false;
 
   /// Resolved from the book row; drives FLAG_SECURE and lock-triggered exit.
   /// Starts true so the reader fails closed until the row says otherwise
@@ -162,11 +171,13 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     _reminderService = ref.read(readingReminderRpProvider);
     _reminderService.addListener(_onReminderSettingsChanged);
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onKeyEvent);
     _setupReadingTimer();
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKeyEvent);
     _wakeLock.dispose();
     _pageTurns.dispose();
     _readingIntervalTimer?.cancel();
@@ -267,9 +278,42 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       onLocked: _exitForLock,
       child: Listener(
         onPointerDown: (_) => _wakeLock.poke(),
-        child: Builder(builder: _buildReader),
+        child: ReaderSystemBars(
+          hidden: ref.read(readerPreferencesRpProvider).immersive &&
+              !_showControls &&
+              !_exiting &&
+              // Pages, sheets and dialogs above the book bring the bars back.
+              (ModalRoute.isCurrentOf(context) ?? true),
+          child: Builder(builder: _buildReader),
+        ),
       ),
     );
+  }
+
+  /// Volume keys turn pages when the user asked for it. True swallows the key,
+  /// so the volume stays as it is.
+  bool _onKeyEvent(KeyEvent event) {
+    final forward = event.logicalKey == LogicalKeyboardKey.audioVolumeDown;
+    if (!forward && event.logicalKey != LogicalKeyboardKey.audioVolumeUp) {
+      return false;
+    }
+    if (!mounted ||
+        !ref.read(readerPreferencesRpProvider).volumeKeysTurnPages ||
+        _exiting ||
+        _openSheet != null ||
+        _brightnessPopoverOpen ||
+        _showRestReminder ||
+        _boundController?.errorState != null ||
+        !(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return false;
+    }
+    // Holding the key down repeats it; one press is one page.
+    if (event is KeyDownEvent && _boundController != null) {
+      _wakeLock.poke();
+      _setControlsVisible(false);
+      _triggerPageTurn(forward: forward);
+    }
+    return true;
   }
 
   Future<void> _exitForLock() async {
@@ -287,7 +331,89 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     await _exitReader(context, controller);
   }
 
+  Future<void> _pickTxtEncoding(ReaderController controller) async {
+    final preferences = ref.read(readerPreferencesRpProvider);
+    final loc = AppLocalizations.of(context)!;
+    final bookId = controller.book.id;
+    final current = preferences.txtEncodingFor(bookId);
+    final picked = await showNyanOptionSheet<TxtEncoding>(
+      context: context,
+      title: loc.txtEncoding,
+      subtitle: loc.txtEncodingHint,
+      options: [
+        for (final encoding in TxtEncoding.values)
+          NyanOptionItem(
+              value: encoding, label: txtEncodingLabel(encoding, loc)),
+      ],
+      currentValue: current,
+    );
+    if (picked == null || picked == current || !mounted || _exiting) return;
+    _setControlsVisible(false);
+    _pageTurns.cancelQueue();
+    await _pageTurns.settled();
+    try {
+      await controller.saveBeforeExit();
+    } catch (e) {
+      debugPrint('Saving before reopening failed: ${e.runtimeType}');
+    }
+    await preferences.setTxtEncoding(bookId, picked);
+    if (!mounted || _exiting) return;
+
+    // Leave the old engine's widgets first, then let go of its controller:
+    // the other way round they would outlive the state they listen to.
+    _boundController = null;
+    setState(() => _reopening = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    ref.invalidate(readerControllerRpProvider);
+    setState(() => _reopening = false);
+  }
+
+  Future<void> _enterPdfPassword(ReaderController controller) async {
+    final loc = AppLocalizations.of(context)!;
+    final field = TextEditingController();
+    await showNyanSecureEntryDialog(
+      context,
+      title: loc.pdfPasswordTitle,
+      description: loc.pdfPasswordBody,
+      fields: [
+        NyanSecureFieldConfig(
+            label: loc.password, controller: field, autofocus: true),
+      ],
+      confirmLabel: loc.pdfPasswordEnter,
+      cancelLabel: loc.cancel,
+      onConfirm: (values) async => await controller.unlockPdf(values.single)
+          ? null
+          : loc.pdfPasswordWrong,
+    );
+    field.dispose();
+  }
+
+  /// The way out of an error the user can do something about.
+  ({String label, IconData icon, VoidCallback onPressed})? _errorAction(
+      ReaderController controller, ReaderErrorState error) {
+    final loc = AppLocalizations.of(context)!;
+    if (error.type == ReaderErrorType.passwordRequired) {
+      return (
+        label: loc.pdfPasswordEnter,
+        icon: NyanIcons.lockOpen,
+        onPressed: () => unawaited(_enterPdfPassword(controller)),
+      );
+    }
+    // An undetected encoding is the one way a TXT fails to parse.
+    if (error.type == ReaderErrorType.parseFailed &&
+        controller.book.format == 'txt') {
+      return (
+        label: loc.txtEncoding,
+        icon: NyanIcons.language,
+        onPressed: () => unawaited(_pickTxtEncoding(controller)),
+      );
+    }
+    return null;
+  }
+
   Widget _buildReader(BuildContext context) {
+    if (_reopening) return const Scaffold(body: SizedBox.shrink());
     return FutureBuilder<Map<String, dynamic>?>(
       future: _bookFuture,
       builder: (context, snapshot) {
@@ -430,7 +556,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                 child: LayoutBuilder(
                                   builder: (context, constraints) {
                                     final padding =
-                                        MediaQuery.of(context).padding;
+                                        ReaderSystemBars.bodyInsetsOf(context);
                                     return Stack(
                                       children: [
                                         Padding(
@@ -706,6 +832,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                 errorState: errorState,
                                 onBack: () => Navigator.pop(context),
                                 onRetry: controller.retry,
+                                action: _errorAction(controller, errorState),
                               ),
                             ),
                           );
@@ -983,6 +1110,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           brightnessController: _brightnessController,
           showSheetChrome: false,
           showHeader: false,
+          onPickTxtEncoding: controller.book.format == 'txt'
+              ? () => unawaited(_pickTxtEncoding(controller))
+              : null,
         );
       case DockAction.chapters:
         return ChapterListWidget(

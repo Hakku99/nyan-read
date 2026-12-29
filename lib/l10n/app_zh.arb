@@ -546,7 +546,7 @@
   "exportDataSubtitle": "进度、书签和笔记，不含书籍文件",
   "exportDataSheetSubtitle": "选择阅读记录的保存方式，不含书籍文件",
   "saveToDevice": "保存到设备",
-  "saveToDeviceSubtitle": "将 JSON 备份存储到文件",
+  "saveToDeviceSubtitle": "存储到你选择的文件夹",
   "shareVia": "分享...",
   "shareViaSubtitle": "通过 Gmail、Drive 等应用发送",
   "importData": "导入阅读记录",
@@ -779,5 +779,53 @@
   "languageTraditionalHint": "中文 · 繁体中文",
   "pinUnlockBiometrics": "使用生物识别解锁",
   "previousChapter": "上一章",
-  "nextChapter": "下一章"
+  "nextChapter": "下一章",
+  "failedToLoadShelf": "无法打开书架",
+  "deleteBooksWithFilesBody": "阅读进度、书签、笔记及设备上的源文件将一并删除。",
+  "importSomeFailed": "有 {count} 个文件未能导入。",
+  "@importSomeFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFolderTruncated": "文件夹太大或层级太深，只扫描了一部分，其余请按子文件夹分别添加。",
+  "libraryFolderUnreadable": "无法读取该文件夹，可能已被移动或授权已失效，请重新添加。",
+  "libraryRescanNothingNew": "书库文件夹里没有新书",
+  "rescanLibraryFolders": "重新扫描书库文件夹",
+  "rescanLibraryFoldersSubtitle": "从已添加的 {count} 个文件夹导入新书",
+  "@rescanLibraryFoldersSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "immersiveReading": "全屏阅读",
+  "immersiveReadingSubtitle": "阅读时隐藏系统状态栏和导航栏，点按页面中央恢复",
+  "volumeKeyPageTurn": "音量键翻页",
+  "volumeKeyPageTurnSubtitle": "音量减键下一页，音量加键上一页",
+  "exportNotes": "导出笔记",
+  "exportNotesSubtitle": "按书中顺序导出高亮和笔记",
+  "exportNotesMarkdown": "Markdown",
+  "exportNotesMarkdownHint": "适合 Obsidian、Notion 等笔记软件",
+  "exportNotesText": "纯文本",
+  "exportNotesTextHint": "任何软件都能打开",
+  "exportNotesDestination": "选择笔记的保存方式",
+  "txtEncoding": "文字编码",
+  "txtEncodingHint": "文字显示为乱码时，可在此更换",
+  "txtEncodingAuto": "自动识别",
+  "pdfPasswordTitle": "此 PDF 已加密",
+  "pdfPasswordBody": "输入密码后即可阅读，密码不会被保存。",
+  "pdfPasswordEnter": "输入密码",
+  "pdfPasswordWrong": "密码不正确，无法打开此 PDF。",
+  "exportNoteLabel": "笔记：",
+  "libraryFolderSomeUnreadable": "有书库文件夹无法读取，请重新添加。",
+  "license": "许可证",
+  "licenseSubtitle": "个人及非商业使用免费 · 字体与开源组件",
+  "licenseLegalese": "Copyright 2026 Hakku99。依 PolyForm Noncommercial 1.0.0 免费供非商业使用，商业使用须取得许可。",
+  "diagnosticLog": "导出诊断日志",
+  "diagnosticLogSubtitle": "最近 3 天的记录，只保存在本机",
+  "diagnosticLogDestination": "文本文件，发送前可先查看。书名、文件路径和书籍内容均已去除。"
 }

@@ -18,6 +18,8 @@
 - **PDF** — real outline, text selection, night mode that recolours the page
 - **Typography** — bundled sans and serif, your own font file, size, line height, margins, paragraph spacing, first-line indent, justification
 - **Library** — edit title, author and cover; tags; reading / unread / finished filters
+- **Reading comfort** — full-screen reading, optional volume-key page turning (Android), choice of TXT encoding, password-protected PDFs (Android; iOS untested)
+- **Notes export** — highlights and notes of a book as Markdown or plain text
 - **Open with** — open TXT, EPUB and PDF from other apps; TXT in UTF-8, UTF-16, GBK and Big5
 - **Languages** — English, 简体中文, 繁體中文
 
@@ -133,3 +135,13 @@ flutter test
 ```
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `feat:` / `fix:` / `refactor:` / `perf:` / `docs:` / `test:` / `chore:`, subject ≤ 50 characters.
+
+---
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, change and share for any noncommercial purpose. Commercial use needs separate permission from the copyright holder.
+
+免费供个人及其他非商业用途使用、修改和分享；商业使用须另行取得作者许可。
+
+Bundled fonts and packages keep their own licences; the app lists them under Settings → About → License.
