@@ -7,10 +7,16 @@ import 'package:flutter/widgets.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
+import '../models/book.dart';
 import '../utils/book_cover_cache.dart';
+import '../utils/book_cover_store.dart';
+import '../utils/book_import_fingerprint.dart';
 import '../utils/book_source_access.dart';
+import '../utils/title_sort_key.dart';
 import 'database_service.dart';
+import 'reader_preferences_service.dart';
 
 class BackupRecoveryService extends WidgetsBindingObserver {
   // Mechanism A: keep at most 3 healthy cold-backup snapshots on disk.
@@ -18,7 +24,9 @@ class BackupRecoveryService extends WidgetsBindingObserver {
 
   final DatabaseService _dbService;
 
-  BackupRecoveryService(this._dbService);
+  BackupRecoveryService(this._dbService, this._readerPreferences);
+
+  final ReaderPreferencesService _readerPreferences;
 
   void init() {
     WidgetsBinding.instance.addObserver(this);
@@ -266,6 +274,19 @@ class BackupRecoveryService extends WidgetsBindingObserver {
     final payload = _ExportPayload(
       tempDirPath: tempDir.path,
       books: allBooksList,
+      coverPaths: {
+        for (final book in allBooksList)
+          if (BookCoverStore.fileNamed(book['cover_path'] as String?)
+              case final file?)
+            book['id'] as String: file.path,
+      },
+      txtEncodings: {
+        for (final book in allBooksList)
+          if (_readerPreferences.txtEncodingFor(book['id'] as String)
+              case final encoding when encoding != TxtEncoding.auto)
+            book['id'] as String: encoding.name,
+      },
+      settings: await _readerPreferences.exportSettings(),
       highlights: allHighlightsList,
       bookmarks: allBookmarksList,
     );
@@ -295,13 +316,25 @@ class BackupRecoveryService extends WidgetsBindingObserver {
         final mutableBook = Map<String, dynamic>.from(book);
         mutableBook['highlights'] = highlightsMap[bookId] ?? [];
         mutableBook['bookmarks'] = bookmarksMap[bookId] ?? [];
+        // Only covers the user chose: the others come out of the book again.
+        // ponytail: base64 inside the JSON, ~100 KB a cover; a ZIP if people
+        // set covers by the thousand.
+        final cover = payload.coverPaths[bookId];
+        if (cover != null && File(cover).existsSync()) {
+          mutableBook['cover_image'] =
+              base64Encode(File(cover).readAsBytesSync());
+        }
+        final encoding = payload.txtEncodings[bookId];
+        if (encoding != null) mutableBook['txt_encoding'] = encoding;
         return mutableBook;
       }).toList();
 
       final exportMap = {
-        'version': 1,
+        // 2 only adds fields; older versions of the app ignore them.
+        'version': 2,
         'export_date': DateTime.now().toIso8601String(),
         'app_name': 'Nyan Read',
+        'settings': payload.settings,
         'books': assembledBooksList,
       };
 
@@ -325,10 +358,10 @@ class BackupRecoveryService extends WidgetsBindingObserver {
   }
 
   /// 机制 E: 全局资产导入恢复 (Data Restore)
-  /// file_picker 选文件 → Isolate 负责 readAsString + jsonDecode → 主线程 restoreDataBatch
+  /// file_picker 选文件 → Isolate 负责 readAsString + jsonDecode
   ///
   /// Returns null when the user cancelled the picker.
-  Future<RestoreResult?> importGlobalUserData() async {
+  Future<Map<String, dynamic>?> pickBackup() async {
     // 1. 在主线程唤起文件选择器（Platform Channel）
     final pick = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -343,11 +376,159 @@ class BackupRecoveryService extends WidgetsBindingObserver {
     final filePath = pick.files.single.path!;
 
     // 2. 将 readAsString + jsonDecode 推入 Isolate 防 OOM 与掉帧
-    final parsedJson = await Isolate.run(() => _heavyJsonParseTask(filePath));
+    return Isolate.run(() => _heavyJsonParseTask(filePath));
+  }
 
-    // 3. 将解析后的纯 Dart Map 交给主线程 DatabaseService 批量写入
-    final dbService = _dbService;
-    return dbService.restoreDataBatch(parsedJson);
+  /// Restores [backup] into the books this device already has.
+  Future<RestoreResult> restoreBackup(Map<String, dynamic> backup) async {
+    final result = await _dbService.restoreDataBatch(backup);
+    await _restoreCoversAndEncodings(backup);
+    final settings = backup['settings'];
+    if (settings is Map<String, dynamic>) {
+      await _readerPreferences.importSettings(settings);
+    }
+    return result;
+  }
+
+  /// The books of [backup] that are not on this device, by content signature.
+  /// A book without a signature cannot be recognised, so it is not in here;
+  /// nor is one that a local book still without a signature may well be (the
+  /// restore matches those by title), or it would be added twice.
+  Future<Map<String, Map<String, dynamic>>> missingBooks(
+      Map<String, dynamic> backup) async {
+    final rows = await _dbService.getAllBooks();
+    final local = {for (final row in rows) row['content_signature']};
+    final unsignedTitles = {
+      for (final row in rows)
+        if ((row['content_signature'] as String? ?? '').isEmpty) row['title'],
+    };
+    return {
+      for (final book in _booksOf(backup))
+        if (book['content_signature'] case final String signature
+            when signature.isNotEmpty &&
+                !local.contains(signature) &&
+                !unsignedTitles.contains(book['title']))
+          signature: book,
+    };
+  }
+
+  /// Looks through [documents] (as listed by
+  /// [BookSourcePlatform.listTreeDocuments]) for the missing books of [backup],
+  /// puts those it finds on their shelf and restores them.
+  ///
+  /// Matches by content only, never by name. Nothing is written until the
+  /// search is over; cancelling it keeps what was found. Running it again is
+  /// safe: a book that is already here is not missing. Returns [previous] with
+  /// the new books counted in.
+  Future<RestoreResult> restoreFromFolder(
+    Map<String, dynamic> backup, {
+    required RestoreResult previous,
+    required List<Map<Object?, Object?>> documents,
+    required bool Function() isCancelled,
+    required void Function(int current) onProgress,
+    @visibleForTesting
+    Future<String?> Function(String uri, String name) signatureOf =
+        _signatureOf,
+  }) async {
+    final wanted = await missingBooks(backup);
+    final found = <String, Book>{};
+    for (final (i, document) in documents.indexed) {
+      if (isCancelled() || found.length == wanted.length) break;
+      onProgress(i + 1);
+      final uri = document['uri'];
+      final name = document['name'];
+      if (uri is! String || name is! String) continue;
+      final signature = await signatureOf(uri, name);
+      final book = wanted[signature];
+      if (signature == null || book == null || found.containsKey(signature)) {
+        continue;
+      }
+      found[signature] = _bookFrom(book, signature, uri, name);
+    }
+    if (found.isEmpty) return previous;
+
+    await _dbService.insertBooks([for (final b in found.values) b.toMap()]);
+    final entries = [
+      for (final book in _booksOf(backup))
+        if (found.containsKey(book['content_signature'])) book,
+    ];
+    await restoreBackup({'books': entries});
+    return RestoreResult(
+      matched: previous.matched + entries.length,
+      written: previous.written + found.length,
+      unmatched: previous.unmatched - entries.length,
+      movedToPrivate: previous.movedToPrivate +
+          found.values.where((b) => b.isPrivate).length,
+    );
+  }
+
+  static Future<String?> _signatureOf(String uri, String name) =>
+      BookImportFingerprint.computeForSource(
+        sourceType: BookSourceType.androidTreeUri,
+        sourceLocator: uri,
+        locatorHint: name,
+      );
+
+  /// The row for a book found again. Private from the start, so it never shows
+  /// on the public shelf; progress is left to the restore that follows.
+  static Book _bookFrom(Map<String, dynamic> backup, String signature,
+      String uri, String fileName) {
+    final title = backup['title'];
+    final author = backup['author'];
+    final addedAt = backup['added_at'];
+    final name = title is String && title.isNotEmpty
+        ? title
+        : basenameWithoutExtension(fileName);
+    return Book(
+      id: const Uuid().v4(),
+      title: name,
+      titleSortKey: buildTitleSortKey(name),
+      author: author is String ? author : 'Unknown',
+      sourceLocator: uri,
+      sourceType: BookSourceType.androidTreeUri,
+      format: extension(fileName).replaceAll('.', '').toLowerCase(),
+      isPrivate: backup['is_private'] == 1,
+      addedAt:
+          addedAt is int ? addedAt : DateTime.now().millisecondsSinceEpoch,
+      contentSignature: signature,
+    );
+  }
+
+  /// Fills in what the database rows do not carry, where the book has none.
+  Future<void> _restoreCoversAndEncodings(Map<String, dynamic> backup) async {
+    final local = {
+      for (final row in await _dbService.getAllBooks())
+        row['content_signature']: row,
+    };
+    for (final book in _booksOf(backup)) {
+      final signature = book['content_signature'];
+      final row = signature is String && signature.isNotEmpty
+          ? local[signature]
+          : null;
+      if (row == null) continue;
+      final id = row['id'] as String;
+
+      final encoding = TxtEncoding.values.asNameMap()[book['txt_encoding']];
+      if (encoding != null &&
+          _readerPreferences.txtEncodingFor(id) == TxtEncoding.auto) {
+        await _readerPreferences.setTxtEncoding(id, encoding);
+      }
+
+      final cover = book['cover_image'];
+      if (cover is! String || row['cover_path'] != null) continue;
+      try {
+        final name = await BookCoverStore.saveBytes(id, base64Decode(cover));
+        await _dbService.updateBook(id, {'cover_path': name});
+      } catch (e) {
+        // The book shows its own cover, or none.
+        debugPrint('Restoring a cover failed: ${e.runtimeType}');
+      }
+    }
+  }
+
+  static Iterable<Map<String, dynamic>> _booksOf(Map<String, dynamic> backup) {
+    final books = backup['books'];
+    return books is List ? books.whereType<Map<String, dynamic>>() : const [];
   }
 
   /// [Isolate 内部] 单纯做文件读取和 JSON 解析，无任何 Platform Channel 调用
@@ -363,10 +544,18 @@ class _ExportPayload {
   final List<Map<String, dynamic>> highlights;
   final List<Map<String, dynamic>> bookmarks;
 
+  /// By book id: the file of a chosen cover, and a TXT encoding set by hand.
+  final Map<String, String> coverPaths;
+  final Map<String, String> txtEncodings;
+  final Map<String, Object> settings;
+
   _ExportPayload({
     required this.tempDirPath,
     required this.books,
     required this.highlights,
     required this.bookmarks,
+    required this.coverPaths,
+    required this.txtEncodings,
+    required this.settings,
   });
 }

@@ -543,14 +543,14 @@
   "emptyShelfTitle": "书架正在等待新的故事",
   "emptyShelfSubtitle": "导入一本书开始阅读",
   "exportData": "导出阅读记录",
-  "exportDataSubtitle": "进度、书签和笔记，不含书籍文件",
+  "exportDataSubtitle": "进度、笔记、封面和设置，不含书籍文件",
   "exportDataSheetSubtitle": "选择阅读记录的保存方式，不含书籍文件",
   "saveToDevice": "保存到设备",
   "saveToDeviceSubtitle": "存储到你选择的文件夹",
   "shareVia": "分享...",
   "shareViaSubtitle": "通过 Gmail、Drive 等应用发送",
   "importData": "导入阅读记录",
-  "importDataSubtitle": "恢复进度、书签和笔记；需先导入书籍文件",
+  "importDataSubtitle": "恢复进度、笔记、封面和阅读设置",
   "importSuccess": "成功恢复 {count} 本书！",
   "@importSuccess": {
     "placeholders": {
@@ -827,5 +827,32 @@
   "licenseLegalese": "Copyright 2026 Hakku99。依 PolyForm Noncommercial 1.0.0 免费供非商业使用，商业使用须取得许可。",
   "diagnosticLog": "导出诊断日志",
   "diagnosticLogSubtitle": "最近 3 天的记录，只保存在本机",
-  "diagnosticLogDestination": "文本文件，发送前可先查看。书名、文件路径和书籍内容均已去除。"
+  "diagnosticLogDestination": "文本文件，发送前可先查看。书名、文件路径和书籍内容均已去除。",
+  "restoreMissingTitle": "有 {count} 本书不在这台设备上",
+  "@restoreMissingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreMissingBody": "请选择存放这些书的文件夹。书是按内容识别的，改过名字或换了位置也没关系。",
+  "restoreChooseFolder": "选择文件夹",
+  "restoreSkip": "暂不",
+  "restoreSearching": "正在寻找书籍",
+  "restoreSearchingBody": "正在读取文件夹…",
+  "restoreSearchingProgress": "已检查 {current} / {total} 个文件",
+  "@restoreSearchingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNoneFound": "这个文件夹里没有缺少的书，请换一个试试。",
+  "privacyPolicy": "隐私政策",
+  "privacyPolicySubtitle": "不收集任何数据；哪些内容会离开本机"
 }

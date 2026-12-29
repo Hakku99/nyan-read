@@ -51,7 +51,7 @@ flutter pub get
 
 ### Font assets
 
-Subsets of **Noto Sans SC** and **Source Han Serif SC** are committed and bundled; nothing to download. To regenerate them, see [`assets/fonts/README.md`](assets/fonts/README.md).
+Subsets of **Noto Sans SC** and **Noto Serif SC** are committed and bundled; nothing to download. To regenerate them, see [`assets/fonts/README.md`](assets/fonts/README.md).
 
 ### Run
 
@@ -67,9 +67,9 @@ flutter build apk --release
 
 Output: `build/app/outputs/flutter-apk/app-release.apk`
 
-### Sign a release
+A release build needs a key (below). For one that is only for testing, set `NYAN_ALLOW_DEBUG_SIGNING=true` first; it is signed with the debug key and can never be updated to a real release.
 
-Without a key of your own, release builds are signed with the debug key: fine for testing, rejected by app stores.
+### Sign a release
 
 1. Create a keystore once, outside of Git, and back it up. An app published with it cannot be updated without it:
 
@@ -79,6 +79,33 @@ Without a key of your own, release builds are signed with the debug key: fine fo
 
 2. Copy `android/key.properties.example` to `android/key.properties` and fill in the passwords. Both files are git-ignored.
 3. Build as above.
+
+### Publish a release
+
+Pushing a version tag builds the APKs on GitHub ([`release.yml`](.github/workflows/release.yml)) and puts them in a **draft** release. Nothing is public until you publish the draft.
+
+Once, store the key under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The keystore file as Base64. PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path android/upload-keystore.jks))) \| Set-Clipboard` |
+| `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
+| `ANDROID_KEY_ALIAS` | `upload` |
+| `ANDROID_KEY_PASSWORD` | Key password |
+
+For each release:
+
+1. Raise `version` in `pubspec.yaml`, for example `1.0.1+2`. The number after `+` must grow every time, or phones refuse the update. Merge it to `main`.
+2. Tag that commit and push the tag: `git tag v1.0.1`, then `git push origin v1.0.1`.
+3. Check the draft under **Releases** and publish it.
+
+The build stops if the tag and `pubspec.yaml` disagree, the commit is not on `main`, a test fails or the key is missing.
+
+### Privacy policy
+
+[English](assets/privacy/en.md) · [简体中文](assets/privacy/zh.md) · [繁體中文](assets/privacy/zh_Hant.md). The app shows the same files.
+
+### Application ID
 
 The application ID is `io.github.hakku99.nyanread`. Builds from before it changed (`com.example.nyan_read`) are a separate app to Android: export the reading records there, import the books here, then import the records.
 

@@ -1037,6 +1037,18 @@ class DatabaseService {
     );
   }
 
+  /// Adds all of [books] or, when one fails, none.
+  Future<void> insertBooks(List<Map<String, dynamic>> books) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final book in books) {
+        batch.insert('books', book);
+      }
+      await batch.commit(noResult: true);
+    });
+  }
+
   Future<List<Map<String, dynamic>>> getBookImportEntries() async {
     final db = await database;
     return await db.query(
@@ -1409,6 +1421,8 @@ class DatabaseService {
   ///
   /// Core contract (AGENTS.md §3.5.5):
   ///   - Never INSERT a new book here; only UPDATE metadata for existing local books.
+  ///     Books found again in a folder are added first, by
+  ///     BackupRecoveryService.restoreFromFolder, and then come through here.
   ///   - Primary match key is `content_signature` — a SAMPLED fingerprint,
   ///     not a full-file hash: SHA-256 over `nyan-read-v1|ext|size|` + the
   ///     first and last 64 KB of the file (see

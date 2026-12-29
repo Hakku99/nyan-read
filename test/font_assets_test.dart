@@ -21,4 +21,15 @@ void main() {
       expect(isTrueType || isOpenType, isTrue, reason: path);
     }
   });
+
+  // The licence of Source Han fonts reserves the name "Source": a subset may
+  // not carry it. The serif is Noto Serif SC, the same design, for that reason.
+  // CFF names are plain ASCII in the file; the name table is UTF-16.
+  test('no bundled font is named after the reserved font name', () {
+    for (final font in Directory('assets/fonts/subset').listSync()) {
+      final text = String.fromCharCodes(
+          (font as File).readAsBytesSync().where((b) => b != 0));
+      expect(text, isNot(matches(RegExp('Source ?Han'))), reason: font.path);
+    }
+  });
 }

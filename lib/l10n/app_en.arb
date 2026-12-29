@@ -567,14 +567,14 @@
   "emptyShelfTitle": "Bookshelf is waiting for stories",
   "emptyShelfSubtitle": "Import a book to start reading",
   "exportData": "Export Reading Data",
-  "exportDataSubtitle": "Progress, bookmarks and notes — no book files",
+  "exportDataSubtitle": "Progress, notes, covers and settings — no book files",
   "exportDataSheetSubtitle": "Choose where your reading data goes. Book files are not included.",
   "saveToDevice": "Save to Device",
   "saveToDeviceSubtitle": "Store it in a folder you choose",
   "shareVia": "Share...",
   "shareViaSubtitle": "Send via Gmail, Drive or another app",
   "importData": "Import Reading Data",
-  "importDataSubtitle": "Restores progress, bookmarks and notes — import your book files first",
+  "importDataSubtitle": "Brings back progress, notes, covers and reading settings",
   "importSuccess": "Successfully restored {count} books!",
   "@importSuccess": {
     "placeholders": {
@@ -851,5 +851,32 @@
   "licenseLegalese": "Copyright 2026 Hakku99. Free for noncommercial use under PolyForm Noncommercial 1.0.0; commercial use needs permission.",
   "diagnosticLog": "Export Diagnostic Log",
   "diagnosticLogSubtitle": "The last 3 days, kept on this device only",
-  "diagnosticLogDestination": "A text file you can read before sending it. Book titles, file paths and book text are left out."
+  "diagnosticLogDestination": "A text file you can read before sending it. Book titles, file paths and book text are left out.",
+  "restoreMissingTitle": "{count, plural, one{1 book isn't on this device} other{{count} books aren't on this device}}",
+  "@restoreMissingTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreMissingBody": "Choose the folder your books are in. They are recognised by their content, so a new name or place doesn't matter.",
+  "restoreChooseFolder": "Choose folder",
+  "restoreSkip": "Not now",
+  "restoreSearching": "Looking for your books",
+  "restoreSearchingBody": "Reading the folder...",
+  "restoreSearchingProgress": "Checked {current} of {total} files",
+  "@restoreSearchingProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNoneFound": "None of the missing books are in that folder. Try another one.",
+  "privacyPolicy": "Privacy Policy",
+  "privacyPolicySubtitle": "Nothing is collected; what can leave this device, and when"
 }

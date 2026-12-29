@@ -1096,7 +1096,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportData => '导出阅读记录';
 
   @override
-  String get exportDataSubtitle => '进度、书签和笔记，不含书籍文件';
+  String get exportDataSubtitle => '进度、笔记、封面和设置，不含书籍文件';
 
   @override
   String get exportDataSheetSubtitle => '选择阅读记录的保存方式，不含书籍文件';
@@ -1117,7 +1117,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importData => '导入阅读记录';
 
   @override
-  String get importDataSubtitle => '恢复进度、书签和笔记；需先导入书籍文件';
+  String get importDataSubtitle => '恢复进度、笔记、封面和阅读设置';
 
   @override
   String importSuccess(int count) {
@@ -1515,6 +1515,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diagnosticLogDestination => '文本文件，发送前可先查看。书名、文件路径和书籍内容均已去除。';
+
+  @override
+  String restoreMissingTitle(int count) {
+    return '有 $count 本书不在这台设备上';
+  }
+
+  @override
+  String get restoreMissingBody => '请选择存放这些书的文件夹。书是按内容识别的，改过名字或换了位置也没关系。';
+
+  @override
+  String get restoreChooseFolder => '选择文件夹';
+
+  @override
+  String get restoreSkip => '暂不';
+
+  @override
+  String get restoreSearching => '正在寻找书籍';
+
+  @override
+  String get restoreSearchingBody => '正在读取文件夹…';
+
+  @override
+  String restoreSearchingProgress(int current, int total) {
+    return '已检查 $current / $total 个文件';
+  }
+
+  @override
+  String get restoreNoneFound => '这个文件夹里没有缺少的书，请换一个试试。';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get privacyPolicySubtitle => '不收集任何数据；哪些内容会离开本机';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2609,7 +2643,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exportData => '匯出閱讀記錄';
 
   @override
-  String get exportDataSubtitle => '進度、書籤和筆記，不含書籍檔案';
+  String get exportDataSubtitle => '進度、筆記、封面和設定，不含書籍檔案';
 
   @override
   String get exportDataSheetSubtitle => '選擇閱讀記錄的儲存方式，不含書籍檔案';
@@ -2630,7 +2664,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importData => '匯入閱讀記錄';
 
   @override
-  String get importDataSubtitle => '恢復進度、書籤和筆記；需先匯入書籍檔案';
+  String get importDataSubtitle => '恢復進度、筆記、封面和閱讀設定';
 
   @override
   String importSuccess(int count) {
@@ -3028,4 +3062,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get diagnosticLogDestination => '文字檔，傳送前可先查看。書名、檔案路徑和書籍內容均已去除。';
+
+  @override
+  String restoreMissingTitle(int count) {
+    return '有 $count 本書不在這台裝置上';
+  }
+
+  @override
+  String get restoreMissingBody => '請選擇存放這些書的資料夾。書是按內容識別的，改過名字或換了位置也沒關係。';
+
+  @override
+  String get restoreChooseFolder => '選擇資料夾';
+
+  @override
+  String get restoreSkip => '暫不';
+
+  @override
+  String get restoreSearching => '正在尋找書籍';
+
+  @override
+  String get restoreSearchingBody => '正在讀取資料夾…';
+
+  @override
+  String restoreSearchingProgress(int current, int total) {
+    return '已檢查 $current / $total 個檔案';
+  }
+
+  @override
+  String get restoreNoneFound => '這個資料夾裡沒有缺少的書，請換一個試試。';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get privacyPolicySubtitle => '不收集任何資料；哪些內容會離開本機';
 }

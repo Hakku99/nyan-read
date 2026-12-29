@@ -90,12 +90,16 @@ flutter:
   assets:
     - assets/images/
     - assets/brand/
+    # Shown in the app, and the published policy itself.
+    - assets/privacy/
+    # Where the app reads its own version (app_version.dart).
+    - pubspec.yaml
 
   # Shown with every package's licence on the in-app licence page. LICENSE
   # at the root is picked up by itself.
   licenses:
     - assets/licenses/noto_sans_sc.txt
-    - assets/licenses/source_han_serif_sc.txt
+    - assets/licenses/noto_serif_sc.txt
 
   # 本地字体注册：打包的是 assets/fonts/subset/ 下的子集（见 assets/fonts/README.md）。
   fonts:
@@ -107,11 +111,11 @@ flutter:
           weight: 500
         - asset: assets/fonts/subset/NotoSansSC-SemiBold.ttf
           weight: 600
-    - family: Source Han Serif SC
+    - family: Noto Serif SC
       fonts:
-        - asset: assets/fonts/subset/SourceHanSerifSC-Regular.otf
+        - asset: assets/fonts/subset/NotoSerifSC-Regular.otf
           weight: 400
-        - asset: assets/fonts/subset/SourceHanSerifSC-SemiBold.otf
+        - asset: assets/fonts/subset/NotoSerifSC-SemiBold.otf
           weight: 600
 
 

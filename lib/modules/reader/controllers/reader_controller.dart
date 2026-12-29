@@ -137,6 +137,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
           type: ReaderErrorType.fileNotFound,
           userMessage: BookSourceAccess.unavailableMessage,
           technicalMessage: BookSourceAccess.technicalMessage(book),
+          report: _report(),
         );
         notifyListeners();
         return;
@@ -196,11 +197,21 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
             ? BookSourceAccess.unavailableMessage
             : null,
         technicalMessage: "$e\n$stack",
+        report: _report(e, stack),
       );
       _renderEpoch++;
       notifyListeners();
     }
   }
+
+  /// See [ReaderErrorState.report]. Never the message of [error]: it may hold
+  /// a path or a piece of the book.
+  String _report([Object? error, StackTrace? stack]) => [
+        'Book: ${book.format}, ${book.sourceType}',
+        if (error != null) 'Exception: ${error.runtimeType}',
+        // The head of a trace has all it takes to look it up.
+        if (stack != null) ...'$stack'.split('\n').take(24),
+      ].join('\n');
 
   // PdfReaderEngine.initialize() returns before the document is open, so an
   // open failure (corrupt / encrypted PDF, revoked SAF grant) never reaches
@@ -228,6 +239,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
               : ReaderErrorType.parseFailed,
       userMessage: isMissing ? BookSourceAccess.unavailableMessage : null,
       technicalMessage: describePdfOpenError(error),
+      report: _report(error),
     );
     _renderEpoch++;
     notifyListeners();
