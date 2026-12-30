@@ -12,7 +12,7 @@ import '../nyan_theme_context.dart';
 /// [shelf] = surface chip + grouped shadow, **`textPrimary` w600** selected /
 ///   `textMuted` unselected. The top-level Public/Private shelf switcher
 ///   (`BookshelfScreen.jsx`): a dark bold label reads as page-level navigation,
-///   not an in-panel adjustment. Documented exception to AGENTS.md §4.3.
+///   not an in-panel adjustment.
 enum SegmentedTabStyle {
   emphasis,
   subtle,
@@ -92,7 +92,7 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
       decoration: BoxDecoration(
         color: trackBg,
         borderRadius: BorderRadius.circular(NyanRadius.control),
-        // No border — recessed by tone only (AGENTS.md §4.3 / bundle spec).
+        // No border — recessed by tone only (bundle spec).
       ),
       padding: EdgeInsets.all(trackPadding),
       child: LayoutBuilder(

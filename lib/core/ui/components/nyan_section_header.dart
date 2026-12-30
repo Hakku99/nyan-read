@@ -5,7 +5,7 @@ import '../nyan_theme_context.dart';
 
 /// Olive eyebrow section header above grouped cards.
 /// Uses [NyanTypography.eyebrowStyle] (11pt / w500 / primaryDeep) per
-/// `_chrome.jsx` SectionHdr and AGENTS.md §4.2.5.
+/// `_chrome.jsx` SectionHdr.
 ///
 /// Pass `withLeadingDot: true` to add a small olive dot before the title — a
 /// quietly distinctive accent used by Book Details, opt-out by default so the
@@ -27,7 +27,7 @@ class NyanSectionHeader extends StatelessWidget {
     final nyan = context.nyanTheme;
 
     // Spec (_chrome.jsx SectionHdr): 11px/w500/primaryDeep/lh1.0 eyebrow caption.
-    // NyanTypography.eyebrowStyle already encodes these values per AGENTS.md §4.2.5.
+    // NyanTypography.eyebrowStyle already encodes these values.
     final titleWidget = Text(
       title.toUpperCase(),
       style: NyanTypography.eyebrowStyle(nyan.primaryDeep),

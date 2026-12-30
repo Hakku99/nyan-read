@@ -75,7 +75,7 @@ class _BookshelfSortSheetState extends State<_BookshelfSortSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Title — spec: padding "12px 20px 4px", font "600 18px/1.2 -0.1px".
-          // 18pt is the NyanOnePaperSheet title exception (AGENTS.md §4.2.5).
+          // 18pt is the NyanOnePaperSheet title size.
           Padding(
             padding: const EdgeInsets.fromLTRB(
               NyanSpacing.space20,

@@ -14,7 +14,7 @@ import '../nyan_theme_context.dart';
 /// The chip "lifts off the track" when selected — no fill, just a matcha edge.
 ///
 /// Source: `colors_and_type.css` `--r-chip`; `components/primitives.jsx`
-/// `PillButton`; `AGENTS.md §4.3`.
+/// `PillButton`.
 class NyanPillButton extends StatelessWidget {
   const NyanPillButton({
     super.key,
@@ -30,7 +30,7 @@ class NyanPillButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   // Optional horizontal padding override — spec allows 6pt for dense rows
-  // (e.g. Compact/Standard/Comfortable line-height pills). §4.6 delivery package.
+  // (e.g. Compact/Standard/Comfortable line-height pills).
   final double? horizontalPadding;
 
   static const _kRadius = NyanRadius.chip;
@@ -50,7 +50,7 @@ class NyanPillButton extends StatelessWidget {
     // AnimatedContainer owns the background + border so they cross-fade.
     // Material is transparent and only provides the InkWell ripple clip.
     // Visual chip stays at the spec's 36pt; the outer box extends the hit area
-    // to the AGENTS.md 4.3 44pt minimum.
+    // to the 44pt minimum (AGENTS.md §4.4).
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onPressed,
@@ -83,8 +83,8 @@ class NyanPillButton extends StatelessWidget {
           borderRadius: _kBorderRadius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              // Spec PillButton: minHeight 36 (§4.6 delivery-package override
-              // of §4.3 minTapTarget 44 — dense settings panel context).
+              // Spec PillButton: minHeight 36 — dense settings panel; the outer box
+              // above supplies the 44pt tap target.
               minHeight: 36.0,
             ),
             child: Padding(

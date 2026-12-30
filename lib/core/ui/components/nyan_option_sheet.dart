@@ -301,8 +301,7 @@ class _RadioRow<T> extends StatelessWidget {
                         item.hint!,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          // Spec: 12.5pt — between meta(13) and caption(11),
-                          // option hint is a named spec exception (§4.6).
+                          // Spec: 12.5pt — between meta(13) and caption(11).
                           fontSize: 12.5,
                           fontWeight: FontWeight.w400,
                           height: 1.3,

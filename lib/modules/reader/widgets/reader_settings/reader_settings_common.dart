@@ -18,7 +18,7 @@ const double kReaderLineHeightMax = 2.5;
 
 /// Spec-aligned Knob container wrapping each reader-settings control group.
 /// Background: [NyanTheme.overlayField]; radius: [NyanRadius.cardNested] (16pt);
-/// padding: 14pt (spec-defined exception to §4.2.3 — `reader.jsx` `Knob { padding: 14 }`).
+/// padding: 14pt (`reader.jsx` `Knob { padding: 14 }`).
 /// Header: bold 15px label left + optional 13px meta hint right.
 ///
 /// Source: `components/reader.jsx` `Knob`.
@@ -34,10 +34,9 @@ class ReaderSettingsKnob extends StatelessWidget {
   final String? hint;
   final Widget child;
 
-  // Deliberate exception to §4.2.3 — spec `reader.jsx` Knob { padding: 14 }.
-  // §4.6: delivery package takes priority over the 8-multiple spacing rule.
+  // Spec: `reader.jsx` Knob { padding: 14 }.
   static const double _kPadding = 14.0;
-  // Spec: 600 / 15px label. §4.6 exception to the 6-size type ladder (§4.2.5).
+  // Spec: 600 / 15px label.
   static const double _kLabelSize = 15.0;
   // Spec: marginBottom 11px between label row and control children.
   static const double _kHeaderGap = 11.0;

@@ -15,16 +15,13 @@ import '../nyan_theme_context.dart';
 /// completes, fails, is skipped, or is mid-flight. One card for the whole app
 /// so confirmations read the same everywhere.
 ///
-/// Floating-chrome doctrine (AGENTS.md §4.3): a rounded [NyanRadius.cardNested]
+/// Floating-chrome doctrine: a rounded [NyanRadius.cardNested]
 /// card on [NyanTheme.surface], lifted on [NyanShadows.subtle] (the token
 /// reserved for toasts), inset [NyanSpacing.space12] from the edges, no scrim.
-///
-/// Source of truth: `.design/project/components/surfaces/NyanResponse.jsx`.
 enum NyanResponseStatus { success, error, skipped, info, loading }
 
 // ── Component-internal metrics ───────────────────────────────────────────────
-// These sit off the standard spacing/size ladders by design (§4.6 delivery
-// package priority); they are confined to this one surface.
+// These sit off the standard spacing/size ladders by design; they are confined to this one surface.
 //
 // Source: `NyanResponse.jsx` — `padding: "10px 12px"`, `minHeight: 56`,
 // title→description `marginTop: 2`, icon tile `36×36`, glyph `fontSize: 20`,

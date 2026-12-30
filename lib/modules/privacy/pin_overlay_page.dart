@@ -20,7 +20,7 @@ enum _PinInputError { mismatch, unavailable }
 
 /// Full-screen PIN takeover (U16). Light branch uses resolved NyanTheme tokens;
 /// dark branch uses bespoke ink literals (`#1D211E` / `#E8E1D5`) matching the
-/// handoff mock — see AGENTS.md §4.2.1 for the documented exception.
+/// handoff mock.
 /// Source: `screens/bundle4.jsx` `PinOverlay`.
 class PinOverlayPage extends StatefulWidget {
   final PinOverlayMode mode;

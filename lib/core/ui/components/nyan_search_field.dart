@@ -119,7 +119,7 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
             ),
           ),
           if (hasText)
-            // 22pt glyph centred in a 44pt hit box (§4.3).
+            // 22pt glyph centred in a 44pt hit box (§4.4).
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => widget.controller.clear(),

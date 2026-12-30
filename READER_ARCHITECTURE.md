@@ -734,14 +734,10 @@ The reader architecture is much cleaner than before, but a few cleanup items rem
 2. `ReaderEngine.goToChapter(...)` still has a default no-op implementation.
    - It is harmless, but still a placeholder in the core contract.
 
-3. ~~`ReaderEngine.setConfig(...)` remains a no-op in EPUB and PDF.~~ Resolved: EPUB applies all of it, PDF the colours.
-
-4. ~~`ReaderCapabilities` is still mostly boolean-only.~~ Resolved by P2-4: every capability is now a `CapabilityLevel` (`none / limited / full`). PDF declares `limited` for theme, highlights and annotations.
-
-5. PDF chapter data is synthetic when the file has no outline.
+3. PDF chapter data is synthetic when the file has no outline.
    - `ReaderChapter` supports `isSynthetic`, but there is no richer typed distinction yet.
 
-6. TXT page metrics are estimated, not exact layout pages.
+4. TXT page metrics are estimated, not exact layout pages.
    - They are still useful, but should not be interpreted as a universal page abstraction.
 
 ## 10. Future Extension Points
@@ -762,11 +758,8 @@ The current architecture is well positioned for incremental extension:
 4. Add typed synthetic navigation models
    - if PDF TOC evolves, split semantic chapters from synthetic navigation more explicitly
 
-5. Add analytics / sync hooks
-   - `ReadingProgressManager` is the natural seam for cloud sync and session analytics
-
-6. Add text-to-speech
+5. Add text-to-speech
    - text-capable engines can expose another optional capability instead of expanding the core contract
 
-7. Add advanced page metrics
+6. Add advanced page metrics
    - if future engines support reliable page semantics, extend `PageMetricsCapability` instead of widening `ReaderEngine`

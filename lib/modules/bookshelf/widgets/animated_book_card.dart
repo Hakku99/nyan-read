@@ -170,7 +170,7 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
               ),
               child: Padding(
                 // ponytail: 10pt vertical matches spec bundle3.jsx BookListRow/SelectBookListRow
-                // "padding: 10px 12px" — §4.6 delivery-bundle takes priority over 8pt grid.
+                // "padding: 10px 12px".
                 padding: const EdgeInsets.symmetric(
                   horizontal: NyanSpacing.space12,
                   vertical: 10,

@@ -8,7 +8,7 @@ import 'package:nyan_read/core/ui/components/segmented_tab_control.dart';
 /// Top = 2: combined with the toolbar's own 8pt bottom padding, totals 10pt —
 /// matching the 10pt gaps below (tabs→chips, chips→hero) so all three pinned-
 /// chrome gaps read as one consistent rhythm.
-/// Bottom = 10: spec `bundle4.jsx` tab wrapper `marginBottom: 10` (§4.6 takes priority).
+/// Bottom = 10: spec `bundle4.jsx` tab wrapper `marginBottom: 10`.
 // ponytail: 10pt is off the 8pt grid by 2pt — pixel-perfect spec value.
 const double _kShelfTrackVerticalPaddingTop = 2;
 const double _kShelfTrackVerticalPaddingBottom = 10;

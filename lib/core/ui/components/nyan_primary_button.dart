@@ -25,7 +25,7 @@ enum NyanPrimaryButtonVariant { primary, deep, ghost }
 /// Implements the Claude Design spec (3 sizes × 3 variants) with:
 ///   • Locked heights (36 / 44 / 52pt) — padding is horizontal-only
 ///   • Single-line label with [TextOverflow.ellipsis]
-///   • 6pt icon↔label gap (AGENTS.md §4.2.3 exception)
+///   • 6pt icon↔label gap
 ///   • Per-variant background / foreground via [NyanTheme] tokens
 ///
 /// See: `nyan-read-design-system/project/ui_kits/nyan_read_app/components.jsx`
@@ -52,7 +52,7 @@ class NyanPrimaryButton extends StatelessWidget {
     final nyan = resolveNyanTheme(Theme.of(context));
     final disabled = onPressed == null;
 
-    // ── Per-size metrics (locked per AGENTS.md §4.2.5 + §4.2.3 exceptions) ─
+    // ── Per-size metrics (locked) ─
     final (double height, double padX, double fontSize, double iconSize) =
         switch (size) {
       NyanPrimaryButtonSize.compact => (
@@ -126,7 +126,7 @@ class NyanPrimaryButton extends StatelessWidget {
                 data: IconThemeData(color: effectiveFg, size: iconSize),
                 child: icon!,
               ),
-              // 6pt icon↔label gap — AGENTS.md §4.2.3 exception
+              // 6pt icon↔label gap
               // (Claude Design `components.jsx` `gap: 6`).
               const SizedBox(width: 6),
               Flexible(child: labelWidget),

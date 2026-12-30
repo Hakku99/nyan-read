@@ -281,7 +281,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                       .clearRecentSearches();
                   setState(() {});
                 },
-                // 44pt hit area around the text link (§4.3).
+                // 44pt hit area around the text link (§4.4).
                 child: Container(
                   constraints: const BoxConstraints(
                     minWidth: NyanSpacing.minTapTarget,
@@ -453,7 +453,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: NyanTypography.uiFontFamily,
-              // Off-ladder 17pt: spec no-match title, §4.6.
+              // Off-ladder 17pt: spec no-match title.
               fontSize: 17,
               fontWeight: FontWeight.w600,
               height: 1.25,

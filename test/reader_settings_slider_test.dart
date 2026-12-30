@@ -33,7 +33,7 @@ void main() {
   }
 
   // The slider follows the reader.jsx `NyanSlider` handoff spec (6pt track,
-  // 20pt ring thumb), which supersedes the older AGENTS.md 4.3 slider row.
+  // 20pt ring thumb).
   group('ReaderSettingsSlider track', () {
     testWidgets('track height is 6pt (handoff NyanSlider spec)',
         (tester) async {
@@ -64,7 +64,7 @@ void main() {
       expect(
         overlay.overlayRadius,
         0.0,
-        reason: 'AGENTS.md §4.3: no glow — was overlayRadius 16',
+        reason: 'no glow — was overlayRadius 16',
       );
     });
   });

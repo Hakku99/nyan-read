@@ -54,7 +54,7 @@ void main() {
       expect(
         text.style?.height,
         1.0,
-        reason: 'eyebrowStyle sets line-height: 1.0 per AGENTS.md §4.2.5',
+        reason: 'eyebrowStyle sets line-height: 1.0',
       );
     });
 

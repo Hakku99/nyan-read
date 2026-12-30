@@ -9,8 +9,7 @@ import '../../core/ui/nyan_theme_context.dart';
 /// U22 "Option C" — Pro nudge: shown in the sponsored slot when no ad is
 /// available. Matches `ProNudge` in the spec.
 ///
-/// §4.4 gradient exception: this card uses large-area gradients that are
-/// explicitly specified in the U22 delivery-package (§4.6 takes priority).
+/// Uses the large-area gradients of the U22 mock.
 class NyanShelfProNudge extends StatelessWidget {
   final VoidCallback? onUpgrade;
 

@@ -96,8 +96,7 @@ class ReaderSettingsThemePanel extends StatelessWidget {
             itemCount: options.length,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              // Spec reader.jsx ThemePanel grid: gap 10 (§4.6 override of
-              // space12).
+              // Spec reader.jsx ThemePanel grid: gap 10.
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
               mainAxisExtent: 74,

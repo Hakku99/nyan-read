@@ -87,7 +87,7 @@ class _ReaderMenuState extends State<ReaderMenu> {
                 // system inset is from the parent SafeArea, not double-stacked here.
                 // When embedded in OnePaperDock (showSheetChrome=false) the dock
                 // already provides 14pt horizontal padding — add none here to
-                // avoid double-padding (F1 width fix, §4.6 delivery-package spec).
+                // avoid double-padding (F1 width fix).
                 final hPad = widget.showSheetChrome ? NyanSpacing.space20 : 0.0;
                 final contentPadding = EdgeInsets.fromLTRB(
                   hPad,

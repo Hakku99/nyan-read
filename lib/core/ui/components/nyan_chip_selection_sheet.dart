@@ -25,7 +25,7 @@ class NyanSelectionOption<T> {
 /// an unbounded [Wrap].
 ///
 /// Source: design bundle README ("option chips use the single outline-selected
-/// pill pattern, not list-rows-with-checks"); `AGENTS.md §4.3`.
+/// pill pattern, not list-rows-with-checks").
 Future<T?> showNyanChipSelectionSheet<T>({
   required BuildContext context,
   required String title,
