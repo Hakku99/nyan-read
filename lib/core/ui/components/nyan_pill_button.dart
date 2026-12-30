@@ -51,16 +51,25 @@ class NyanPillButton extends StatelessWidget {
     // Material is transparent and only provides the InkWell ripple clip.
     // Visual chip stays at the spec's 36pt; the outer box extends the hit area
     // to the 44pt minimum (AGENTS.md §4.4).
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    // One node for the chip: the hit box and the ink would otherwise each be
+    // read out, without saying which chip is chosen.
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
       onTap: onPressed,
-      child: ConstrainedBox(
-        constraints:
-            const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: _buildChip(bg, borderColor, textColor),
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints:
+              const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: _buildChip(bg, borderColor, textColor),
+          ),
         ),
       ),
     );

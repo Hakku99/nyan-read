@@ -468,7 +468,6 @@
       }
     }
   },
-  "bookmarkAdded": "已添加书签",
   "notesAndHighlightsTitle": "笔记与高亮 ({count})",
   "@notesAndHighlightsTitle": {
     "placeholders": {
@@ -854,5 +853,18 @@
   },
   "restoreNoneFound": "这个文件夹里没有缺少的书，请换一个试试。",
   "privacyPolicy": "隐私政策",
-  "privacyPolicySubtitle": "不收集任何数据；哪些内容会离开本机"
+  "privacyPolicySubtitle": "不收集任何数据；哪些内容会离开本机",
+  "addBookmark": "添加书签",
+  "removeBookmark": "移除书签",
+  "bookmarkRemoved": "已移除书签",
+  "bookmarkFailed": "书签操作失败，请重试",
+  "appSettings": "应用设置",
+  "clearText": "清除文字",
+  "increaseFontSize": "增大字号",
+  "decreaseFontSize": "减小字号",
+  "highlightYellow": "黄色高亮",
+  "highlightGreen": "绿色高亮",
+  "highlightBlue": "蓝色高亮",
+  "highlightPink": "粉色高亮",
+  "highlightOrange": "橙色高亮"
 }

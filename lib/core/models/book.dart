@@ -95,6 +95,13 @@ class Book {
       sourceType == BookSourceType.androidContentUri;
   bool get isAndroidTreeUri => sourceType == BookSourceType.androidTreeUri;
   bool get isFinished => finishedAt != null;
+
+  /// The author, or null when the file named none. Rows of such books hold the
+  /// word "Unknown", which must not reach the screen.
+  String? get knownAuthor {
+    final name = author.trim();
+    return name.isEmpty || name.toLowerCase() == 'unknown' ? null : name;
+  }
   bool get isFilePathSource => sourceType == BookSourceType.filePath;
 
   Book copyWith({

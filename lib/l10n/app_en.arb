@@ -492,7 +492,6 @@
       }
     }
   },
-  "bookmarkAdded": "Bookmark added",
   "notesAndHighlightsTitle": "Notes & Highlights ({count})",
   "@notesAndHighlightsTitle": {
     "placeholders": {
@@ -878,5 +877,18 @@
   },
   "restoreNoneFound": "None of the missing books are in that folder. Try another one.",
   "privacyPolicy": "Privacy Policy",
-  "privacyPolicySubtitle": "Nothing is collected; what can leave this device, and when"
+  "privacyPolicySubtitle": "Nothing is collected; what can leave this device, and when",
+  "addBookmark": "Bookmark this page",
+  "removeBookmark": "Remove bookmark",
+  "bookmarkRemoved": "Bookmark removed",
+  "bookmarkFailed": "The bookmark could not be changed. Please try again.",
+  "appSettings": "App settings",
+  "clearText": "Clear text",
+  "increaseFontSize": "Larger text",
+  "decreaseFontSize": "Smaller text",
+  "highlightYellow": "Yellow highlight",
+  "highlightGreen": "Green highlight",
+  "highlightBlue": "Blue highlight",
+  "highlightPink": "Pink highlight",
+  "highlightOrange": "Orange highlight"
 }

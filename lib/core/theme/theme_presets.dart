@@ -447,4 +447,9 @@ SystemUiOverlayStyle nyanSystemOverlayStyle(Brightness brightness) =>
         .copyWith(
       statusBarColor: Colors.transparent,
       systemNavigationBarColor: Colors.transparent,
+      // Both Flutter presets ask for light navigation icons, and Android puts
+      // a grey band behind the three buttons unless told not to.
+      systemNavigationBarIconBrightness:
+          brightness == Brightness.dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
     );

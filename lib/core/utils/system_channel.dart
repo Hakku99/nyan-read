@@ -28,6 +28,17 @@ class SystemChannel {
     }
   }
 
+  /// Makes the next launch screen match the app theme: [dark] or light, or the
+  /// system's own when null. Best-effort; needs Android 12.
+  static Future<void> setLaunchScreenDark(bool? dark) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>('setLaunchScreenDark', {'dark': dark});
+    } catch (e) {
+      debugPrint('setLaunchScreenDark failed: ${e.runtimeType}');
+    }
+  }
+
   /// [onOpened] fires when a document arrives while the app is running. It
   /// carries no data; the listener calls [takeOpenedDocument].
   static void listenForOpenedDocuments(VoidCallback? onOpened) {

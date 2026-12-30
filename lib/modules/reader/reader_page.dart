@@ -15,6 +15,7 @@ import '../../core/theme/nyan_typography.dart';
 import '../../core/theme/theme_presets.dart';
 import '../../core/ui/components/nyan_option_sheet.dart';
 import '../../core/ui/components/nyan_secure_entry_dialog.dart';
+import '../../core/ui/nyan_page_route.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../bookmark/bookmark_list_page.dart';
 import '../notes/notes_list_page.dart';
@@ -59,6 +60,21 @@ export 'controllers/reader_controller.dart';
 
 part 'reader_page_overlay.dart';
 part 'reader_page_gesture_handler.dart';
+
+/// Room the resting dock takes above the system bar.
+const double _kDockClearance = 152;
+
+/// The app theme, or its counterpart when [canvas] is of the other brightness.
+ThemeData _canvasTheme(BuildContext context, Color canvas) {
+  final app = Theme.of(context);
+  final brightness =
+      canvas.computeLuminance() < 0.5 ? Brightness.dark : Brightness.light;
+  if (app.brightness == brightness) return app;
+  return themePresets[brightness == Brightness.dark
+          ? ThemePreset.sumiDark
+          : ThemePreset.creamLight]!
+      .themeData;
+}
 
 class ReaderPage extends ConsumerStatefulWidget {
   final String bookId;
@@ -337,7 +353,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     final bookId = controller.book.id;
     final current = preferences.txtEncodingFor(bookId);
     final picked = await showNyanOptionSheet<TxtEncoding>(
-      context: context,
+      context: _canvasContext,
       title: loc.txtEncoding,
       subtitle: loc.txtEncodingHint,
       options: [
@@ -373,7 +389,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     final loc = AppLocalizations.of(context)!;
     final field = TextEditingController();
     await showNyanSecureEntryDialog(
-      context,
+      _canvasContext,
       title: loc.pdfPasswordTitle,
       description: loc.pdfPasswordBody,
       fields: [
@@ -471,7 +487,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
               controller.clearFound();
               return;
             }
-            _showHighlightNoteDialog(context, controller, highlight);
+            _showHighlightNoteDialog(_canvasContext, controller, highlight);
           },
           onContentTap: (globalPosition) {
             if (!mounted) return;
@@ -479,7 +495,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           },
           onLinkTapped: (link) {
             if (!mounted) return;
-            unawaited(followReaderLink(context, controller, link));
+            unawaited(followReaderLink(_canvasContext, controller, link));
           },
         );
 
@@ -886,7 +902,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                             context,
                             controller,
                           ),
-                          onAddBookmark: () => _handleAddBookmarkFromTopOverlay(
+                          onToggleBookmark: () => _handleBookmarkFromTopOverlay(
                             context,
                             controller,
                           ),
@@ -896,8 +912,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                           brightnessActive: _brightnessPopoverOpen,
                           onOpenSettings: () => Navigator.push(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const SettingsPage(),
+                            _canvasRoute(
+                              controller,
+                              (_) => const SettingsPage(),
                             ),
                           ),
                         ),
@@ -1016,19 +1033,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                 ),
                 // All reader chrome takes its light/dark from the canvas,
                 // not the app: a dark canvas in a light app used to get
-                // glaring cream bars. Pushed pages keep the app theme.
+                // glaring cream bars.
                 builder: (context, bgColor, child) {
-                  final canvas = bgColor.computeLuminance() < 0.5
-                      ? Brightness.dark
-                      : Brightness.light;
-                  final appTheme = Theme.of(context);
                   return Theme(
-                    data: appTheme.brightness == canvas
-                        ? appTheme
-                        : themePresets[canvas == Brightness.dark
-                                ? ThemePreset.sumiDark
-                                : ThemePreset.creamLight]!
-                            .themeData,
+                    data: _canvasTheme(context, bgColor),
                     child: Scaffold(
                       key: readerPageScaffoldKey,
                       backgroundColor: bgColor,
@@ -1117,7 +1125,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       case DockAction.chapters:
         return ChapterListWidget(
           bookTitle: controller.book.title,
-          bookAuthor: controller.book.author,
+          bookAuthor: controller.book.knownAuthor ?? '',
           chapters: controller.chapters,
           currentChapterIndex: controller.currentChapterIndex,
           currentProgress: controller.currentProgress,
@@ -1275,17 +1283,71 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     if (context.mounted) Navigator.of(context).pop();
   }
 
-  /// Top-bar bookmark button: saves a bookmark at the current reading position
-  /// and shows a brief response toast confirming the action.
-  Future<void> _handleAddBookmarkFromTopOverlay(
+  /// Top-bar bookmark button: bookmarks this page, or takes its bookmark away.
+  Future<void> _handleBookmarkFromTopOverlay(
     BuildContext context,
     ReaderController controller,
   ) async {
-    final added = await controller.addBookmark();
-    if (!added || !context.mounted) return;
     final loc = AppLocalizations.of(context)!;
-    SnackBarUtils.show(context, loc.bookmarkAdded, tone: NyanSnackTone.success);
+    final List<Map<String, dynamic>> removed;
+    try {
+      removed = await controller.togglePageBookmark();
+    } catch (e) {
+      debugPrint('[ReaderPage] Bookmark failed (${e.runtimeType})');
+      if (mounted) _showToast(loc.bookmarkFailed, tone: NyanSnackTone.error);
+      return;
+    }
+    // Adding needs no message: the button fills. Removing may take a note
+    // with it, so it offers the way back.
+    if (removed.isEmpty || !mounted) return;
+    _showToast(
+      loc.bookmarkRemoved,
+      actionLabel: loc.undo,
+      onActionTap: () => unawaited(() async {
+        try {
+          await controller.restoreBookmarks(removed);
+        } catch (e) {
+          debugPrint('[ReaderPage] Bookmark undo failed (${e.runtimeType})');
+          if (mounted) {
+            _showToast(loc.bookmarkFailed, tone: NyanSnackTone.error);
+          }
+        }
+      }()),
+    );
   }
+
+  /// Under the reading canvas's theme, unlike this page's own context.
+  BuildContext get _canvasContext =>
+      readerPageScaffoldKey.currentContext ?? context;
+
+  void _showToast(
+    String message, {
+    NyanSnackTone tone = NyanSnackTone.info,
+    String? actionLabel,
+    VoidCallback? onActionTap,
+  }) =>
+      SnackBarUtils.show(
+        _canvasContext,
+        message,
+        tone: tone,
+        actionLabel: actionLabel,
+        onActionTap: onActionTap,
+        bottomClearance: _showControls ? _kDockClearance : 0,
+      );
+
+  /// A page over the book in the canvas's light or dark, so nothing flashes at
+  /// night. Follows the canvas live: the settings page can change it.
+  Route<T> _canvasRoute<T>(ReaderController controller, WidgetBuilder builder) =>
+      MaterialPageRoute<T>(
+        builder: (_) => ListenableBuilder(
+          listenable: controller,
+          builder: (context, child) => NyanThemeScope(
+            theme: _canvasTheme(context, controller.backgroundColor),
+            child: child!,
+          ),
+          child: Builder(builder: builder),
+        ),
+      );
 
   Future<void> _openBookmarksPage(
     BuildContext context,
@@ -1294,13 +1356,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     _setControlsVisible(false);
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => BookmarkListPage(
+      _canvasRoute(
+        controller,
+        (_) => BookmarkListPage(
           bookId: controller.book.id,
           bookTitle: controller.book.title,
         ),
       ),
     );
+    // The page deletes rows on its own.
+    if (mounted) unawaited(controller.reloadBookmarks());
     if (result != null && result is Map<String, dynamic>) {
       await controller.handleBookmarkSelection(result);
     }
@@ -1314,8 +1379,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     _pageTurns.cancelQueue();
     final hit = await Navigator.push<ReaderSearchHit>(
       context,
-      MaterialPageRoute(
-        builder: (_) => ReaderSearchPage(
+      _canvasRoute(
+        controller,
+        (_) => ReaderSearchPage(
           controller: controller,
           isPrivate: _isPrivateBook,
           initialQuery: _lastSearch,
@@ -1323,9 +1389,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         ),
       ),
     );
-    if (hit == null || !context.mounted) return;
+    if (hit == null || !mounted) return;
     controller.showFound(hit);
-    await jumpWithReturn(context, controller, hit.position);
+    await jumpWithReturn(_canvasContext, controller, hit.position);
   }
 
   Future<void> _openHighlightsPage(
@@ -1338,8 +1404,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     // actual jump is handled here after the page returns.
     final result = await Navigator.push<Highlight>(
       context,
-      MaterialPageRoute(
-        builder: (_) => NotesListPage(
+      _canvasRoute(
+        controller,
+        (_) => NotesListPage(
           bookId: controller.book.id,
           bookTitle: controller.book.title,
           isPdf: controller.book.format == 'pdf',
@@ -1381,6 +1448,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         _brightnessPopoverOpen = false;
       }
     });
+    if (visible) _boundController?.refreshPageBookmark();
     if (!visible) _scheduleDisplayedSheetClear();
   }
 

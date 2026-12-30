@@ -120,10 +120,7 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
     final loc = AppLocalizations.of(context)!;
 
     // Author sits on its own line in the spec; format moves to a trailing chip.
-    final author = widget.book.author.trim().isEmpty ||
-            widget.book.author.trim().toLowerCase() == 'unknown'
-        ? loc.unknownAuthor
-        : widget.book.author;
+    final author = widget.book.knownAuthor ?? loc.unknownAuthor;
     final format = widget.book.format.toUpperCase();
 
     // Selection tint follows the grouped panel's outer radius on its first /
@@ -359,6 +356,8 @@ class _AnimatedBookCardListState extends State<AnimatedBookCardList>
                             NyanIcons.chevronRight,
                             size: 15,
                             color: nyan.textSecondary,
+                            semanticLabel:
+                                AppLocalizations.of(context)!.viewDetails,
                           ),
                         ),
                       )

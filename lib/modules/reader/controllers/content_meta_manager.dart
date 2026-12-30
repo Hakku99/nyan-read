@@ -387,6 +387,65 @@ class ContentMetaManager {
     }
   }
 
+  /// The book's bookmarks with their decoded places, so that asking which of
+  /// them are on the page costs no parsing while scrolling.
+  List<({Map<String, dynamic> row, ReadingPosition position})> _bookmarks =
+      const [];
+
+  Future<void> loadBookmarks() async {
+    try {
+      final rows = await _db.getBookmarks(book.id);
+      _bookmarks = [
+        for (final row in rows)
+          if (_bookmarkPosition(row) case final position?)
+            (row: row, position: position),
+      ];
+    } catch (e) {
+      debugPrint('[ContentMetaManager] Loading bookmarks failed '
+          '(${e.runtimeType})');
+    }
+  }
+
+  ReadingPosition? _bookmarkPosition(Map<String, dynamic> row) {
+    final payload = row['position_payload'];
+    if (payload is! String) return null;
+    try {
+      final position = ReadingPosition.fromJson(
+          (row['position_type'] ?? book.format).toString().toLowerCase(),
+          payload);
+      return position.hasLocation ? position : null;
+    } catch (e) {
+      debugPrint('[ContentMetaManager] Skipping a damaged bookmark '
+          '(${e.runtimeType})');
+      return null;
+    }
+  }
+
+  /// Rows of the bookmarks whose place is on the screen.
+  List<Map<String, dynamic>> bookmarksOnPage() {
+    final view = engine.positionVisibilityCapability;
+    if (view == null || _bookmarks.isEmpty) return const [];
+    return [
+      for (final b in _bookmarks)
+        if (view.isPositionVisible(b.position)) b.row,
+    ];
+  }
+
+  Future<void> removeBookmarks(List<Map<String, dynamic>> rows) async {
+    for (final row in rows) {
+      await _db.deleteBookmark(row['id'] as String);
+    }
+    await loadBookmarks();
+  }
+
+  /// Puts back what [removeBookmarks] took, notes included.
+  Future<void> restoreBookmarks(List<Map<String, dynamic>> rows) async {
+    for (final row in rows) {
+      await _db.insertBookmark(row);
+    }
+    await loadBookmarks();
+  }
+
   Future<bool> addBookmark() async {
     final position = engine.getCurrentPosition();
     if (position == null) return false;
@@ -404,6 +463,7 @@ class ContentMetaManager {
     };
 
     await _db.insertBookmark(bookmark);
+    _bookmarks = [..._bookmarks, (row: bookmark, position: position)];
     return true;
   }
 

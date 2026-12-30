@@ -356,7 +356,18 @@ abstract class PagePresentationCapability {
   Future<bool> waitForPagePresentation(PageTurnRequest request);
 }
 
+/// Tells whether a saved position is on the screen right now. A read-only look
+/// at the current layout: it never moves the page.
+abstract class PositionVisibilityCapability {
+  bool isPositionVisible(ReadingPosition position);
+}
+
 extension ReaderEngineCapabilityAccess on ReaderEngine {
+  PositionVisibilityCapability? get positionVisibilityCapability =>
+      this is PositionVisibilityCapability
+          ? this as PositionVisibilityCapability
+          : null;
+
   TextReaderCapability? get textCapability =>
       this is TextReaderCapability ? this as TextReaderCapability : null;
 

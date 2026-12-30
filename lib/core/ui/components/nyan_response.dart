@@ -388,24 +388,36 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 28,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: nyan.primary.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(NyanRadius.chip),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: NyanTypography.uiFontFamily,
-            fontSize: NyanTypography.meta,
-            fontWeight: FontWeight.w600,
-            height: 1.0,
-            color: nyan.primaryDeep,
+    return Semantics(
+      // Its own node: merged into the message it could not be activated.
+      container: true,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(
+          height: NyanSpacing.minTapTarget,
+          child: Center(
+            widthFactor: 1,
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: nyan.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(NyanRadius.chip),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontFamily: NyanTypography.uiFontFamily,
+                  fontSize: NyanTypography.meta,
+                  fontWeight: FontWeight.w600,
+                  height: 1.0,
+                  color: nyan.primaryDeep,
+                ),
+              ),
+            ),
           ),
         ),
       ),

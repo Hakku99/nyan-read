@@ -9,6 +9,7 @@ import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/ui/components/nyan_overlay_style.dart';
 import '../../../core/ui/components/nyan_primary_button.dart';
 import '../../../core/ui/nyan_theme_context.dart';
+import 'text_selection_menu.dart' show highlightColorLabel;
 
 /// Dialog for adding or editing a note on a highlight.
 class HighlightNoteDialog extends StatefulWidget {
@@ -376,6 +377,8 @@ class _ColorPickerRow extends StatelessWidget {
           for (var i = 0; i < colors.length; i++) ...[
             _HighlightColorSwatch(
               color: _parseColor(colors[i]),
+              label: highlightColorLabel(
+                  AppLocalizations.of(context)!, colors[i]),
               isSelected: colors[i] == selectedColorCode,
               onTap: () => onSelected(colors[i]),
             ),
@@ -390,11 +393,13 @@ class _ColorPickerRow extends StatelessWidget {
 class _HighlightColorSwatch extends StatelessWidget {
   const _HighlightColorSwatch({
     required this.color,
+    required this.label,
     required this.isSelected,
     required this.onTap,
   });
 
   final Color color;
+  final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -403,38 +408,43 @@ class _HighlightColorSwatch extends StatelessWidget {
     final nyan = context.nyanTheme;
     final inkColor = _HighlightDialogPalette.displayHighlight(color);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
-        width: _HighlightNoteDialogTokens.pickerSwatchSize,
-        height: _HighlightNoteDialogTokens.pickerSwatchSize,
-        decoration: BoxDecoration(
-          // Swatch shows the highlight fill colour, not the ink variant.
-          color: color,
-          shape: BoxShape.circle,
-          border: isSelected
-              ? null
-              : Border.all(color: inkColor.withValues(alpha: 0.20), width: 1),
-          boxShadow: isSelected
-              ? [
-                  // Outer matcha ring — drawn first (bottommost layer).
-                  BoxShadow(
-                    color: nyan.primaryDeep,
-                    blurRadius: 0,
-                    spreadRadius: 3,
-                    offset: Offset.zero,
-                  ),
-                  // surfaceMuted gap — drawn second (top layer), creates 2 px gap.
-                  BoxShadow(
-                    color: nyan.surfaceMuted,
-                    blurRadius: 0,
-                    spreadRadius: 2,
-                    offset: Offset.zero,
-                  ),
-                ]
-              : const [],
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          width: _HighlightNoteDialogTokens.pickerSwatchSize,
+          height: _HighlightNoteDialogTokens.pickerSwatchSize,
+          decoration: BoxDecoration(
+            // Swatch shows the highlight fill colour, not the ink variant.
+            color: color,
+            shape: BoxShape.circle,
+            border: isSelected
+                ? null
+                : Border.all(color: inkColor.withValues(alpha: 0.20), width: 1),
+            boxShadow: isSelected
+                ? [
+                    // Outer matcha ring — drawn first (bottommost layer).
+                    BoxShadow(
+                      color: nyan.primaryDeep,
+                      blurRadius: 0,
+                      spreadRadius: 3,
+                      offset: Offset.zero,
+                    ),
+                    // surfaceMuted gap — drawn second (top layer), creates 2 px gap.
+                    BoxShadow(
+                      color: nyan.surfaceMuted,
+                      blurRadius: 0,
+                      spreadRadius: 2,
+                      offset: Offset.zero,
+                    ),
+                  ]
+                : const [],
+          ),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 
 import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_spacing.dart';
@@ -138,6 +139,7 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
                       NyanIcons.close,
                       size: _kClearIconSize,
                       color: nyan.surface,
+                      semanticLabel: AppLocalizations.of(context)?.clearText,
                     ),
                   ),
                 ),

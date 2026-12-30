@@ -239,229 +239,232 @@ class _BookDetailsPageState extends ConsumerState<BookDetailsPage> {
       builder: (context, snapshot) {
         final isAvailable = snapshot.data ?? true;
         final hasAvailability = snapshot.hasData;
-        final bottomInset = MediaQuery.paddingOf(context).bottom;
         final friendlySource =
             _friendlySourceSummary(book.sourceLocator, loc);
 
         return Scaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Pinned header — stays above the scroll view so it does not
-              // vanish when the user scrolls down into the detail rows.
-              SafeArea(
-                bottom: false,
-                child: NyanPageHeader(
-                  title: loc.bookDetails,
-                  // Spec (_chrome.jsx PageHdr): plain 40×40 back button, no
-                  // background. NyanRecessedIconButton is for overlaid chrome;
-                  // page headers use a transparent IconButton.
-                  leading: IconButton(
-                    icon: Icon(NyanIcons.back, size: 21),
-                    color: nyanTheme.textPrimary,
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: () => context.pop(),
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(40, 40),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(NyanRadius.control),
-                      ),
-                    ),
-                  ),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(NyanIcons.editNote, size: 21),
+          // Rows must not slide under the three navigation buttons.
+          body: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Pinned header — stays above the scroll view so it does not
+                // vanish when the user scrolls down into the detail rows.
+                SafeArea(
+                  bottom: false,
+                  child: NyanPageHeader(
+                    title: loc.bookDetails,
+                    // Spec (_chrome.jsx PageHdr): plain 40×40 back button, no
+                    // background. NyanRecessedIconButton is for overlaid chrome;
+                    // page headers use a transparent IconButton.
+                    leading: IconButton(
+                      icon: Icon(NyanIcons.back, size: 21),
                       color: nyanTheme.textPrimary,
-                      tooltip: loc.editBook,
-                      onPressed: _edit,
+                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () => context.pop(),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(40, 40),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(NyanRadius.control),
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(
-                    NyanSpacing.space16,
-                    0,
-                    NyanSpacing.space16,
-                    NyanSpacing.space24 + bottomInset,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // ── Hero ─────────────────────────────────────────────
-                      Center(
-                        child: _BookHeroCover(
-                          book: book,
-                          isSourceAvailable: isAvailable,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      // Title — tap to reveal full text in a bottom sheet.
-                      GestureDetector(
-                        onTap: () => _showFullTitleBottomSheet(
-                          context,
-                          book.title,
-                          loc,
-                        ),
-                        child: Text(
-                          book.title,
-                          textAlign: TextAlign.center,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: NyanTypography.section,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.1,
-                            height: 1.35,
-                            color: nyanTheme.textPrimary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        author ?? loc.unknownAuthor,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.meta,
-                          fontWeight: FontWeight.w400,
-                          height: 1.3,
-                          color: author != null
-                              ? nyanTheme.textSecondary
-                              : nyanTheme.textMuted,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      // CTA row: primary action + share icon button side-by-side.
-                      Row(
-                        children: [
-                          Expanded(
-                            child: NyanPrimaryButton(
-                              label: hasAvailability && !isAvailable
-                                  ? loc.fileUnavailableCta
-                                  : displayPercent > 0
-                                      ? loc.continueReading
-                                      : loc.startReading,
-                              onPressed: isAvailable
-                                  ? () => _openReader(context)
-                                  : null,
-                              expanded: true,
-                              size: NyanPrimaryButtonSize.comfortable,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (hasAvailability && !isAvailable) ...[
-                        const SizedBox(height: 10),
-                        _UnavailableNotice(
-                          message: loc.bookSourceUnavailableNotice,
-                        ),
-                      ],
-                      const SizedBox(height: NyanSpacing.space16),
-                      // ── Overview ──────────────────────────────────────────
-                      NyanSectionHeader(
-                        title: loc.bookDetailsOverviewSection,
-                        withLeadingDot: true,
-                      ),
-                      NyanRowGroup(
-                        children: [
-                          _DetailRow(label: loc.title, value: book.title),
-                          _DetailRow(
-                            label: loc.author,
-                            value: author ?? loc.unknownAuthor,
-                          ),
-                          _DetailRow(
-                            label: loc.format,
-                            value: _formatLabel(book.format, loc),
-                          ),
-                          _DetailRow(
-                            label: loc.privacy,
-                            value: book.isPrivate
-                                ? loc.privateShelf
-                                : loc.publicShelf,
-                          ),
-                          _DetailRow(
-                            label: loc.readingProgress,
-                            value: '$displayPercent%',
-                          ),
-                          if (addedAtShort != null)
-                            _DetailRow(label: loc.added, value: addedAtShort),
-                          NyanListRow(
-                            leadingIcon: NyanIcons.tag,
-                            title: loc.bookTags,
-                            subtitle: book.tags.isEmpty
-                                ? loc.bookTagsNone
-                                : book.tags.join(' · '),
-                            showChevron: true,
-                            onTap: _editTags,
-                          ),
-                          NyanListRow(
-                            leadingIcon: NyanIcons.checkCircle,
-                            title: loc.shelfFilterFinished,
-                            trailing: NyanSwitch(
-                              value: book.isFinished,
-                              onChanged: _setFinished,
-                            ),
-                          ),
-                        ],
-                      ),
-                      // ── Source ────────────────────────────────────────────
-                      const SizedBox(height: NyanSpacing.space24),
-                      NyanSectionHeader(
-                        title: loc.bookDetailsSourceSection,
-                        withLeadingDot: true,
-                      ),
-                      NyanRowGroup(
-                        children: [
-                          NyanListRow(
-                            leadingIcon: NyanIcons.folderOpen,
-                            title: loc.originalPath,
-                            // fileNotFound surfaces the error as subtitle text;
-                            // the _UnavailableNotice in the hero is the primary indicator.
-                            subtitle: hasAvailability && !isAvailable
-                                ? loc.fileNotFound
-                                : friendlySource,
-                          ),
-                          NyanListRow(
-                            leadingIcon: NyanIcons.copy,
-                            title: loc.copyPath,
-                            onTap: () {
-                              unawaited(
-                                Clipboard.setData(
-                                  ClipboardData(text: book.sourceLocator),
-                                ),
-                              );
-                              SnackBarUtils.show(context, loc.filePathCopied);
-                            },
-                          ),
-                          NyanListRow(
-                            leadingIcon: NyanIcons.clock,
-                            title: loc.lastOpened,
-                            subtitle: lastReadAt ?? loc.neverRead,
-                          ),
-                        ],
-                      ),
-                      // ── Highlights & Notes ────────────────────────────────
-                      const SizedBox(height: NyanSpacing.space24),
-                      NyanSectionHeader(
-                        title: loc.highlightsAndNotes,
-                        withLeadingDot: true,
-                      ),
-                      NyanRowGroup(
-                        children: [
-                          _HighlightsNotesRow(book: book),
-                        ],
+                    actions: [
+                      IconButton(
+                        icon: const Icon(NyanIcons.editNote, size: 21),
+                        color: nyanTheme.textPrimary,
+                        tooltip: loc.editBook,
+                        onPressed: _edit,
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      NyanSpacing.space16,
+                      0,
+                      NyanSpacing.space16,
+                      NyanSpacing.space24,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // ── Hero ─────────────────────────────────────────────
+                        Center(
+                          child: _BookHeroCover(
+                            book: book,
+                            isSourceAvailable: isAvailable,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        // Title — tap to reveal full text in a bottom sheet.
+                        GestureDetector(
+                          onTap: () => _showFullTitleBottomSheet(
+                            context,
+                            book.title,
+                            loc,
+                          ),
+                          child: Text(
+                            book.title,
+                            textAlign: TextAlign.center,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: NyanTypography.uiFontFamily,
+                              fontSize: NyanTypography.section,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
+                              height: 1.35,
+                              color: nyanTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          author ?? loc.unknownAuthor,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: NyanTypography.uiFontFamily,
+                            fontSize: NyanTypography.meta,
+                            fontWeight: FontWeight.w400,
+                            height: 1.3,
+                            color: author != null
+                                ? nyanTheme.textSecondary
+                                : nyanTheme.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        // CTA row: primary action + share icon button side-by-side.
+                        Row(
+                          children: [
+                            Expanded(
+                              child: NyanPrimaryButton(
+                                label: hasAvailability && !isAvailable
+                                    ? loc.fileUnavailableCta
+                                    : displayPercent > 0
+                                        ? loc.continueReading
+                                        : loc.startReading,
+                                onPressed: isAvailable
+                                    ? () => _openReader(context)
+                                    : null,
+                                expanded: true,
+                                size: NyanPrimaryButtonSize.comfortable,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (hasAvailability && !isAvailable) ...[
+                          const SizedBox(height: 10),
+                          _UnavailableNotice(
+                            message: loc.bookSourceUnavailableNotice,
+                          ),
+                        ],
+                        const SizedBox(height: NyanSpacing.space16),
+                        // ── Overview ──────────────────────────────────────────
+                        NyanSectionHeader(
+                          title: loc.bookDetailsOverviewSection,
+                          withLeadingDot: true,
+                        ),
+                        NyanRowGroup(
+                          children: [
+                            _DetailRow(label: loc.title, value: book.title),
+                            _DetailRow(
+                              label: loc.author,
+                              value: author ?? loc.unknownAuthor,
+                            ),
+                            _DetailRow(
+                              label: loc.format,
+                              value: _formatLabel(book.format, loc),
+                            ),
+                            _DetailRow(
+                              label: loc.privacy,
+                              value: book.isPrivate
+                                  ? loc.privateShelf
+                                  : loc.publicShelf,
+                            ),
+                            _DetailRow(
+                              label: loc.readingProgress,
+                              value: '$displayPercent%',
+                            ),
+                            if (addedAtShort != null)
+                              _DetailRow(label: loc.added, value: addedAtShort),
+                            NyanListRow(
+                              leadingIcon: NyanIcons.tag,
+                              title: loc.bookTags,
+                              subtitle: book.tags.isEmpty
+                                  ? loc.bookTagsNone
+                                  : book.tags.join(' · '),
+                              showChevron: true,
+                              onTap: _editTags,
+                            ),
+                            NyanListRow(
+                              leadingIcon: NyanIcons.checkCircle,
+                              title: loc.shelfFilterFinished,
+                              trailing: NyanSwitch(
+                                value: book.isFinished,
+                                onChanged: _setFinished,
+                              ),
+                            ),
+                          ],
+                        ),
+                        // ── Source ────────────────────────────────────────────
+                        const SizedBox(height: NyanSpacing.space24),
+                        NyanSectionHeader(
+                          title: loc.bookDetailsSourceSection,
+                          withLeadingDot: true,
+                        ),
+                        NyanRowGroup(
+                          children: [
+                            NyanListRow(
+                              leadingIcon: NyanIcons.folderOpen,
+                              title: loc.originalPath,
+                              // fileNotFound surfaces the error as subtitle text;
+                              // the _UnavailableNotice in the hero is the primary indicator.
+                              subtitle: hasAvailability && !isAvailable
+                                  ? loc.fileNotFound
+                                  : friendlySource,
+                            ),
+                            NyanListRow(
+                              leadingIcon: NyanIcons.copy,
+                              title: loc.copyPath,
+                              onTap: () {
+                                unawaited(
+                                  Clipboard.setData(
+                                    ClipboardData(text: book.sourceLocator),
+                                  ),
+                                );
+                                SnackBarUtils.show(context, loc.filePathCopied);
+                              },
+                            ),
+                            NyanListRow(
+                              leadingIcon: NyanIcons.clock,
+                              title: loc.lastOpened,
+                              subtitle: lastReadAt ?? loc.neverRead,
+                            ),
+                          ],
+                        ),
+                        // ── Highlights & Notes ────────────────────────────────
+                        const SizedBox(height: NyanSpacing.space24),
+                        NyanSectionHeader(
+                          title: loc.highlightsAndNotes,
+                          withLeadingDot: true,
+                        ),
+                        NyanRowGroup(
+                          children: [
+                            _HighlightsNotesRow(book: book),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

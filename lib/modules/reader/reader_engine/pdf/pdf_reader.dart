@@ -32,6 +32,7 @@ class PdfReaderEngine
         TextReaderCapability,
         TextSearchCapability,
         PageMetricsCapability,
+        PositionVisibilityCapability,
         PagePresentationCapability {
   final _presentations = <int, ImageProvider>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -538,6 +539,10 @@ class PdfReaderEngine
       _finishNavigation(error, stack);
     }
   }
+
+  @override
+  bool isPositionVisible(ReadingPosition position) =>
+      _isDocumentReady && position.pageNumber == _pdfController.page;
 
   @override
   ReadingPosition? getCurrentPosition() {

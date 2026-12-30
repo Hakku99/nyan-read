@@ -912,7 +912,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addBookmark => 'Add Bookmark';
+  String get addBookmark => 'Bookmark this page';
 
   @override
   String get bookmarks => 'Bookmarks';
@@ -1018,9 +1018,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToDeleteBookmark(String error) {
     return 'Failed to delete bookmark: $error';
   }
-
-  @override
-  String get bookmarkAdded => 'Bookmark added';
 
   @override
   String notesAndHighlightsTitle(int count) {
@@ -1683,4 +1680,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyPolicySubtitle =>
       'Nothing is collected; what can leave this device, and when';
+
+  @override
+  String get removeBookmark => 'Remove bookmark';
+
+  @override
+  String get bookmarkRemoved => 'Bookmark removed';
+
+  @override
+  String get bookmarkFailed =>
+      'The bookmark could not be changed. Please try again.';
+
+  @override
+  String get appSettings => 'App settings';
+
+  @override
+  String get clearText => 'Clear text';
+
+  @override
+  String get increaseFontSize => 'Larger text';
+
+  @override
+  String get decreaseFontSize => 'Smaller text';
+
+  @override
+  String get highlightYellow => 'Yellow highlight';
+
+  @override
+  String get highlightGreen => 'Green highlight';
+
+  @override
+  String get highlightBlue => 'Blue highlight';
+
+  @override
+  String get highlightPink => 'Pink highlight';
+
+  @override
+  String get highlightOrange => 'Orange highlight';
 }

@@ -27,7 +27,7 @@ class _ReaderTopOverlay extends StatelessWidget {
     required this.visible,
     required this.controller,
     required this.onBack,
-    required this.onAddBookmark,
+    required this.onToggleBookmark,
     required this.onSearch,
     required this.onToggleBrightness,
     required this.brightnessActive,
@@ -37,7 +37,7 @@ class _ReaderTopOverlay extends StatelessWidget {
   final bool visible;
   final ReaderController controller;
   final VoidCallback onBack;
-  final VoidCallback onAddBookmark;
+  final VoidCallback onToggleBookmark;
   final VoidCallback onSearch;
   final VoidCallback onToggleBrightness;
   final bool brightnessActive;
@@ -46,6 +46,7 @@ class _ReaderTopOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
+    final loc = AppLocalizations.of(context)!;
     final isDark = nyan.brightness == Brightness.dark;
     // --chrome-edge: invisible in light, a divider ring in dark. Same rule
     // OnePaperDock uses, so the top/bottom chrome reads as a matched set.
@@ -82,6 +83,8 @@ class _ReaderTopOverlay extends StatelessWidget {
                   children: [
                     _TopOverlayIconButton(
                       icon: NyanIcons.back,
+                      label: MaterialLocalizations.of(context)
+                          .backButtonTooltip,
                       color: nyan.textPrimary,
                       iconSize: 22,
                       onTap: onBack,
@@ -109,10 +112,10 @@ class _ReaderTopOverlay extends StatelessWidget {
                                 color: nyan.textPrimary,
                               ),
                             ),
-                            if (controller.book.author.isNotEmpty) ...[
+                            if (controller.book.knownAuthor case final author?) ...[
                               const SizedBox(height: 1),
                               Text(
-                                controller.book.author,
+                                author,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
@@ -132,26 +135,36 @@ class _ReaderTopOverlay extends StatelessWidget {
                     if (controller.engine.searchCapability != null)
                       _TopOverlayIconButton(
                         icon: NyanIcons.search,
+                        label: loc.readerSearchHint,
                         color: nyan.textSecondary,
                         iconSize: 21,
                         onTap: onSearch,
                       ),
                     _TopOverlayIconButton(
                       icon: NyanIcons.sun,
+                      label: loc.readerBrightness,
                       color: nyan.textSecondary,
                       iconSize: 21,
                       active: brightnessActive,
                       activeColor: nyan.primaryDeep,
                       onTap: onToggleBrightness,
                     ),
-                    _TopOverlayIconButton(
-                      icon: NyanIcons.bookmark,
-                      color: nyan.textSecondary,
-                      iconSize: 21,
-                      onTap: onAddBookmark,
+                    ValueListenableBuilder<bool>(
+                      valueListenable: controller.pageBookmarkedListenable,
+                      builder: (context, marked, _) => _TopOverlayIconButton(
+                        icon: marked
+                            ? NyanIcons.bookmarkFilled
+                            : NyanIcons.bookmark,
+                        label: marked ? loc.removeBookmark : loc.addBookmark,
+                        color:
+                            marked ? nyan.primaryDeep : nyan.textSecondary,
+                        iconSize: 21,
+                        onTap: onToggleBookmark,
+                      ),
                     ),
                     _TopOverlayIconButton(
                       icon: NyanIcons.moreHorizontal,
+                      label: loc.appSettings,
                       color: nyan.textSecondary,
                       iconSize: 21,
                       onTap: onOpenSettings,
@@ -174,6 +187,7 @@ class _ReaderTopOverlay extends StatelessWidget {
 class _TopOverlayIconButton extends StatelessWidget {
   const _TopOverlayIconButton({
     required this.icon,
+    required this.label,
     required this.color,
     required this.onTap,
     this.iconSize = 21,
@@ -182,6 +196,9 @@ class _TopOverlayIconButton extends StatelessWidget {
   });
 
   final IconData icon;
+
+  /// Spoken by screen readers, and shown on a long press.
+  final String label;
   final Color color;
   final VoidCallback onTap;
   final double iconSize;
@@ -194,32 +211,35 @@ class _TopOverlayIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = activeColor ?? color;
-    return InkResponse(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      radius: 24,
-      child: SizedBox(
-        width: NyanSpacing.minTapTarget,
-        height: NyanSpacing.minTapTarget,
-        child: Center(
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOutCubic,
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: active
-                  ? accent.withValues(alpha: 0.14)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(NyanRadius.chip),
-            ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: iconSize,
-                color: active ? accent : color,
+    return Tooltip(
+      message: label,
+      child: InkResponse(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        radius: 24,
+        child: SizedBox(
+          width: NyanSpacing.minTapTarget,
+          height: NyanSpacing.minTapTarget,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              curve: Curves.easeOutCubic,
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: active
+                    ? accent.withValues(alpha: 0.14)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(NyanRadius.chip),
+              ),
+              child: Center(
+                child: Icon(
+                  icon,
+                  size: iconSize,
+                  color: active ? accent : color,
+                ),
               ),
             ),
           ),

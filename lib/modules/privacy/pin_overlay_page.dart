@@ -496,6 +496,8 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
                       child: Icon(
                         NyanIcons.close,
                         size: 20,
+                        semanticLabel: MaterialLocalizations.of(context)
+                            .closeButtonLabel,
                         color: isDark
                             ? NyanColors.pinOverlayInk.withValues(alpha: 0.52)
                             : nyan.textMuted,

@@ -66,6 +66,7 @@ class EpubReaderEngine
         TextReaderCapability,
         TextExtractionCapability,
         TextSearchCapability,
+        PositionVisibilityCapability,
         PagePresentationCapability {
   final _imagePresentations = <int, Future<bool> Function(PageTurnRequest)>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -759,6 +760,18 @@ class EpubReaderEngine
       }
     }
     return topmost ?? positions.reduce((a, b) => a.index < b.index ? a : b);
+  }
+
+  @override
+  bool isPositionVisible(ReadingPosition position) {
+    for (final p in _itemPositionsListener.itemPositions.value) {
+      if (p.index != position.paragraphIndex) continue;
+      return p.itemTrailingEdge > 0 &&
+          p.itemLeadingEdge < 1 &&
+          _textLayouts.isLineVisible(position, p.itemLeadingEdge,
+              _scrollPosition?.viewportDimension ?? 0);
+    }
+    return false;
   }
 
   @override

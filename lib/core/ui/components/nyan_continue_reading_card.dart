@@ -44,8 +44,7 @@ class NyanContinueReadingCard extends StatelessWidget {
     final nyan = context.nyanTheme;
     final progress = book.currentProgress.clamp(0.0, 1.0);
     final pct = (progress * 100).round();
-    final hasAuthor = book.author.trim().isNotEmpty &&
-        book.author.trim().toLowerCase() != 'unknown';
+    final hasAuthor = book.knownAuthor != null;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),

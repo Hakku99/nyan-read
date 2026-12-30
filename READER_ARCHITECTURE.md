@@ -181,6 +181,18 @@ Why:
 - PDF has true page numbers.
 - EPUB's previous `0 / 0` values were placeholders, so EPUB is intentionally outside this interface.
 
+### `PositionVisibilityCapability`
+
+Purpose:
+- tell whether a saved position is on the screen, so the bookmark button can show its state
+
+Methods:
+- `isPositionVisible(position)` (read-only; never moves the page)
+
+Implemented by:
+- TXT, EPUB (by the line the position points at)
+- PDF (by page number)
+
 ## 5. Key Models
 
 ### `ReadingPosition`

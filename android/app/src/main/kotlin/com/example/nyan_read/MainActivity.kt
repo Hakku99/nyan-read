@@ -3,6 +3,7 @@ package com.example.nyan_read
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -153,6 +154,19 @@ class MainActivity : FlutterFragmentActivity() {
                             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         } else {
                             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        }
+                        result.success(null)
+                    }
+                    // The system keeps this choice for later launches.
+                    "setLaunchScreenDark" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            splashScreen.setSplashScreenTheme(
+                                when (call.argument<Boolean>("dark")) {
+                                    true -> R.style.LaunchThemeDark
+                                    false -> R.style.LaunchThemeLight
+                                    null -> Resources.ID_NULL
+                                }
+                            )
                         }
                         result.success(null)
                     }

@@ -122,7 +122,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
     return books
         .where((b) =>
             b.title.toLowerCase().contains(q) ||
-            b.author.toLowerCase().contains(q))
+            (b.knownAuthor ?? '').toLowerCase().contains(q))
         .toList(growable: false);
   }
 
@@ -184,6 +184,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                           onTap: () => Navigator.of(context).pop(),
                           child: Icon(
                             NyanIcons.arrowLeft,
+                            semanticLabel: MaterialLocalizations.of(context)
+                                .backButtonTooltip,
                             size: 21,
                             color: nyan.textPrimary,
                           ),

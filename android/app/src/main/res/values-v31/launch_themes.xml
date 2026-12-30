@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch screen of an app theme that differs from the system's.
+         Chosen in MainActivity (setLaunchScreenDark). Same colours as
+         LaunchTheme in styles.xml, which flutter_native_splash generates. -->
+    <style name="LaunchThemeLight" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#F6F3EA</item>
+    </style>
+    <style name="LaunchThemeDark" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#040404</item>
+    </style>
+</resources>

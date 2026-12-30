@@ -48,6 +48,18 @@ class MockContentMetaManager implements ContentMetaManager {
   Future<bool> addBookmark() async => true;
 
   @override
+  Future<void> loadBookmarks() async {}
+
+  @override
+  List<Map<String, dynamic>> bookmarksOnPage() => const [];
+
+  @override
+  Future<void> removeBookmarks(List<Map<String, dynamic>> rows) async {}
+
+  @override
+  Future<void> restoreBookmarks(List<Map<String, dynamic>> rows) async {}
+
+  @override
   Future<void> backfillBookmarkSnippets() async {}
 
   @override

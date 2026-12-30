@@ -29,6 +29,9 @@ Future<T?> showNyanSheet<T>({
   required WidgetBuilder builder,
   bool isDismissible = true,
 }) {
+  // Unlike showDialog, showGeneralDialog does not carry the caller's theme.
+  final themes = InheritedTheme.capture(
+      from: context, to: Navigator.of(context, rootNavigator: true).context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: isDismissible,
@@ -54,7 +57,7 @@ Future<T?> showNyanSheet<T>({
           child: Material(
             // Transparent so NyanOnePaperSheet owns its own surface + shadow.
             type: MaterialType.transparency,
-            child: builder(ctx),
+            child: themes.wrap(Builder(builder: builder)),
           ),
         ),
       );

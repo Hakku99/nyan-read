@@ -20,6 +20,7 @@ import '../../core/theme/nyan_typography.dart';
 import '../../core/theme/theme_presets.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_icons.dart';
+import '../../core/ui/nyan_page_route.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../../core/utils/app_version.dart';
 import '../../core/utils/book_source_platform.dart';
@@ -323,255 +324,259 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ]),
       builder: (context, _) {
         final loc = AppLocalizations.of(context)!;
-        final bottomInset = MediaQuery.paddingOf(context).bottom;
 
         return Scaffold(
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SafeArea(
-                bottom: false,
-                child: NyanPageHeader(
-                  title: loc.settingsTitle,
-                  leading: NyanRecessedIconButton(
-                    icon: NyanIcons.back,
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: () => context.pop(),
+          // Rows must not slide under the three navigation buttons.
+          body: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: NyanPageHeader(
+                    title: loc.settingsTitle,
+                    leading: NyanRecessedIconButton(
+                      icon: NyanIcons.back,
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () => context.pop(),
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    _kHPad,
-                    0,
-                    _kHPad,
-                    _kHPad + bottomInset,
-                  ),
-                  children: [
-                    // ── Appearance ────────────────────────────────────────
-                    NyanSectionHeader(
-                      title: loc.appearance,
-                      withLeadingDot: true,
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      _kHPad,
+                      0,
+                      _kHPad,
+                      _kHPad,
                     ),
-                    NyanRowGroup(
-                      children: [
-                        NyanListRow(
-                          leadingIcon: NyanIcons.palette,
-                          title: loc.themePreset,
-                          subtitle: _themeName(themeManager.currentPreset, loc),
-                          showChevron: true,
-                          onTap: () => _pickTheme(context, themeManager, loc),
-                        ),
-                        NyanListRow(
-                          leadingIcon: NyanIcons.language,
-                          title: loc.language,
-                          subtitle:
-                              _languageNames[languageManager.locale] ??
-                                  'English',
-                          showChevron: true,
-                          onTap: () =>
-                              _pickLanguage(context, languageManager, loc),
-                        ),
-                      ],
-                    ),
-
-                    // ── Reading ───────────────────────────────────────────
-                    NyanSectionHeader(
-                      title: loc.reading,
-                      withLeadingDot: true,
-                    ),
-                    ListenableBuilder(
-                      listenable:
-                          Listenable.merge([readerPrefs, reminderService]),
-                      builder: (context, _) {
-                        return NyanRowGroup(
-                          children: [
-                            // Page Turn Mode — spec: first row in Reading section.
-                            NyanListRow(
-                              leadingIcon: NyanIcons.book,
-                              title: loc.pageTurnMode,
-                              subtitle: _pageTurnSubtitle(
-                                readerPrefs.pageTurnMode,
-                                loc,
-                              ),
-                              showChevron: true,
-                              onTap: () => _pickPageTurnMode(
-                                context,
-                                readerPrefs,
-                                loc,
-                              ),
-                            ),
-                            NyanListRow(
-                              leadingIcon: NyanIcons.sun,
-                              title: loc.keepScreenOn,
-                              subtitle: loc.keepScreenOnSubtitle,
-                              trailing: NyanSwitch(
-                                value: readerPrefs.keepScreenOn,
-                                onChanged: readerPrefs.setKeepScreenOn,
-                              ),
-                            ),
-                            NyanListRow(
-                              leadingIcon: NyanIcons.phone,
-                              title: loc.immersiveReading,
-                              subtitle: loc.immersiveReadingSubtitle,
-                              trailing: NyanSwitch(
-                                value: readerPrefs.immersive,
-                                onChanged: readerPrefs.setImmersive,
-                              ),
-                            ),
-                            // iOS and desktop keep the volume keys to
-                            // themselves.
-                            if (defaultTargetPlatform == TargetPlatform.android)
-                              NyanListRow(
-                                leadingIcon: NyanIcons.pageTurnVertical,
-                                title: loc.volumeKeyPageTurn,
-                                subtitle: loc.volumeKeyPageTurnSubtitle,
-                                trailing: NyanSwitch(
-                                  value: readerPrefs.volumeKeysTurnPages,
-                                  onChanged: readerPrefs.setVolumeKeysTurnPages,
-                                ),
-                              ),
-                            NyanListRow(
-                              leadingIcon: NyanIcons.bell,
-                              title: loc.readingReminder,
-                              subtitle: loc.readingReminderSubtitle,
-                              trailing: NyanSwitch(
-                                value: reminderService.isEnabled,
-                                onChanged: reminderService.setEnabled,
-                              ),
-                            ),
-                            if (reminderService.isEnabled)
-                              NyanListRow(
-                                title: loc.reminderInterval,
-                                subtitle: _reminderIntervalLabel(
-                                  reminderService.intervalMinutes,
-                                  loc,
-                                ),
-                                // Spec: `padding: "12px 16px 12px 52px"` —
-                                // 52pt left aligns the text after the icon-chip
-                                // area (36pt chip + 12pt gap + 4pt nudge = 52).
-                                contentPadding: const EdgeInsets.fromLTRB(
-                                  52,
-                                  NyanSpacing.space12,
-                                  NyanSpacing.space16,
-                                  NyanSpacing.space12,
-                                ),
-                                showChevron: true,
-                                onTap: () => _pickReminderInterval(
-                                  context,
-                                  reminderService,
-                                  loc,
-                                ),
-                              ),
-                            StatefulBuilder(
-                              builder: (context, setLocalState) {
-                                final bookshelfPrefs =
-                                    ref.read(bookshelfPreferencesRpProvider);
-                                return NyanListRow(
-                                  leadingIcon: NyanIcons.delete,
-                                  title: loc.deleteFilesOnRemove,
-                                  subtitle: loc.deleteFilesOnRemoveSubtitle,
-                                  trailing: NyanSwitch(
-                                    value: bookshelfPrefs.deleteFilesOnRemove,
-                                    onChanged: (value) async {
-                                      await bookshelfPrefs
-                                          .setDeleteFilesOnRemove(value);
-                                      setLocalState(() {});
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    // ── Data Management ───────────────────────────────────
-                    NyanSectionHeader(
-                      title: loc.dataManagement,
-                      withLeadingDot: true,
-                    ),
-                    NyanRowGroup(
-                      children: [
-                        NyanListRow(
-                          leadingIcon: NyanIcons.exportData,
-                          title: loc.exportData,
-                          subtitle: loc.exportDataSubtitle,
-                          showChevron: true,
-                          onTap: () => _handleExportData(context, ref),
-                        ),
-                        NyanListRow(
-                          leadingIcon: NyanIcons.cloudDownload,
-                          title: loc.importData,
-                          subtitle: loc.importDataSubtitle,
-                          showChevron: true,
-                          onTap: () => _handleImportData(context, ref),
-                        ),
-                      ],
-                    ),
-
-                    // ── Admin — debug builds only, when the user is Pro ───
-                    // Spec (bundle4.jsx): Admin section with subtitle only when isPro=true.
-                    if (kDebugMode && featureManager.isPro) ...[
+                    children: [
+                      // ── Appearance ────────────────────────────────────────
                       NyanSectionHeader(
-                        title: loc.admin,
+                        title: loc.appearance,
                         withLeadingDot: true,
                       ),
                       NyanRowGroup(
                         children: [
                           NyanListRow(
-                            leadingIcon: NyanIcons.adminPanel,
-                            title: loc.adminPanel,
-                            subtitle: loc.adminPanelSubtitle,
+                            leadingIcon: NyanIcons.palette,
+                            title: loc.themePreset,
+                            subtitle: _themeName(themeManager.currentPreset, loc),
                             showChevron: true,
-                            onTap: () => context.push('/admin'),
+                            onTap: () => _pickTheme(context, themeManager, loc),
+                          ),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.language,
+                            title: loc.language,
+                            subtitle:
+                                _languageNames[languageManager.locale] ??
+                                    'English',
+                            showChevron: true,
+                            onTap: () =>
+                                _pickLanguage(context, languageManager, loc),
+                          ),
+                        ],
+                      ),
+
+                      // ── Reading ───────────────────────────────────────────
+                      NyanSectionHeader(
+                        title: loc.reading,
+                        withLeadingDot: true,
+                      ),
+                      ListenableBuilder(
+                        listenable:
+                            Listenable.merge([readerPrefs, reminderService]),
+                        builder: (context, _) {
+                          return NyanRowGroup(
+                            children: [
+                              // Page Turn Mode — spec: first row in Reading section.
+                              NyanListRow(
+                                leadingIcon: NyanIcons.book,
+                                title: loc.pageTurnMode,
+                                subtitle: _pageTurnSubtitle(
+                                  readerPrefs.pageTurnMode,
+                                  loc,
+                                ),
+                                showChevron: true,
+                                onTap: () => _pickPageTurnMode(
+                                  context,
+                                  readerPrefs,
+                                  loc,
+                                ),
+                              ),
+                              NyanListRow(
+                                leadingIcon: NyanIcons.sun,
+                                title: loc.keepScreenOn,
+                                subtitle: loc.keepScreenOnSubtitle,
+                                trailing: NyanSwitch(
+                                  value: readerPrefs.keepScreenOn,
+                                  onChanged: readerPrefs.setKeepScreenOn,
+                                ),
+                              ),
+                              NyanListRow(
+                                leadingIcon: NyanIcons.phone,
+                                title: loc.immersiveReading,
+                                subtitle: loc.immersiveReadingSubtitle,
+                                trailing: NyanSwitch(
+                                  value: readerPrefs.immersive,
+                                  onChanged: readerPrefs.setImmersive,
+                                ),
+                              ),
+                              // iOS and desktop keep the volume keys to
+                              // themselves.
+                              if (defaultTargetPlatform == TargetPlatform.android)
+                                NyanListRow(
+                                  leadingIcon: NyanIcons.pageTurnVertical,
+                                  title: loc.volumeKeyPageTurn,
+                                  subtitle: loc.volumeKeyPageTurnSubtitle,
+                                  trailing: NyanSwitch(
+                                    value: readerPrefs.volumeKeysTurnPages,
+                                    onChanged: readerPrefs.setVolumeKeysTurnPages,
+                                  ),
+                                ),
+                              NyanListRow(
+                                leadingIcon: NyanIcons.bell,
+                                title: loc.readingReminder,
+                                subtitle: loc.readingReminderSubtitle,
+                                trailing: NyanSwitch(
+                                  value: reminderService.isEnabled,
+                                  onChanged: reminderService.setEnabled,
+                                ),
+                              ),
+                              if (reminderService.isEnabled)
+                                NyanListRow(
+                                  title: loc.reminderInterval,
+                                  subtitle: _reminderIntervalLabel(
+                                    reminderService.intervalMinutes,
+                                    loc,
+                                  ),
+                                  // Spec: `padding: "12px 16px 12px 52px"` —
+                                  // 52pt left aligns the text after the icon-chip
+                                  // area (36pt chip + 12pt gap + 4pt nudge = 52).
+                                  contentPadding: const EdgeInsets.fromLTRB(
+                                    52,
+                                    NyanSpacing.space12,
+                                    NyanSpacing.space16,
+                                    NyanSpacing.space12,
+                                  ),
+                                  showChevron: true,
+                                  onTap: () => _pickReminderInterval(
+                                    context,
+                                    reminderService,
+                                    loc,
+                                  ),
+                                ),
+                              StatefulBuilder(
+                                builder: (context, setLocalState) {
+                                  final bookshelfPrefs =
+                                      ref.read(bookshelfPreferencesRpProvider);
+                                  return NyanListRow(
+                                    leadingIcon: NyanIcons.delete,
+                                    title: loc.deleteFilesOnRemove,
+                                    subtitle: loc.deleteFilesOnRemoveSubtitle,
+                                    trailing: NyanSwitch(
+                                      value: bookshelfPrefs.deleteFilesOnRemove,
+                                      onChanged: (value) async {
+                                        await bookshelfPrefs
+                                            .setDeleteFilesOnRemove(value);
+                                        setLocalState(() {});
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      // ── Data Management ───────────────────────────────────
+                      NyanSectionHeader(
+                        title: loc.dataManagement,
+                        withLeadingDot: true,
+                      ),
+                      NyanRowGroup(
+                        children: [
+                          NyanListRow(
+                            leadingIcon: NyanIcons.exportData,
+                            title: loc.exportData,
+                            subtitle: loc.exportDataSubtitle,
+                            showChevron: true,
+                            onTap: () => _handleExportData(context, ref),
+                          ),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.cloudDownload,
+                            title: loc.importData,
+                            subtitle: loc.importDataSubtitle,
+                            showChevron: true,
+                            onTap: () => _handleImportData(context, ref),
+                          ),
+                        ],
+                      ),
+
+                      // ── Admin — debug builds only, when the user is Pro ───
+                      // Spec (bundle4.jsx): Admin section with subtitle only when isPro=true.
+                      if (kDebugMode && featureManager.isPro) ...[
+                        NyanSectionHeader(
+                          title: loc.admin,
+                          withLeadingDot: true,
+                        ),
+                        NyanRowGroup(
+                          children: [
+                            NyanListRow(
+                              leadingIcon: NyanIcons.adminPanel,
+                              title: loc.adminPanel,
+                              subtitle: loc.adminPanelSubtitle,
+                              showChevron: true,
+                              onTap: () => context.push('/admin'),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      // ── About ─────────────────────────────────────────────
+                      NyanSectionHeader(
+                        title: loc.about,
+                        withLeadingDot: true,
+                      ),
+                      _AboutCard(),
+                      const SizedBox(height: NyanSpacing.space12),
+                      NyanRowGroup(
+                        children: [
+                          NyanListRow(
+                            leadingIcon: NyanIcons.info,
+                            title: loc.license,
+                            subtitle: loc.licenseSubtitle,
+                            showChevron: true,
+                            onTap: () => unawaited(_showLicenses(context, loc)),
+                          ),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.shield,
+                            title: loc.privacyPolicy,
+                            subtitle: loc.privacyPolicySubtitle,
+                            showChevron: true,
+                            onTap: () => Navigator.of(context).push(
+                              nyanPageRoute<void>(
+                                context,
+                                (_) => const PrivacyPolicyPage(),
+                              ),
+                            ),
+                          ),
+                          NyanListRow(
+                            leadingIcon: NyanIcons.bug,
+                            title: loc.diagnosticLog,
+                            subtitle: loc.diagnosticLogSubtitle,
+                            showChevron: true,
+                            onTap: () => _handleExportLog(context, ref),
                           ),
                         ],
                       ),
                     ],
-
-                    // ── About ─────────────────────────────────────────────
-                    NyanSectionHeader(
-                      title: loc.about,
-                      withLeadingDot: true,
-                    ),
-                    _AboutCard(),
-                    const SizedBox(height: NyanSpacing.space12),
-                    NyanRowGroup(
-                      children: [
-                        NyanListRow(
-                          leadingIcon: NyanIcons.info,
-                          title: loc.license,
-                          subtitle: loc.licenseSubtitle,
-                          showChevron: true,
-                          onTap: () => unawaited(_showLicenses(context, loc)),
-                        ),
-                        NyanListRow(
-                          leadingIcon: NyanIcons.shield,
-                          title: loc.privacyPolicy,
-                          subtitle: loc.privacyPolicySubtitle,
-                          showChevron: true,
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const PrivacyPolicyPage(),
-                            ),
-                          ),
-                        ),
-                        NyanListRow(
-                          leadingIcon: NyanIcons.bug,
-                          title: loc.diagnosticLog,
-                          subtitle: loc.diagnosticLogSubtitle,
-                          showChevron: true,
-                          onTap: () => _handleExportLog(context, ref),
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

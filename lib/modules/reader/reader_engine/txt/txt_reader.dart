@@ -490,6 +490,7 @@ class TxtReaderEngine
         TextReaderCapability,
         TextExtractionCapability,
         TextSearchCapability,
+        PositionVisibilityCapability,
         PageMetricsCapability {
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
     typography: CapabilityLevel.full,
@@ -1220,6 +1221,18 @@ class TxtReaderEngine
       index++;
     }
     await goToPosition(ReadingPosition(paragraphIndex: index));
+  }
+
+  @override
+  bool isPositionVisible(ReadingPosition position) {
+    for (final p in _itemPositionsListener.itemPositions.value) {
+      if (p.index != position.paragraphIndex) continue;
+      return p.itemTrailingEdge > 0 &&
+          p.itemLeadingEdge < 1 &&
+          _textLayouts.isLineVisible(position, p.itemLeadingEdge,
+              _scrollPosition?.viewportDimension ?? 0);
+    }
+    return false;
   }
 
   @override

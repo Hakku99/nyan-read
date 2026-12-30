@@ -134,43 +134,47 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
 
                   return SizedBox(
                     width: tabWidth,
-                    child: GestureDetector(
-                      onTap: () => widget.onTabChanged(index),
-                      behavior: HitTestBehavior.opaque,
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: NyanSpacing.space4,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (tab.icon != null) ...[
-                              Icon(tab.icon, size: 16, color: labelColor),
-                              const SizedBox(width: NyanSpacing.space4),
-                            ],
-                            Flexible(
-                              child: Text(
-                                tab.label,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: labelWeight,
-                                  height: widget.labelLineHeight,
-                                  color: labelColor,
+                    child: Semantics(
+                      button: true,
+                      selected: isSelected,
+                      child: GestureDetector(
+                        onTap: () => widget.onTabChanged(index),
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: NyanSpacing.space4,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (tab.icon != null) ...[
+                                Icon(tab.icon, size: 16, color: labelColor),
+                                const SizedBox(width: NyanSpacing.space4),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  tab.label,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: labelWeight,
+                                    height: widget.labelLineHeight,
+                                    color: labelColor,
+                                  ),
+                                  strutStyle: widget.labelLineHeight != null
+                                      ? StrutStyle(
+                                          fontSize: 14,
+                                          height: widget.labelLineHeight,
+                                          forceStrutHeight: true,
+                                          leading: 0,
+                                        )
+                                      : null,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                strutStyle: widget.labelLineHeight != null
-                                    ? StrutStyle(
-                                        fontSize: 14,
-                                        height: widget.labelLineHeight,
-                                        forceStrutHeight: true,
-                                        leading: 0,
-                                      )
-                                    : null,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

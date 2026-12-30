@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/system_channel.dart';
 import 'theme_presets.dart';
 
 class ThemeManager extends ChangeNotifier {
@@ -61,11 +64,21 @@ class ThemeManager extends ChangeNotifier {
         }
       }
     }
+    _syncLaunchScreen();
     notifyListeners();
   }
 
+  // Fire-and-forget: cosmetic, and it only shows on the next launch.
+  void _syncLaunchScreen() =>
+      unawaited(SystemChannel.setLaunchScreenDark(switch (_currentPreset) {
+        ThemePreset.creamLight => false,
+        ThemePreset.sumiDark => true,
+        ThemePreset.matchSystem => null,
+      }));
+
   Future<void> setPreset(ThemePreset preset) async {
     _currentPreset = preset;
+    _syncLaunchScreen();
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('theme_preset', preset.toString());

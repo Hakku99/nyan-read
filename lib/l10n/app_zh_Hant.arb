@@ -298,7 +298,6 @@
   "bookmarkNoteTag": "有筆記",
   "bookmarkName": "書籤 #{index}",
   "failedToDeleteBookmark": "刪除書籤失敗：{error}",
-  "bookmarkAdded": "已新增書籤",
   "notesAndHighlightsTitle": "筆記與劃線 ({count})",
   "noHighlightsYet": "尚無劃線",
   "highlightsCount": "{count} 條劃線",
@@ -468,5 +467,18 @@
   "restoreSearchingProgress": "已檢查 {current} / {total} 個檔案",
   "restoreNoneFound": "這個資料夾裡沒有缺少的書，請換一個試試。",
   "privacyPolicy": "隱私權政策",
-  "privacyPolicySubtitle": "不收集任何資料；哪些內容會離開本機"
+  "privacyPolicySubtitle": "不收集任何資料；哪些內容會離開本機",
+  "addBookmark": "新增書籤",
+  "removeBookmark": "移除書籤",
+  "bookmarkRemoved": "已移除書籤",
+  "bookmarkFailed": "書籤操作失敗，請重試",
+  "appSettings": "應用程式設定",
+  "clearText": "清除文字",
+  "increaseFontSize": "放大字型",
+  "decreaseFontSize": "縮小字型",
+  "highlightYellow": "黃色劃線",
+  "highlightGreen": "綠色劃線",
+  "highlightBlue": "藍色劃線",
+  "highlightPink": "粉色劃線",
+  "highlightOrange": "橙色劃線"
 }

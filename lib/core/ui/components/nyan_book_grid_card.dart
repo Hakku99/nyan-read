@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
 
 import '../../models/book.dart';
 import '../../theme/nyan_radius.dart';
@@ -137,6 +138,8 @@ class NyanBookGridCard extends StatelessWidget {
                                 NyanIcons.arrowUpRight,
                                 size: 13,
                                 color: nyan.primaryDeep,
+                                semanticLabel:
+                                    AppLocalizations.of(context)?.viewDetails,
                               ),
                             ),
                           ),
