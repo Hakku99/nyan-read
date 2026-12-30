@@ -958,7 +958,9 @@ class TxtReaderEngine
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 16),
                                 color: config.backgroundColor,
-                                child: Row(
+                                child: !ReaderFooterVisibility.of(context)
+                                    ? null
+                                    : Row(
                                   children: [
                                     Expanded(
                                       child: Text(

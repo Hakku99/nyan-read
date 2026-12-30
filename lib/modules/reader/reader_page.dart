@@ -295,12 +295,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       child: Listener(
         onPointerDown: (_) => _wakeLock.poke(),
         child: ReaderSystemBars(
+          immersive: ref.read(readerPreferencesRpProvider).immersive,
           hidden: ref.read(readerPreferencesRpProvider).immersive &&
               !_showControls &&
               !_exiting &&
               // Pages, sheets and dialogs above the book bring the bars back.
               (ModalRoute.isCurrentOf(context) ?? true),
-          child: Builder(builder: _buildReader),
+          child: ReaderFooterVisibility(
+            visible: !_showControls,
+            child: Builder(builder: _buildReader),
+          ),
         ),
       ),
     );
@@ -915,6 +919,30 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                             _canvasRoute(
                               controller,
                               (_) => const SettingsPage(),
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      // 4b. Paper under the dock's lower half and the
+                      // navigation buttons: half a line of text would
+                      // otherwise show between the two.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: MediaQuery.paddingOf(context).bottom +
+                            NyanSpacing.space12 +
+                            NyanRadius.dock,
+                        child: IgnorePointer(
+                          child: AnimatedOpacity(
+                            opacity: _showControls ? 1 : 0,
+                            duration: const Duration(milliseconds: 160),
+                            child: _ControllerSelect<Color>(
+                              listenable: controller,
+                              selector: () => controller.backgroundColor,
+                              builder: (context, color, _) =>
+                                  ColoredBox(color: color),
                             ),
                           ),
                         ),

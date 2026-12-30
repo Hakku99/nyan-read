@@ -356,6 +356,24 @@ abstract class PagePresentationCapability {
   Future<bool> waitForPagePresentation(PageTurnRequest request);
 }
 
+/// Whether an engine that draws its own footer should show it. The controls
+/// cover that place, and its text would peek out between them.
+class ReaderFooterVisibility extends InheritedWidget {
+  const ReaderFooterVisibility(
+      {super.key, required this.visible, required super.child});
+
+  final bool visible;
+
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<ReaderFooterVisibility>()
+          ?.visible ??
+      true;
+
+  @override
+  bool updateShouldNotify(ReaderFooterVisibility old) => old.visible != visible;
+}
+
 /// Tells whether a saved position is on the screen right now. A read-only look
 /// at the current layout: it never moves the page.
 abstract class PositionVisibilityCapability {
