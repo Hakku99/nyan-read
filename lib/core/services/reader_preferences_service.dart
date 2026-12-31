@@ -78,13 +78,22 @@ class ReaderPreferencesService extends ChangeNotifier {
 
   SharedPreferences? _prefs;
 
+  // How a book is set until the reader changes it: the usual Chinese page,
+  // with indented, justified paragraphs.
+  static const double defaultFontSize = 18.0;
+  static const double defaultLineHeight = 1.75;
+  static const double _defaultMarginOffset = 0;
+  static const double _defaultParagraphSpacing = 0.6;
+  static const bool _defaultFirstLineIndent = true;
+  static const bool _defaultJustify = true;
+
   // 默认配置
   PageTurnMode _pageTurnMode = PageTurnMode.swipe;
   PageAnimation _pageAnimation = PageAnimation.fade;
 
   // Reader display settings
-  double _fontSize = 18.0;
-  double _lineHeight = 1.5;
+  double _fontSize = defaultFontSize;
+  double _lineHeight = defaultLineHeight;
   Color _backgroundColor = NyanColors.readerPaperDefault;
 
   /// When true the reading canvas follows the app theme (cream in light, Sumi
@@ -104,10 +113,10 @@ class ReaderPreferencesService extends ChangeNotifier {
   bool _useCustomFont = false;
   bool _customFontLoaded = false;
 
-  double _marginOffset = 0;
-  double _paragraphSpacing = 0.6;
-  bool _firstLineIndent = false;
-  bool _justify = false;
+  double _marginOffset = _defaultMarginOffset;
+  double _paragraphSpacing = _defaultParagraphSpacing;
+  bool _firstLineIndent = _defaultFirstLineIndent;
+  bool _justify = _defaultJustify;
 
   /// When false, the left-edge vertical drag gesture to adjust brightness is
   /// ignored (reduces accidental drags while still allowing sheet controls).
@@ -210,8 +219,9 @@ class ReaderPreferencesService extends ChangeNotifier {
         .values[animationIndex.clamp(0, PageAnimation.values.length - 1)];
 
     // Load reader display settings
-    _fontSize = _prefs?.getDouble('reader_font_size') ?? 18.0;
-    _lineHeight = _prefs?.getDouble('reader_line_height') ?? 1.5;
+    _fontSize = _prefs?.getDouble('reader_font_size') ?? defaultFontSize;
+    _lineHeight =
+        _prefs?.getDouble('reader_line_height') ?? defaultLineHeight;
     final bgColorInt = _prefs?.getInt('reader_background_color');
     if (bgColorInt != null) {
       _backgroundColor = Color(bgColorInt);
@@ -235,10 +245,13 @@ class ReaderPreferencesService extends ChangeNotifier {
     _customFontFile = _prefs?.getString('reader_custom_font_file');
     _customFontName = _prefs?.getString('reader_custom_font_name');
     _useCustomFont = _prefs?.getBool('reader_use_custom_font') ?? false;
-    _marginOffset = _prefs?.getDouble('reader_margin_offset') ?? 0;
-    _paragraphSpacing = _prefs?.getDouble('reader_paragraph_spacing') ?? 0.6;
-    _firstLineIndent = _prefs?.getBool('reader_first_line_indent') ?? false;
-    _justify = _prefs?.getBool('reader_justify') ?? false;
+    _marginOffset =
+        _prefs?.getDouble('reader_margin_offset') ?? _defaultMarginOffset;
+    _paragraphSpacing = _prefs?.getDouble('reader_paragraph_spacing') ??
+        _defaultParagraphSpacing;
+    _firstLineIndent =
+        _prefs?.getBool('reader_first_line_indent') ?? _defaultFirstLineIndent;
+    _justify = _prefs?.getBool('reader_justify') ?? _defaultJustify;
     _keepScreenOn = _prefs?.getBool('reader_keep_screen_on') ?? true;
     _immersive = _prefs?.getBool('reader_immersive') ?? true;
     _volumeKeysTurnPages =
@@ -517,22 +530,46 @@ class ReaderPreferencesService extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const _textKeys = [
+    'reader_font_size',
+    'reader_line_height',
+    'reader_use_serif',
+    'reader_use_custom_font',
+    'reader_margin_offset',
+    'reader_paragraph_spacing',
+    'reader_first_line_indent',
+    'reader_justify',
+  ];
+
+  void _resetTextFields() {
+    _fontSize = defaultFontSize;
+    _lineHeight = defaultLineHeight;
+    _useSerif = false;
+    _useCustomFont = false;
+    _marginOffset = _defaultMarginOffset;
+    _paragraphSpacing = _defaultParagraphSpacing;
+    _firstLineIndent = _defaultFirstLineIndent;
+    _justify = _defaultJustify;
+  }
+
+  /// Everything on the Text tab back to its default, in one step so the book
+  /// is laid out once. An imported font stays available. TXT encodings are
+  /// about reading a file at all, so they are left alone.
+  void resetTextToDefaults() {
+    _resetTextFields();
+    _textKeys.forEach(_schedulePrefRemove);
+    notifyListeners();
+  }
+
   // 重置为默认配置
   Future<void> resetToDefaults() async {
     _pageTurnMode = PageTurnMode.swipe;
     _pageAnimation = PageAnimation.fade;
-    _fontSize = 18.0;
-    _lineHeight = 1.5;
+    _resetTextFields();
     _backgroundColor = NyanColors.readerPaperDefault;
     _backgroundFollowsTheme = true;
     _warmth = 0.0;
     _followSystemOffset = 0.0;
-    _useSerif = false;
-    _useCustomFont = false;
-    _marginOffset = 0;
-    _paragraphSpacing = 0.6;
-    _firstLineIndent = false;
-    _justify = false;
 
     // Reset is an atomic user-intent: drop any in-flight continuous-slider
     // writes so we don't resurrect them half a second later, then persist
@@ -544,21 +581,12 @@ class ReaderPreferencesService extends ChangeNotifier {
     if (prefs != null) {
       await prefs.setInt('page_turn_mode', PageTurnMode.swipe.index);
       await prefs.setInt('page_animation', PageAnimation.fade.index);
-      await prefs.setDouble('reader_font_size', 18.0);
-      await prefs.setDouble('reader_line_height', 1.5);
       await prefs.setInt('reader_background_color',
           NyanColors.readerPaperDefault.toARGB32());
       await prefs.setBool('reader_background_follows_theme', true);
       await prefs.setDouble('reader_warmth', 0.0);
       await prefs.setDouble('reader_follow_system_offset', 0.0);
-      await prefs.setBool('reader_use_serif', false);
-      for (final key in const [
-        'reader_use_custom_font',
-        'reader_margin_offset',
-        'reader_paragraph_spacing',
-        'reader_first_line_indent',
-        'reader_justify',
-      ]) {
+      for (final key in _textKeys) {
         await prefs.remove(key);
       }
     }

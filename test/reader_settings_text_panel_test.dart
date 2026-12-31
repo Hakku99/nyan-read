@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('indent and justify are independent switches', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(
+        {'reader_first_line_indent': false, 'reader_justify': false});
     final prefs = ReaderPreferencesService();
     await prefs.initialize();
     await tester.pumpWidget(MaterialApp(

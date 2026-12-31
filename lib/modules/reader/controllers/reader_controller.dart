@@ -477,28 +477,13 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<void> resetReaderAppearanceDefaults() async {
-    settingsManager.setFontSize(18);
-    settingsManager.setLineHeight(1.5);
-    final preferences = settingsManager.preferences;
-    unawaited(preferences.setMarginOffset(0));
-    unawaited(preferences
-        .setParagraphSpacing(ReaderConfig.defaultParagraphSpacing));
-    unawaited(preferences.setFirstLineIndent(false));
-    unawaited(preferences.setJustify(false));
-    settingsManager.resetBackground();
-    await setWarmth(0);
-  }
-
   Future<void> resetReaderDisplayDefaults() async {
     await setWarmth(0);
     await _brightnessControllerRef?.resetToSystem();
   }
 
-  void resetReaderTextDefaults() {
-    settingsManager.setFontSize(18);
-    settingsManager.setLineHeight(1.5);
-  }
+  void resetReaderTextDefaults() =>
+      settingsManager.preferences.resetTextToDefaults();
 
   void resetReaderThemeDefaults() {
     settingsManager.resetBackground();

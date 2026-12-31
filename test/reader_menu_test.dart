@@ -313,9 +313,6 @@ class MockReaderController extends ChangeNotifier
   bool resetDisplayCalled = false;
 
   @override
-  Future<void> resetReaderAppearanceDefaults() async {}
-
-  @override
   Future<void> resetReaderDisplayDefaults() async {
     resetDisplayCalled = true;
   }

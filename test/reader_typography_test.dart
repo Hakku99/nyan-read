@@ -42,6 +42,28 @@ void main() {
     });
   }
 
+  for (final format in ['txt', 'epub']) {
+    testWidgets('$format: a place saved before the defaults changed reopens',
+        (tester) async {
+      final engine = await mountFixture(tester, format, PageTurnMode.swipe,
+          oversized: true);
+      await perform(tester, engine.nextPage);
+      final before = engine.getCurrentPosition()!;
+      expect(before.textOffset, greaterThan(0));
+      final saved = ReadingPosition.fromJson(format, before.toJson());
+
+      await tester.pumpWidget(const SizedBox());
+      final reopened = await mountFixture(tester, format, PageTurnMode.swipe,
+          oversized: true, initialIndex: 0);
+      reopened.setConfig(_typeset);
+      await perform(tester, () => reopened.goToPosition(saved));
+
+      final after = reopened.getCurrentPosition()!;
+      expect(after.paragraphIndex, before.paragraphIndex);
+      expect(after.textOffset, before.textOffset);
+    });
+  }
+
   test('default typography keeps the layout identity of older positions', () {
     expect(baselineConfig(PageTurnMode.swipe).typographyIdentity, isEmpty);
     expect(_typeset.typographyIdentity, isNotEmpty);
