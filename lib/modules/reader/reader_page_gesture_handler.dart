@@ -112,27 +112,18 @@ extension _ReaderPageGestureHandler on _ReaderPageState {
       return;
     }
 
-    if (turnMode == PageTurnMode.tap) {
-      final ratioX = localX / width;
-      if (ratioX < 0.20) {
+    // Up/down mode expects top-tap and bottom-tap to move by symmetric
+    // viewport distance; engine-level logic enforces that invariant.
+    final zone = turnMode == PageTurnMode.tap
+        ? ReaderTapZone.at(localX, width)
+        : ReaderTapZone.at(localY, height);
+    switch (zone) {
+      case ReaderTapZone.previous:
         _triggerPageTurn(forward: false);
-      } else if (ratioX > 0.80) {
+      case ReaderTapZone.next:
         _triggerPageTurn(forward: true);
-      } else {
+      case ReaderTapZone.center:
         _showReaderControls(context, c);
-      }
-      return;
-    }
-
-    final ratioY = localY / height;
-    if (ratioY < 0.40) {
-      // Up/down mode expects top-tap and bottom-tap to move by symmetric
-      // viewport distance; engine-level logic enforces that invariant.
-      _triggerPageTurn(forward: false);
-    } else if (ratioY > 0.60) {
-      _triggerPageTurn(forward: true);
-    } else {
-      _showReaderControls(context, c);
     }
   }
 

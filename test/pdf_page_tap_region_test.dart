@@ -62,8 +62,8 @@ void main() {
   }
 
   for (final left in [true, false]) {
-    final edge = Offset(left ? 79 : 321, 140);
-    final boundary = Offset(left ? 80 : 320, 140);
+    final edge = Offset(left ? 119 : 281, 140);
+    final boundary = Offset(left ? 120 : 280, 140);
     final turn = left ? 'previous' : 'next';
     for (final centerFirst in [true, false]) {
       testWidgets('boundary pair left=$left centerFirst=$centerFirst',
