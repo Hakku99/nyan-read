@@ -1298,7 +1298,6 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   Future<void> _stepChapter(ReaderController controller, int delta) async {
     _seekOrigin = null;
     if (_stepsByPage(controller)) {
-      HapticFeedback.selectionClick();
       _triggerPageTurn(forward: delta > 0);
       return;
     }
