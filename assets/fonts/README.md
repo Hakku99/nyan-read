@@ -27,5 +27,5 @@ python scripts/subset_fonts.py
 
 ## 3. 为什么不走 `google_fonts` 在线加载？
 
-产品原则 §1.1 第 2 条：**离线优先，无网络请求**。
-`google_fonts` 包会在首次使用时发起 HTTPS 请求下载字体到缓存目录，违反隐私不透传原则。已在 Phase 0 中从 `pubspec.yaml` 移除该依赖。
+[`AGENTS.md`](../../AGENTS.md) §1：App **完全离线**，不发起网络请求。
+`google_fonts` 包会在首次使用时发起 HTTPS 请求下载字体到缓存目录，违反这条原则，因此不得重新引入。

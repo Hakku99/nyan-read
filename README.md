@@ -11,7 +11,7 @@
 - **Offline & private** — no account, no cloud, no telemetry; all data lives in local SQLite + SharedPreferences
 - **One Paper reader chrome** — a single floating dock that grows in-place into a Chapters or Settings sheet; brightness via top-bar popover + left-edge drag
 - **Design system** — "Muji × paper reading × matcha" aesthetic; Cream Light and Sumi Dark themes with a full token layer (`NyanColors`, `NyanTypography`, `NyanSpacing`, `NyanRadius`, `NyanShadows`)
-- **Privacy shelf** — PIN-protected hidden bookshelf (Pro)
+- **Privacy shelf** — bookshelf hidden behind a PIN or biometrics; the files are not encrypted
 - **Bookmarks, highlights & notes** — in all three formats, persisted locally (PDFs need a text layer)
 - **In-book search** — full text, with chapter or page for every hit
 - **EPUB formatting** — bold, italics, lists, tables, ruby, links and pop-up footnotes
@@ -39,7 +39,7 @@
 
 ### Prerequisites
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) `>=3.27`
+- [Flutter SDK](https://flutter.dev/docs/get-started/install) `>=3.38.4` (CI uses 3.38.9)
 - Android Studio or VS Code with the Flutter extension
 - An Android or iOS device / emulator
 

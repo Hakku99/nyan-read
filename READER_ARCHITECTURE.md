@@ -1,6 +1,6 @@
 # Reader Architecture Map
 
-This document describes the current reader architecture after the refactor phases that introduced capability-based engines, unified position models, typed chapter navigation, and optional engine capabilities.
+This document describes the reader as it is built now. Item numbers such as 01A, 05 or 13 refer to the repair plan summarized in [`docs/READER_HISTORY.md`](docs/READER_HISTORY.md). Rules live in [`AGENTS.md`](AGENTS.md).
 
 ## 1. Reader Architecture Overview
 
@@ -22,7 +22,7 @@ The reader is organized as a small layered system:
 
 4. Engine contract layer
    - `ReaderEngine` defines the shared engine lifecycle and navigation contract.
-   - Optional capability interfaces expose text-specific, snippet, and page-metrics behavior only where it is real.
+   - Optional capability interfaces expose text, search, snippet, page-metrics, visibility and presentation behavior only where it is real.
 
 5. Engine implementation layer
    - `TxtReaderEngine`
@@ -193,6 +193,17 @@ Implemented by:
 - TXT, EPUB (by the line the position points at)
 - PDF (by page number)
 
+### `PagePresentationCapability`
+
+Purpose:
+- tell when the target page is ready to be shown, so a page turn does not animate an unfinished page
+
+Methods:
+- `waitForPagePresentation(PageTurnRequest request)`: `false` reveals the normal loader without animating
+
+Implemented by:
+- EPUB (visible images) and PDF (page image). TXT needs no wait beyond its committed layout.
+
 ## 5. Key Models
 
 ### `ReadingPosition`
@@ -207,6 +218,8 @@ Fields:
 - `pageNumber`
 - `cfi` (legacy EPUB field — read for backward compatibility, no longer written)
 - `chapterIndex`
+- `enumVersion` (EPUB only: the paragraph enumeration the position was saved
+  under; a marker, never consulted on restore)
 
 Usage:
 - TXT uses `paragraphIndex` + viewport edges + optional text anchor; the runtime
@@ -420,34 +433,19 @@ Unavailable captures fall back to one direct navigation. A target-image timeout
 reveals the reader's normal loading state instead of animating an unready page.
 Navigation errors reach the existing localized error feedback.
 
-The live body stays mounted throughout preparation and animation. Item 08 uses
-one outgoing snapshot over the live target; item 13's rendering optimizations
-remain separate, unaccepted work. See `docs/READER_HISTORY.md` for the isolated
-verification scope and known body-gesture limitations.
+The live body stays mounted throughout preparation and animation.
 
-Item 13A instrumentation is confined to a disposable diagnostic project; it
-does not add a production listener or change reader contracts. Independent
-comparison against the G2 commit and frame/system evidence are documented in
-`docs/READER_HISTORY.md`. Full-app worst-round performance is
-still outside the budget. Image-size notifications can invalidate EPUB turn
-history and restoration during cancellation in both historical comparison
-variants. The separate EPUB image lifecycle fix introduced stable image
-dimensions across list remounts, including bitmap eviction. Item 16 below
-bounds retained encoded bytes while preserving that geometry. See
-`docs/READER_HISTORY.md` for the earlier verification.
-
-The following item 13 rendering changes remain experimental and have not passed
-overall performance acceptance.
-The live body remains mounted in one repaint boundary; only that body is captured.
-Snapshots retain device pixel resolution and use bilinear translation sampling.
-TXT/EPUB also capture the ready target once and suppress live painting using
-static opacity 0 during the slide (layout and state stay mounted). Both images
-are disposed when presentation ends. The additional RGBA target is limited to
-16 MiB; larger viewports or unavailable target captures retain live painting.
-PDF already paints an image and uses only the outgoing capture. The legacy
-hardcoded black edge gradient is removed. No screenshot downsampling,
-animation-duration reduction, full-book layout cache or new dependency is added.
-
+Rendering of a turn (item 13: this code is in production, but its overall
+performance acceptance has not passed; see `docs/READER_HISTORY.md`):
+- The live body stays in one repaint boundary, and only that body is captured.
+  Snapshots keep device pixel resolution and use bilinear sampling while moving.
+- TXT/EPUB also capture the ready target once and suppress live painting with a
+  static opacity 0 during the slide; layout and state stay mounted. Both images
+  are disposed when presentation ends. The target image is limited to 16 MiB;
+  larger viewports or an unavailable capture keep live painting.
+- PDF already paints an image and uses only the outgoing capture.
+- Do not trade this for lower-resolution snapshots, a shorter animation or a
+  whole-book layout cache.
 
 G1 routes ordinary horizontal touch drags from the text selection recognizer
 into the reader's existing navigation callbacks. `ReaderSelectableText` uses
@@ -465,7 +463,9 @@ stored in this UI registry. See `docs/READER_HISTORY.md`.
 Implements optional capabilities:
 - `TextReaderCapability`
 - `TextExtractionCapability`
+- `TextSearchCapability`
 - `PageMetricsCapability`
+- `PositionVisibilityCapability`
 
 ### EPUB engine
 
@@ -579,6 +579,9 @@ Navigation and restore (03, 2026-10-22):
 Implements optional capabilities:
 - `TextReaderCapability`
 - `TextExtractionCapability`
+- `TextSearchCapability`
+- `PositionVisibilityCapability`
+- `PagePresentationCapability`
 
 ### PDF engine
 
@@ -659,14 +662,16 @@ Implements optional capabilities:
 - `PageMetricsCapability`
 - `TextReaderCapability`
 - `TextSearchCapability`
+- `PositionVisibilityCapability`
+- `PagePresentationCapability`
 
 ### Capability matrix
 
-| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability | TextSearchCapability |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes | Yes |
-| EPUB | full | full | full | full | none | semantic | Yes | Yes | No | Yes |
-| PDF | none | limited | limited | limited | none | synthetic¹ | Yes | No | Yes | Yes |
+| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability | TextSearchCapability | PositionVisibilityCapability | PagePresentationCapability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes | Yes | Yes | No |
+| EPUB | full | full | full | full | none | semantic | Yes | Yes | No | Yes | Yes | Yes |
+| PDF | none | limited | limited | limited | none | synthetic¹ | Yes | No | Yes | Yes | Yes | Yes |
 
 ¹ Declared statically; chapters from a real outline have `isSynthetic == false`.
 
@@ -695,7 +700,7 @@ Implements optional capabilities:
 2. Stored payload is decoded into `ReadingPosition.fromJson(type, payload)`.
 3. The manager calls `engine.goToPosition(position)`.
 4. After restore, the manager refreshes current engine position/progress.
-5. For EPUB, there is still a safety fallback to saved normalized progress if the paragraph-index restore does not visibly move the engine.
+5. Legacy EPUB rows that carry a `cfi` fall back to the saved normalized progress if the restore leaves the engine at the start. Positions saved today have no such fallback.
 
 ### Progress save flow
 
@@ -715,7 +720,7 @@ Implements optional capabilities:
 
 ### Highlight / bookmark text flow
 
-1. TXT selection events are bound through `TextReaderCapability.configureInteractions(...)`.
+1. Selection events in all three formats are bound through `TextReaderCapability.configureInteractions(...)`.
 2. `ContentMetaManager` uses `TextReaderCapability.getParagraphText(...)` for anchor healing.
 3. Bookmark creation uses `TextExtractionCapability.getSnippet()`.
 4. Bookmark snippet backfill uses `TextExtractionCapability.getTextAtPosition(...)`.
@@ -743,13 +748,10 @@ The reader architecture is much cleaner than before, but a few cleanup items rem
    - `PdfReadingPosition`
    These are now mostly thin wrappers around `ReadingPosition`.
 
-2. `ReaderEngine.goToChapter(...)` still has a default no-op implementation.
-   - It is harmless, but still a placeholder in the core contract.
-
-3. PDF chapter data is synthetic when the file has no outline.
+2. PDF chapter data is synthetic when the file has no outline.
    - `ReaderChapter` supports `isSynthetic`, but there is no richer typed distinction yet.
 
-4. TXT page metrics are estimated, not exact layout pages.
+3. TXT page metrics are estimated, not exact layout pages.
    - They are still useful, but should not be interpreted as a universal page abstraction.
 
 ## 10. Future Extension Points
@@ -764,14 +766,11 @@ The current architecture is well positioned for incremental extension:
 2. PDF text layer on Windows
    - needs page drawing to move from pdfx to pdfrx as well, so that one library owns PDFium
 
-3. Use the `limited` capability level
-   - the `none / limited / full` levels exist (P2-4); when an engine gains partial support (e.g. EPUB theme-only config), declare `limited` instead of adding new booleans
-
-4. Add typed synthetic navigation models
+3. Add typed synthetic navigation models
    - if PDF TOC evolves, split semantic chapters from synthetic navigation more explicitly
 
-5. Add text-to-speech
+4. Add text-to-speech
    - text-capable engines can expose another optional capability instead of expanding the core contract
 
-6. Add advanced page metrics
+5. Add advanced page metrics
    - if future engines support reliable page semantics, extend `PageMetricsCapability` instead of widening `ReaderEngine`
