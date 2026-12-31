@@ -199,7 +199,7 @@ void main() {
         'bookshelf_delete_files_on_remove': true,
       },
     });
-    expect((prefs.fontSize, prefs.lineHeight), (20, 1.5));
+    expect((prefs.fontSize, prefs.lineHeight), (20, 1.75));
     expect(prefs.pageTurnMode, PageTurnMode.swipe);
     expect(prefs.warmth, 0);
     expect(prefs.justify, isTrue);

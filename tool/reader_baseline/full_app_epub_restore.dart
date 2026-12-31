@@ -86,7 +86,8 @@ Future<void> main() async {
           target.paragraphLeadingEdge! >= -.1) {
         throw StateError('Fixture must save a clipped paragraph');
       }
-      await controller.seekTo(.8);
+      await controller.jumpToPosition(controller.positionForProgress(.8)!);
+      await controller.progressManager.saveCurrentPosition();
       await controller.handleBookmarkSelection({
         'position_type': 'epub',
         'position_payload': target.toJson(),

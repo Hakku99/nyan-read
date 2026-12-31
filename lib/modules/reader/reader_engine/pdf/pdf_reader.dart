@@ -33,6 +33,7 @@ class PdfReaderEngine
         TextSearchCapability,
         PageMetricsCapability,
         PositionVisibilityCapability,
+        ProgressLookupCapability,
         PagePresentationCapability {
   final _presentations = <int, ImageProvider>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -468,6 +469,16 @@ class PdfReaderEngine
     final pageNumber = position.pageNumber ?? (index == null ? null : index + 1);
     if (pageNumber == null) return;
     await _navigate(page: pageNumber);
+  }
+
+  /// The exact inverse of [getProgress], page by page. [seekToProgress] spreads
+  /// the pages over 0..1 instead, so page 1 of 12 (8%) would lead to page 2.
+  @override
+  ReadingPosition? positionForProgress(double progress) {
+    final count = getPageCount();
+    if (count <= 0 || !progress.isFinite) return null;
+    return ReadingPosition(
+        pageNumber: (progress * count).round().clamp(1, count));
   }
 
   @override

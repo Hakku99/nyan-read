@@ -801,6 +801,19 @@
   "readerSearchFailed": "Search failed. Please try again.",
   "languageTraditionalHint": "Chinese · Traditional",
   "pinUnlockBiometrics": "Unlock with biometrics",
+  "readerPageOfCount": "Page {current} of {total}",
+  "@readerPageOfCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readerPreviousPage": "Previous page",
+  "readerNextPage": "Next page",
   "previousChapter": "Previous chapter",
   "nextChapter": "Next chapter",
   "failedToLoadShelf": "Couldn't open your bookshelf",

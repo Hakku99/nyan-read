@@ -24,8 +24,8 @@ class ReaderSettingsManager {
   final VoidCallback onSettingsChanged;
   final ReaderPreferencesService preferences;
 
-  double _fontSize = 18.0;
-  double _lineHeight = 1.5;
+  double _fontSize = ReaderPreferencesService.defaultFontSize;
+  double _lineHeight = ReaderPreferencesService.defaultLineHeight;
   Color _backgroundColor = NyanColors.readerPaperDefault;
   Color _textColor = NyanColors.readerInkDefault;
 

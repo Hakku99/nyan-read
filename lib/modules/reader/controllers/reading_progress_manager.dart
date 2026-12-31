@@ -146,13 +146,6 @@ class ReadingProgressManager {
     }
   }
 
-  Future<void> seekTo(double val) async {
-    _progressNotifier.value = val;
-    await engine.seekToProgress(val);
-    refreshFromEngine();
-    await saveCurrentPosition();
-  }
-
   Future<void> saveCurrentPosition() {
     if (!_canSave) return Future<void>.value();
     final pending = _saveInFlight;

@@ -244,7 +244,11 @@ void main() {
     final firstLong = engine.getProgress()!;
     expect(firstLong, lessThan(.01));
     for (final p in [0.0, firstLong, .25, .5, .9]) {
+      final before = engine.getCurrentPosition()!.paragraphIndex;
+      final target = engine.positionForProgress(p)!.paragraphIndex;
+      expect(engine.getCurrentPosition()!.paragraphIndex, before);
       await engine.seekToProgress(p);
+      expect(engine.getCurrentPosition()!.paragraphIndex, target);
       // Nearest paragraph start: off by at most half a long paragraph (5%).
       expect(engine.getProgress(), closeTo(p, .05), reason: 'p=$p');
     }

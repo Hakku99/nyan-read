@@ -6,10 +6,6 @@ import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
 
-/// Padding for overlay progress card and toolbar (keep in sync).
-const EdgeInsets kReaderOverlayChromePadding =
-    EdgeInsets.all(NyanSpacing.space8);
-
 /// Minimum / maximum for reader typography controls (matches layout auto-scale range).
 const double kReaderFontSizeMin = 12.0;
 const double kReaderFontSizeMax = 32.0;
@@ -325,46 +321,6 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
         ),
       ],
     );
-  }
-}
-
-/// Compact icon button for settings panels (chevron navigation in progress card).
-///
-/// 36×36pt tap area, [NyanRadius.chip] (12pt) corners, [surface] background.
-class ReaderSettingsIconButton extends StatelessWidget {
-  const ReaderSettingsIconButton({
-    super.key,
-    required this.icon,
-    required this.onTap,
-    this.tooltip,
-  });
-
-  final IconData icon;
-  final VoidCallback? onTap;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    Widget child = GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.chip),
-          border: Border.all(color: nyan.divider, width: 1),
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon, size: 18, color: nyan.textPrimary),
-      ),
-    );
-    if (tooltip != null) {
-      child = Tooltip(message: tooltip!, child: child);
-    }
-    return child;
   }
 }
 

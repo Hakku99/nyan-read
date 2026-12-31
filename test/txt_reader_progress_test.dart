@@ -60,6 +60,20 @@ void main() {
     expect(engine.getProgress(), 1.0);
   });
 
+  test('positionForProgress names the place a seek goes to, without moving',
+      () async {
+    await engine.seekToProgress(0);
+    for (final p in [0.25, 0.5, 0.9, 1.0]) {
+      final before = engine.getCurrentPosition()!.paragraphIndex;
+      final target = engine.positionForProgress(p)!;
+      expect(engine.getCurrentPosition()!.paragraphIndex, before);
+      await engine.seekToProgress(p);
+      expect(engine.getCurrentPosition()!.paragraphIndex,
+          target.paragraphIndex, reason: 'p=$p');
+    }
+    expect(engine.positionForProgress(double.nan), isNull);
+  });
+
   test('seekToProgress is the inverse of getProgress', () async {
     for (final p in [0.0, 0.25, 0.5, 0.9, 1.0]) {
       await engine.seekToProgress(p);

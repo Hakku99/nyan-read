@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +61,7 @@ part 'reader_page_overlay.dart';
 part 'reader_page_gesture_handler.dart';
 
 /// Room the resting dock takes above the system bar.
-const double _kDockClearance = 152;
+const double _kDockClearance = 164;
 
 /// The app theme, or its counterpart when [canvas] is of the other brightness.
 ThemeData _canvasTheme(BuildContext context, Color canvas) {
@@ -119,7 +118,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   DockAction? _displayedSheet;
   Timer? _sheetCloseTimer;
 
-  /// Top-bar sun brightness popover (centered glass dialog). Mutually exclusive
+  /// Top-bar sun brightness popover. Mutually exclusive
   /// with [_openSheet].
   bool _brightnessPopoverOpen = false;
   Offset? _tapDownPosition;
@@ -145,6 +144,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   );
   Timer? _chapterSyncDebounce;
   bool _isChapterJumping = false;
+
+  /// Where the reader was before the first drag of the progress bar, so that
+  /// several drags in a row still lead back to the start. Forgotten once the
+  /// controls close or the reader moves some other way.
+  ReadingPosition? _seekOrigin;
   late final ReadingWakeLock _wakeLock;
   final GlobalKey<SmoothPageReaderState> _smoothPageReaderKey =
       GlobalKey<SmoothPageReaderState>();
@@ -748,24 +752,33 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                     constraints.maxWidth * 0.45,
                                               ),
                                               child: _ControllerSelect<
-                                                  (List<ReaderChapter>, int?)>(
+                                                  (
+                                                    List<ReaderChapter>,
+                                                    int?,
+                                                    ({int page, int count})?
+                                                  )>(
                                                 listenable: controller,
                                                 selector: () => (
                                                   controller.chapters,
                                                   controller
                                                       .currentChapterIndex,
+                                                  controller.realPage,
                                                 ),
                                                 builder: (context, slice, _) {
                                                   final loc =
                                                       AppLocalizations.of(
                                                           context)!;
-                                                  final label =
-                                                      readerChapterSummaryLabel(
-                                                    chapters: slice.$1,
-                                                    currentChapterIndex:
-                                                        slice.$2,
-                                                    loc: loc,
-                                                  );
+                                                  final page = slice.$3;
+                                                  final label = page != null
+                                                      ? loc.readerPageOfCount(
+                                                          page.page,
+                                                          page.count)
+                                                      : readerChapterSummaryLabel(
+                                                          chapters: slice.$1,
+                                                          currentChapterIndex:
+                                                              slice.$2,
+                                                          loc: loc,
+                                                        );
                                                   return Text(
                                                     label,
                                                     maxLines: 1,
@@ -888,6 +901,21 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                           ),
                         ),
 
+                      // 4a. Paper behind the status bar and the top bar's
+                      // upper half; see 4b. With the brightness card open it
+                      // also fills the gap between the two.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: MediaQuery.paddingOf(context).top +
+                            (_brightnessPopoverOpen
+                                ? ReaderBrightnessPopover.topOffset
+                                : NyanSpacing.space12) +
+                            NyanRadius.dock,
+                        child: _chromePaper(controller),
+                      ),
+
                       // 4. Top overlay — floating paper bar: back /
                       // title + author / sun (brightness) / bookmark /
                       // more. Inset on all 3 sides like OnePaperDock,
@@ -934,24 +962,12 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                         height: MediaQuery.paddingOf(context).bottom +
                             NyanSpacing.space12 +
                             NyanRadius.dock,
-                        child: IgnorePointer(
-                          child: AnimatedOpacity(
-                            opacity: _showControls ? 1 : 0,
-                            duration: const Duration(milliseconds: 160),
-                            child: _ControllerSelect<Color>(
-                              listenable: controller,
-                              selector: () => controller.backgroundColor,
-                              builder: (context, color, _) =>
-                                  ColoredBox(color: color),
-                            ),
-                          ),
-                        ),
+                        child: _chromePaper(controller),
                       ),
 
-                      // 5. Scrim — warm-ink dim that rises with a grown
-                      // sheet; tapping it collapses the dock back to a
-                      // resting bar. Above the top bar (dims it), below the
-                      // dock. (Canvas recede/blur added in C5.)
+                      // 5. Tapping beside a grown sheet collapses the dock
+                      // back to a resting bar; the chapter list also dims
+                      // the page. Above the top bar, below the dock.
                       Positioned.fill(
                         child: IgnorePointer(
                           ignoring: _openSheet == null,
@@ -962,25 +978,17 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                               opacity: _openSheet != null ? 1.0 : 0.0,
                               duration: const Duration(milliseconds: 300),
                               curve: const Cubic(0.33, 0.9, 0.36, 1.0),
-                              // The 2px Gaussian recede is the one place
-                              // blur is used; mount the BackdropFilter only
-                              // while a sheet is open so it carries no idle
-                              // saveLayer cost during reading.
-                              child: _openSheet != null
-                                  ? BackdropFilter(
-                                      filter: ImageFilter.blur(
-                                        sigmaX: 2,
-                                        sigmaY: 2,
-                                      ),
-                                      // Builder: read the canvas theme set
-                                      // above the Scaffold, not the app's.
-                                      child: Builder(
-                                        builder: (context) => ColoredBox(
-                                          color: Theme.of(context).brightness ==
-                                                  Brightness.dark
-                                              ? const Color(0x94000000)
-                                              : const Color(0x57282420),
-                                        ),
+                              // Settings leave the page as it is: the reader
+                              // is judging the text while changing it.
+                              child: _openSheet == DockAction.chapters
+                                  // Builder: read the canvas theme set above
+                                  // the Scaffold, not the app's.
+                                  ? Builder(
+                                      builder: (context) => ColoredBox(
+                                        color: Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? const Color(0x94000000)
+                                            : const Color(0x57282420),
                                       ),
                                     )
                                   : const SizedBox.expand(),
@@ -995,11 +1003,14 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                       // sun popover + left-edge drag), not in the dock.
                       // Slice: chapter stepper index/count are the only
                       // controller values the dock chrome reads.
-                      _ControllerSelect<(int?, int)>(
+                      _ControllerSelect<
+                          (int?, int, ({int page, int count})?, bool)>(
                         listenable: controller,
                         selector: () => (
                           controller.currentChapterIndex,
                           controller.chapters.length,
+                          controller.realPage,
+                          _stepsByPage(controller),
                         ),
                         builder: (context, slice, _) => OnePaperDock(
                           visible: _showControls,
@@ -1010,10 +1021,24 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                           title: _sheetTitle(loc, _displayedSheet),
                           meta: _sheetMeta(controller, loc, _displayedSheet),
                           onGrabberTap: _collapseSheet,
+                          maxSheetHeight: _displayedSheet == DockAction.settings
+                              ? _settingsSheetHeight(context)
+                              : _chapterSheetHeight(context),
                           footer: DockFooter(
                             sheetOpen: _openSheet != null,
-                            chapterIndex: slice.$1 ?? -1,
-                            chapterCount: slice.$2,
+                            chapterIndex:
+                                slice.$4 ? slice.$3!.page - 1 : slice.$1 ?? -1,
+                            chapterCount: slice.$4 ? slice.$3!.count : slice.$2,
+                            placeLabel: switch (slice.$3) {
+                              final page? => loc.readerPageOfCount(
+                                  page.page, page.count),
+                              null => null,
+                            },
+                            stepsByPage: slice.$4,
+                            labelForProgress: (progress) =>
+                                _labelForProgress(controller, loc, progress),
+                            onSeek: (progress) =>
+                                _seekToProgress(controller, progress),
                             progressListenable: controller.progressListenable,
                             activeAction: _openSheet,
                             onAction: (a) =>
@@ -1025,9 +1050,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                         ),
                       ),
 
-                      // 7. Brightness sun popover — centered glass dialog
-                      // over the canvas; above the dock (only mounts while
-                      // open).
+                      // 7. Brightness sun popover — a card under the top bar;
+                      // above the dock (only mounts while open).
                       ReaderBrightnessPopover(
                         visible: _brightnessPopoverOpen,
                         controller: _brightnessController,
@@ -1099,15 +1123,28 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     if (!mounted) return;
   }
 
+  /// Page-coloured backing for the controls, there while they are.
+  Widget _chromePaper(ReaderController controller) => IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _showControls ? 1 : 0,
+          duration: const Duration(milliseconds: 160),
+          child: _ControllerSelect<Color>(
+            listenable: controller,
+            selector: () => controller.backgroundColor,
+            builder: (context, color, _) => ColoredBox(color: color),
+          ),
+        ),
+      );
+
   // ── One Paper dock state machine ─────────────────────────────────────────
 
   /// Header title for the grown sheet (driven by [_displayedSheet]).
   String? _sheetTitle(AppLocalizations loc, DockAction? sheet) {
     switch (sheet) {
-      case DockAction.settings:
-        return loc.readingSettings;
       case DockAction.chapters:
         return loc.readerDockChapters;
+      // The tabs say enough, and the sheet is short.
+      case DockAction.settings:
       case DockAction.bookmarks:
       case DockAction.highlights:
       case null:
@@ -1115,18 +1152,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     }
   }
 
-  /// Header trailing meta for the grown sheet ("42% read" / "184 chapters").
+  /// Header trailing meta for the grown sheet ("184 chapters").
   String? _sheetMeta(
     ReaderController controller,
     AppLocalizations loc,
     DockAction? sheet,
   ) {
     switch (sheet) {
-      case DockAction.settings:
-        final pct = (controller.currentProgress.clamp(0.0, 1.0) * 100).round();
-        return loc.readerSettingsProgressHint(pct);
       case DockAction.chapters:
         return loc.chapterCount(controller.chapters.length);
+      case DockAction.settings:
       case DockAction.bookmarks:
       case DockAction.highlights:
       case null:
@@ -1151,31 +1186,33 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
               : null,
         );
       case DockAction.chapters:
-        return ChapterListWidget(
-          bookTitle: controller.book.title,
-          bookAuthor: controller.book.knownAuthor ?? '',
-          chapters: controller.chapters,
-          currentChapterIndex: controller.currentChapterIndex,
-          currentProgress: controller.currentProgress,
-          // The dock's Flexible bounds the real height; this only feeds the
-          // (now-bypassed) compact heuristic, so a nominal value is fine.
-          maxSheetHeight: 520,
-          showSheetChrome: false,
-          showHeader: false,
-          onChapterTap: (index, locator) async {
-            if (_isChapterJumping) return;
-            _isChapterJumping = true;
-            try {
-              await controller.jumpToChapter(index, locator);
-              // The positioned list commits a programmatic jump in its next
-              // frame. Keep the sheet mounted until then so its collapse
-              // cannot race that first content paint into a blank viewport.
-              await WidgetsBinding.instance.endOfFrame;
-              if (mounted) _collapseSheet();
-            } finally {
-              _isChapterJumping = false;
-            }
-          },
+        return SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: NyanSpacing.space8),
+          child: ChapterListWidget(
+            bookTitle: controller.book.title,
+            bookAuthor: controller.book.knownAuthor ?? '',
+            chapters: controller.chapters,
+            currentChapterIndex: controller.currentChapterIndex,
+            currentProgress: controller.currentProgress,
+            maxSheetHeight: _chapterSheetHeight(context),
+            showSheetChrome: false,
+            showHeader: false,
+            onChapterTap: (index, locator) async {
+              if (_isChapterJumping) return;
+              _isChapterJumping = true;
+              _seekOrigin = null;
+              try {
+                await controller.jumpToChapter(index, locator);
+                // The positioned list commits a programmatic jump in its next
+                // frame. Keep the sheet mounted until then so its collapse
+                // cannot race that first content paint into a blank viewport.
+                await WidgetsBinding.instance.endOfFrame;
+                if (mounted) _collapseSheet();
+              } finally {
+                _isChapterJumping = false;
+              }
+            },
+          ),
         );
       case DockAction.bookmarks:
       case DockAction.highlights:
@@ -1232,6 +1269,18 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     });
   }
 
+  /// Keeps the settings, with the dock's buttons and margin, within 45% of the
+  /// screen, so more than half of the page stays in view.
+  static double _settingsSheetHeight(BuildContext context) =>
+      math.max(160, MediaQuery.sizeOf(context).height * 0.45 - 88);
+
+  /// A long list, but its handle has to stay on a phone held sideways.
+  static double _chapterSheetHeight(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return math.min(520,
+        media.size.height - media.padding.vertical - 88 - NyanSpacing.space12);
+  }
+
   /// Collapse a grown sheet back to a resting dock.
   void _collapseSheet() {
     if (_openSheet == null) return;
@@ -1270,12 +1319,59 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   /// Step one chapter via the dock footer carets. Calls the existing
   /// [ReaderController.jumpToChapter] — pagination/position math is untouched.
   Future<void> _stepChapter(ReaderController controller, int delta) async {
+    _seekOrigin = null;
+    if (_stepsByPage(controller)) {
+      _triggerPageTurn(forward: delta > 0);
+      return;
+    }
     final current = controller.currentChapterIndex;
     if (current == null) return;
     final target = current + delta;
     if (target < 0 || target >= controller.chapters.length) return;
     HapticFeedback.selectionClick();
     await controller.jumpToChapter(target, controller.chapters[target].locator);
+  }
+
+  /// A PDF without an outline only has a mark every ten pages, which is no
+  /// chapter to step through.
+  bool _stepsByPage(ReaderController controller) =>
+      controller.realPage != null &&
+      controller.chapters.every((chapter) => chapter.isSynthetic);
+
+  /// Names the place [progress] leads to; null when the book has no chapters.
+  String? _labelForProgress(
+      ReaderController controller, AppLocalizations loc, double progress) {
+    final position = controller.positionForProgress(progress);
+    if (position == null) return null;
+    final page = position.pageNumber;
+    final pages = controller.realPage;
+    if (page != null && pages != null) {
+      return loc.readerPageOfCount(page, pages.count);
+    }
+    final index = controller.metaManager.chapterIndexFor(position);
+    if (index == null) return null;
+    return readerChapterSummaryLabel(
+      chapters: controller.chapters,
+      currentChapterIndex: index,
+      loc: loc,
+    );
+  }
+
+  /// End of a progress-bar drag. The place is saved like any other reading,
+  /// by the regular autosave and on the way out, not by the jump itself.
+  Future<void> _seekToProgress(
+      ReaderController controller, double progress) async {
+    final target = controller.positionForProgress(progress);
+    if (target == null || _exiting) return;
+    _pageTurns.cancelQueue();
+    await jumpWithReturn(
+      _canvasContext,
+      controller,
+      target,
+      origin: _seekOrigin ??= controller.currentPosition,
+      bottomClearance: _kDockClearance,
+      onReturn: () => _seekOrigin = null,
+    );
   }
 
   /// Top-bar back button: saves reading progress and shuts down brightness
@@ -1472,6 +1568,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     setState(() {
       _showControls = visible;
       if (!visible) {
+        _seekOrigin = null;
         _openSheet = null;
         _brightnessPopoverOpen = false;
       }

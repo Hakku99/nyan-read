@@ -17,6 +17,7 @@ import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller_provider.dart';
 import 'package:nyan_read/modules/reader/reader_engine/page_turn_request.dart';
+import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
 import 'package:nyan_read/modules/reader/reader_page.dart';
 import 'package:nyan_read/modules/reader/widgets/one_paper_dock.dart';
 import 'package:nyan_read/modules/reader/widgets/reader_brightness_popover.dart';
@@ -50,6 +51,34 @@ class _TurnCounter extends MockReaderController {
   @override
   Future<void> previousPage({PageTurnRequest? request}) async =>
       turns.add('previous');
+}
+
+class _SeekController extends MockReaderController {
+  ReadingPosition place = const ReadingPosition(paragraphIndex: 3);
+  final jumps = <int>[];
+  @override
+  ReadingPosition? get currentPosition => place;
+  @override
+  ReadingPosition? positionForProgress(double progress) =>
+      ReadingPosition(paragraphIndex: (progress * 100).round());
+  @override
+  Future<void> jumpToPosition(ReadingPosition position) async {
+    place = position;
+    jumps.add(position.paragraphIndex!);
+  }
+}
+
+class _PagedController extends _TurnCounter {
+  @override
+  ({int page, int count})? get realPage => (page: 7, count: 12);
+  @override
+  List<ReaderChapter> get chapters => const [
+        ReaderChapter(
+            title: '',
+            index: 0,
+            locator: ChapterLocator(pageNumber: 1),
+            isSynthetic: true),
+      ];
 }
 
 void main() {
@@ -131,7 +160,8 @@ void main() {
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Remove bookmark'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
+    // Outlive the toast: the next test must not inherit it.
+    await tester.pump(const Duration(seconds: 7));
     await tester.pumpAndSettle();
   });
 
@@ -194,6 +224,106 @@ void main() {
     expect(find.byType(ReaderPage), findsOneWidget);
     expect(popoverVisible(), isFalse);
   });
+
+  testWidgets('several drags lead back to where the first one began',
+      (tester) async {
+    final controller = _SeekController();
+    await openReader(tester, controller: controller);
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    final bar = tester.getRect(find.byType(Slider));
+    for (final x in [.8, .2]) {
+      await tester.tapAt(Offset(bar.left + bar.width * x, bar.center.dy));
+      await tester.pumpAndSettle();
+    }
+    expect(controller.jumps, hasLength(2));
+    // The way back must not lie on the controls.
+    expect(tester.getRect(find.text('Go back')).bottom,
+        lessThan(tester.getRect(find.byType(DockFooter)).top));
+    await tester.tap(find.text('Go back'));
+    await tester.pumpAndSettle();
+    expect(controller.jumps.last, 3);
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a PDF without an outline shows and steps through pages',
+      (tester) async {
+    final controller = _PagedController();
+    await openReader(tester, controller: controller);
+    // The caption while reading, and the bar with the controls.
+    expect(find.text('Page 7 of 12'), findsNWidgets(2));
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(NyanIcons.chevronRight));
+    await tester.pumpAndSettle();
+    expect(controller.turns, ['next']);
+  });
+
+  testWidgets('adjusting the page never covers it', (tester) async {
+    await openReader(tester);
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    final topBar = tester.getRect(find.byTooltip('Brightness'));
+
+    await tester.tap(find.byIcon(NyanIcons.sun));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    final slider = tester.getRect(find.descendant(
+        of: find.byType(ReaderBrightnessPopover),
+        matching: find.byType(Slider)));
+    expect(tester.getRect(find.text('Brightness')).top,
+        greaterThan(topBar.bottom));
+    expect(slider.bottom, lessThan(1200 * .3));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    tester
+        .widget<DockFooter>(find.byType(DockFooter))
+        .onAction(DockAction.settings);
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    final dock = tester.getRect(find
+        .descendant(
+            of: find.byType(OnePaperDock),
+            matching: find.byType(AnimatedContainer))
+        .first);
+    expect(dock.top, greaterThanOrEqualTo(1200 * .55));
+  });
+
+  for (final (name, size, scale) in [
+    ('landscape', const Size(844, 390), 1.0),
+    ('a small phone at 1.3x text', const Size(320, 640), 1.3),
+  ]) {
+    testWidgets('the controls fit $name', (tester) async {
+      await openReader(tester);
+      tester.view.physicalSize = size * 2;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byIcon(NyanIcons.sun));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      for (final sheet in [DockAction.settings, DockAction.chapters]) {
+        tester.widget<DockFooter>(find.byType(DockFooter)).onAction(sheet);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$sheet');
+        // The way out must stay on the screen.
+        final panel = tester.getRect(find
+            .descendant(
+                of: find.byType(OnePaperDock),
+                matching: find.byType(AnimatedContainer))
+            .first);
+        expect(panel.top, greaterThanOrEqualTo(0), reason: '$sheet');
+      }
+    });
+  }
 
   testWidgets('volume keys turn pages only when asked to', (tester) async {
     final off = _TurnCounter();

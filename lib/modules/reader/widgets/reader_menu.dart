@@ -123,8 +123,11 @@ class _ReaderMenuState extends State<ReaderMenu> {
                     }
                   },
                 );
-                Widget buildHeaderAndPanel() {
-                  return Column(
+                // Header and tabs stay in reach however far the options scroll.
+                return Padding(
+                  padding: contentPadding,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (widget.showHeader) ...[
@@ -172,38 +175,36 @@ class _ReaderMenuState extends State<ReaderMenu> {
                         ),
                         SizedBox(height: sectionGap),
                       ],
-                      ClipRect(
-                        child: AnimatedSize(
-                          duration: const Duration(milliseconds: 240),
-                          curve: Curves.easeInOutCubic,
-                          alignment: Alignment.topCenter,
-                          child: ListenableBuilder(
-                            listenable: controller,
-                            builder: (context, _) => _buildSelectedPanel(
-                              context,
-                              controller,
-                              capabilities,
-                              loc,
-                              denseLayout: compactLayout,
-                            ),
+                      // Takes the content's height, and scrolls only past the
+                      // limit.
+                      Flexible(
+                        child: SingleChildScrollView(
+                          // A tab starts at its top, not where the last one
+                          // was left.
+                          key: ValueKey(_selectedSection),
+                          controller: widget.scrollController,
+                          padding: const EdgeInsets.only(
+                              bottom: NyanSpacing.space8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ListenableBuilder(
+                                listenable: controller,
+                                builder: (context, _) => _buildSelectedPanel(
+                                  context,
+                                  controller,
+                                  capabilities,
+                                  loc,
+                                  denseLayout: compactLayout,
+                                ),
+                              ),
+                              const SizedBox(height: NyanSpacing.space8),
+                              resetSection,
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  );
-                }
-
-                // Takes the content's height, and scrolls only past the limit.
-                return SingleChildScrollView(
-                  controller: widget.scrollController,
-                  padding: contentPadding,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      buildHeaderAndPanel(),
-                      const SizedBox(height: NyanSpacing.space8),
-                      resetSection,
                     ],
                   ),
                 );
@@ -273,8 +274,6 @@ class _ReaderMenuState extends State<ReaderMenu> {
         return ReaderSettingsTextPanel(
           fontSize: controller.fontSize,
           lineHeight: controller.lineHeight,
-          textColor: controller.textColor,
-          backgroundColor: controller.backgroundColor,
           onSetFontSize: controller.setFontSize,
           onSetLineHeight: controller.setLineHeight,
           preferences: controller.settingsManager.preferences,

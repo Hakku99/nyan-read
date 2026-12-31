@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:nyan_read/core/ui/nyan_icons.dart';
@@ -22,15 +24,13 @@ String txtEncodingLabel(TxtEncoding encoding, AppLocalizations loc) =>
 /// Layout per spec `reader.jsx` `TextPanel`:
 ///   Font Size Knob   (slider + − / + step buttons + monospace pt label)
 ///   Line Height Knob (Compact / Standard / Comfortable pills)
-///   Font Family Knob (Sans / Serif / own font pills + live preview)
+///   Font Family Knob (Sans / Serif / own font pills)
 /// plus Margins, Paragraph Spacing and Paragraph Style in the same pill idiom.
 class ReaderSettingsTextPanel extends StatelessWidget {
   const ReaderSettingsTextPanel({
     super.key,
     required this.fontSize,
     required this.lineHeight,
-    required this.textColor,
-    required this.backgroundColor,
     required this.onSetFontSize,
     required this.onSetLineHeight,
     required this.preferences,
@@ -42,8 +42,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 
   final double fontSize;
   final double lineHeight;
-  final Color textColor;
-  final Color backgroundColor;
   final ValueChanged<double> onSetFontSize;
   final ValueChanged<double> onSetLineHeight;
 
@@ -99,7 +97,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
     final useSerif = preferences.useSerif;
     final customFamily = preferences.customFontFamily;
     final customName = preferences.customFontName;
@@ -120,60 +117,10 @@ class ReaderSettingsTextPanel extends StatelessWidget {
         ReaderSettingsKnob(
           label: loc.fontSize,
           hint: loc.readerFontSizeHint,
-          child: Row(
-            children: [
-              _StepButton(
-                icon: NyanIcons.remove,
-                label: loc.decreaseFontSize,
-                // round(): sizes saved by the old continuous slider (18.37)
-                // would otherwise stay fractional under the stepper.
-                onTap: () => onSetFontSize(
-                  (fs.roundToDouble() - 1)
-                      .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space12),
-              Expanded(
-                child: ReaderSettingsSlider(
-                  value: fs,
-                  min: kReaderFontSizeMin,
-                  max: kReaderFontSizeMax,
-                  // Whole-point steps: a continuous slider re-flows the whole
-                  // book on every drag frame and persists values like 18.37.
-                  divisions: (kReaderFontSizeMax - kReaderFontSizeMin).round(),
-                  onChanged: onSetFontSize,
-                  activeColor: nyan.primaryDeep,
-                  // Default textPrimary@12% track (divider@24% was too faint
-                  // on the surfaceMuted Knob background).
-                  edgeToEdgeTrack: true,
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space12),
-              _StepButton(
-                icon: NyanIcons.add,
-                label: loc.increaseFontSize,
-                onTap: () => onSetFontSize(
-                  (fs.roundToDouble() + 1)
-                      .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space8),
-              // Monospace pt value label — always visible beside the + button.
-              SizedBox(
-                width: 34,
-                child: Text(
-                  '${fs.round()}pt',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.monoFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w500,
-                    height: 1.0,
-                    color: nyan.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+          child: _FontSizeRow(
+            fontSize: fs,
+            onSetFontSize: onSetFontSize,
+            loc: loc,
           ),
         ),
         SizedBox(height: gap),
@@ -226,17 +173,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
                       : preferences.selectCustomFont(),
                 ),
               ]),
-              const SizedBox(height: NyanSpacing.space12),
-              _FontPreviewTile(
-                fontFamily: customFamily ??
-                    (useSerif
-                        ? NyanTypography.readingSerifFontFamily
-                        : NyanTypography.uiFontFamily),
-                textColor: textColor,
-                backgroundColor: backgroundColor,
-                fontSize: fs,
-                lineHeight: lh,
-              ),
             ],
           ),
         ),
@@ -307,6 +243,123 @@ class ReaderSettingsTextPanel extends StatelessWidget {
   }
 }
 
+/// Font size slider with step buttons.
+///
+/// Every new size lays the book out again, which takes a few frames. While the
+/// thumb moves, sizes are passed on at a pace the page can follow; without it
+/// each step would cancel the one before and the text would not change until
+/// the finger lifts.
+class _FontSizeRow extends StatefulWidget {
+  const _FontSizeRow({
+    required this.fontSize,
+    required this.onSetFontSize,
+    required this.loc,
+  });
+
+  final double fontSize;
+  final ValueChanged<double> onSetFontSize;
+  final AppLocalizations loc;
+
+  @override
+  State<_FontSizeRow> createState() => _FontSizeRowState();
+}
+
+class _FontSizeRowState extends State<_FontSizeRow> {
+  static const _pace = Duration(milliseconds: 180);
+
+  /// The size under the finger; null when nobody drags.
+  double? _dragged;
+  Timer? _timer;
+
+  void _drag(double size) {
+    setState(() => _dragged = size);
+    if (_timer == null) _apply();
+  }
+
+  void _apply() {
+    final size = _dragged;
+    _timer = null;
+    if (size == null || size == widget.fontSize) return;
+    _timer = Timer(_pace, _apply);
+    widget.onSetFontSize(size);
+  }
+
+  void _release(double size) {
+    _timer?.cancel();
+    _timer = null;
+    setState(() => _dragged = null);
+    widget.onSetFontSize(size);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nyan = context.nyanTheme;
+    final fs = _dragged ?? widget.fontSize;
+    return Row(
+      children: [
+        _StepButton(
+          icon: NyanIcons.remove,
+          label: widget.loc.decreaseFontSize,
+          // round(): sizes saved by the old continuous slider (18.37)
+          // would otherwise stay fractional under the stepper.
+          onTap: () => widget.onSetFontSize(
+            (fs.roundToDouble() - 1)
+                .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space12),
+        Expanded(
+          child: ReaderSettingsSlider(
+            value: fs,
+            min: kReaderFontSizeMin,
+            max: kReaderFontSizeMax,
+            // Whole-point steps: a continuous slider re-flows the whole
+            // book on every drag frame and persists values like 18.37.
+            divisions: (kReaderFontSizeMax - kReaderFontSizeMin).round(),
+            onChanged: _drag,
+              onChangeEnd: _release,
+            activeColor: nyan.primaryDeep,
+            // Default textPrimary@12% track (divider@24% was too faint
+            // on the surfaceMuted Knob background).
+            edgeToEdgeTrack: true,
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space12),
+        _StepButton(
+          icon: NyanIcons.add,
+          label: widget.loc.increaseFontSize,
+          onTap: () => widget.onSetFontSize(
+            (fs.roundToDouble() + 1)
+                .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space8),
+        // Monospace pt value label — always visible beside the + button.
+        SizedBox(
+          width: 34,
+          child: Text(
+            '${fs.round()}pt',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: NyanTypography.monoFontFamily,
+              fontSize: NyanTypography.meta,
+              fontWeight: FontWeight.w500,
+              height: 1.0,
+              color: nyan.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Step button for the font-size row: 34×34pt, [NyanRadius.chip] (12pt) corners,
 /// 1px [divider] border, [surface] background.
 ///
@@ -336,58 +389,6 @@ class _StepButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(icon,
             size: 17, color: nyan.textPrimary, semanticLabel: label),
-      ),
-    );
-  }
-}
-
-/// Live preview tile — shows sample text at the active reader font and colors.
-/// Placed inside the Font Family Knob per spec `reader.jsx` `TextPanel`.
-class _FontPreviewTile extends StatelessWidget {
-  const _FontPreviewTile({
-    required this.fontFamily,
-    required this.textColor,
-    required this.backgroundColor,
-    required this.fontSize,
-    required this.lineHeight,
-  });
-
-  final String fontFamily;
-  final Color textColor;
-  final Color backgroundColor;
-  final double fontSize;
-  final double lineHeight;
-
-  // Bilingual sample that exercises both Latin and CJK glyphs so the
-  // difference between Sans and Serif is immediately perceptible.
-  static const _sample = 'Aa — Reading preview. 永远若水，致虚守静。';
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      padding: const EdgeInsets.symmetric(
-        horizontal: NyanSpacing.space12,
-        vertical: NyanSpacing.space12,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(NyanRadius.chip),
-      ),
-      child: AnimatedDefaultTextStyle(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        // Spec TextPanel: preview renders at the live fontSize and lineHeight
-        // so dragging the slider immediately shows the reading impact.
-        style: TextStyle(
-          fontFamily: fontFamily,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w400,
-          height: lineHeight,
-          color: textColor,
-        ),
-        child: const Text(_sample),
       ),
     );
   }

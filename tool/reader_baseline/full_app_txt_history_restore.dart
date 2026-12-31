@@ -133,7 +133,8 @@ Future<void> main() async {
           !target.paragraphLeadingEdge!.isFinite) {
         throw StateError('Fixture must save valid geometry');
       }
-      await controller.seekTo(.8);
+      await controller.jumpToPosition(controller.positionForProgress(.8)!);
+      await controller.progressManager.saveCurrentPosition();
       await controller.handleBookmarkSelection({
         'position_type': 'txt',
         'position_payload': target.toJson(),

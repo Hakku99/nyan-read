@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/nyan_radius.dart';
@@ -13,15 +11,9 @@ import '../../../l10n/app_localizations.dart';
 import '../controllers/brightness_controller.dart';
 import 'reader_settings/reader_settings_common.dart';
 
-/// Brightness as a centered dialog over a warm glassmorphism overlay — the One
-/// Paper brightness affordance reached from the top-bar sun button (the other
-/// is the left-edge vertical drag). Brightness-only: a slider + "Follow system".
-///
-/// The glassmorphism blur is a deliberate, sanctioned exception to the
-/// "paper, not glass" rule (see HANDOFF-flutter.md §4 / README); it is mounted
-/// only while [visible] so the [BackdropFilter] carries no idle cost.
-///
-/// Source: `ReaderScreen.jsx` brightness dialog block.
+/// Brightness card under the top bar, opened by the sun button or the left-edge
+/// vertical drag. The page behind it stays untouched, or the reader could not
+/// see what the slider does.
 class ReaderBrightnessPopover extends StatelessWidget {
   const ReaderBrightnessPopover({
     super.key,
@@ -34,12 +26,11 @@ class ReaderBrightnessPopover extends StatelessWidget {
   final BrightnessController controller;
   final VoidCallback onDismiss;
 
-  static const Duration _kDur = Duration(milliseconds: 280);
-  static const Curve _kEase = Cubic(0.33, 0.9, 0.36, 1.0);
+  /// Distance below the status bar: just under the top bar.
+  static const double topOffset = 78;
 
   @override
   Widget build(BuildContext context) {
-    // Mount the blurred overlay only while visible — no idle saveLayer cost.
     if (!visible) return const SizedBox.shrink();
 
     final nyan = context.nyanTheme;
@@ -50,85 +41,40 @@ class ReaderBrightnessPopover extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onDismiss,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 13.6, sigmaY: 13.6),
-          child: AnimatedOpacity(
-            opacity: visible ? 1.0 : 0.0,
-            duration: _kDur,
-            curve: _kEase,
-            child: ColoredBox(
-              // Warm-ink wash so the page reads as "receded behind glass".
-              color: nyan.background.withValues(alpha: isDark ? 0.42 : 0.46),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(NyanSpacing.space24),
-                  child: LayoutBuilder(
-                    builder: (context, outer) {
-                      // Explicit card width: fill available space up to 320pt.
-                      // LayoutBuilder resolves the real constraint so BackdropFilter
-                      // can't shrink-wrap against content instead of the max.
-                      final cardWidth = outer.maxWidth.clamp(0.0, 320.0);
-                      return GestureDetector(
-                      // Taps on the card must not dismiss.
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {},
-                      child: SizedBox(
-                          width: cardWidth,
-                          // Shadow must live outside ClipRRect — BoxShadow
-                          // renders beyond the box bounds and would be clipped
-                          // otherwise, making it invisible.
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  BorderRadius.circular(NyanRadius.sheet),
-                              boxShadow: NyanShadows.lightCard(nyan),
-                            ),
-                            child: ClipRRect(
-                              borderRadius:
-                                  BorderRadius.circular(NyanRadius.sheet),
-                              child: BackdropFilter(
-                                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    // Semi-transparent frosted-glass card.
-                                    color: nyan.surface.withValues(
-                                      alpha: isDark ? 0.88 : 0.82,
-                                    ),
-                                    borderRadius:
-                                        BorderRadius.circular(NyanRadius.sheet),
-                                    border: Border.all(
-                                      // Spec: color-mix(surface 70%, chrome-edge)
-                                      // chrome-edge = transparent (light) / divider (dark)
-                                      color: isDark
-                                          ? Color.lerp(
-                                              nyan.surface,
-                                              nyan.divider,
-                                              0.30,
-                                            )!
-                                          : nyan.surface.withValues(alpha: 0.70),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(22),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        _header(nyan, loc),
-                                        const SizedBox(height: 18),
-                                        _sliderRow(nyan),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+        child: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                // As wide as the bars, so no line of text shows cut-off ends
+                // on either side.
+                NyanSpacing.space12,
+                topOffset,
+                NyanSpacing.space12,
+                0,
+              ),
+              child: GestureDetector(
+                // Taps on the card must not dismiss.
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+                child: Container(
+                  padding: const EdgeInsets.all(NyanSpacing.space20),
+                  decoration: BoxDecoration(
+                    color: nyan.surfaceRaised,
+                    borderRadius: BorderRadius.circular(NyanRadius.sheet),
+                    border: Border.all(
+                      color: isDark ? nyan.divider : Colors.transparent,
+                    ),
+                    boxShadow: NyanShadows.lightCard(nyan),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _header(nyan, loc),
+                      const SizedBox(height: NyanSpacing.space16),
+                      _sliderRow(nyan),
+                    ],
                   ),
                 ),
               ),

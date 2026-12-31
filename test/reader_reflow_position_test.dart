@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
+import 'package:nyan_read/modules/reader/reader_engine/text_layout_anchor.dart';
 import 'package:nyan_read/modules/reader/widgets/highlightable_text.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
@@ -50,6 +51,25 @@ void main() {
     }
   });
   for (final format in ['txt', 'epub']) {
+    testWidgets('$format keeps the old page on screen during a reflow',
+        (tester) async {
+      final engine = await mountFixture(tester, format, PageTurnMode.swipe,
+          oversized: true);
+      await perform(tester, engine.nextPage);
+      final page = find.byType(RestoreVisibility);
+      var held = 0;
+      // One step a frame, as a finger on the slider does it.
+      for (var step = 0; step < 6; step++) {
+        engine.setConfig(reflowConfig(step));
+        await tester.pump(const Duration(milliseconds: 16));
+        if (tester.widget<RestoreVisibility>(page).covered.value) held++;
+        expect(page, isNot(paintsNothing), reason: 'step $step');
+      }
+      expect(held, greaterThan(0), reason: 'The gate must have been closed.');
+      await tester.pumpAndSettle();
+      expect(tester.widget<RestoreVisibility>(page).covered.value, isFalse);
+      expect(page, isNot(paintsNothing));
+    });
     testWidgets('$format end-of-book reflow keeps the original text reachable',
         (tester) async {
       final file = await tester.runAsync(() => writeFixture(

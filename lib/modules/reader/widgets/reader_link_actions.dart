@@ -39,20 +39,28 @@ Future<void> followReaderLink(
       context, controller, ReadingPosition(paragraphIndex: target));
 }
 
-/// Jumps to [target] and offers to return to where the reader was.
+/// Jumps to [target] and offers to return to [origin], by default where the
+/// reader was.
 Future<void> jumpWithReturn(BuildContext context, ReaderController controller,
-    ReadingPosition target) async {
-  final origin = controller.currentPosition;
+    ReadingPosition target,
+    {ReadingPosition? origin,
+    double bottomClearance = 0,
+    VoidCallback? onReturn}) async {
+  origin ??= controller.currentPosition;
   await controller.jumpToPosition(target);
-  if (origin == null || !context.mounted) return;
+  final back = origin;
+  if (back == null || !context.mounted) return;
   final loc = AppLocalizations.of(context)!;
   SnackBarUtils.show(
     context,
     loc.readerJumped,
     actionLabel: loc.readerJumpBack,
+    bottomClearance: bottomClearance,
     onActionTap: () {
       // The toast can outlive the reader.
-      if (context.mounted) unawaited(controller.jumpToPosition(origin));
+      if (!context.mounted) return;
+      onReturn?.call();
+      unawaited(controller.jumpToPosition(back));
     },
   );
 }

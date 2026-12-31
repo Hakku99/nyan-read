@@ -380,7 +380,19 @@ abstract class PositionVisibilityCapability {
   bool isPositionVisible(ReadingPosition position);
 }
 
+/// Tells which place a progress value stands for, without going there: the
+/// progress bar names the chapter under the finger before it jumps.
+abstract class ProgressLookupCapability {
+  /// Null while the book is not ready.
+  ReadingPosition? positionForProgress(double progress);
+}
+
 extension ReaderEngineCapabilityAccess on ReaderEngine {
+  ProgressLookupCapability? get progressLookupCapability =>
+      this is ProgressLookupCapability
+          ? this as ProgressLookupCapability
+          : null;
+
   PositionVisibilityCapability? get positionVisibilityCapability =>
       this is PositionVisibilityCapability
           ? this as PositionVisibilityCapability

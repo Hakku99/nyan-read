@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
@@ -154,7 +156,9 @@ class TextLayoutAnchors {
   }
 }
 
-/// Keep intermediate reflow layouts measurable but out of paint.
+/// Keep intermediate reflow layouts measurable but out of paint. The page shown
+/// before stays on screen meanwhile, or dragging the font size, which starts a
+/// new reflow at every step, would leave the page empty until the finger lifts.
 /// A render listener can be changed during layout without rebuilding ancestors.
 class RestoreVisibility extends SingleChildRenderObjectWidget {
   const RestoreVisibility(
@@ -163,17 +167,26 @@ class RestoreVisibility extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RestoreVisibility(covered);
+      _RestoreVisibility(covered, MediaQuery.devicePixelRatioOf(context));
 
   @override
   void updateRenderObject(
       BuildContext context, covariant RenderObject renderObject) {
-    (renderObject as _RestoreVisibility).covered = covered;
+    (renderObject as _RestoreVisibility)
+      ..covered = covered
+      ..devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
   }
 }
 
 class _RestoreVisibility extends RenderProxyBox {
-  _RestoreVisibility(this._covered);
+  _RestoreVisibility(this._covered, this.devicePixelRatio);
+  double devicePixelRatio;
+
+  /// The last page painted for real, held while [_covered].
+  ui.Image? _held;
+  Size? _heldSize;
+  bool _showsPage = false;
+
   ValueListenable<bool> _covered;
   set covered(ValueListenable<bool> value) {
     if (identical(value, _covered)) return;
@@ -184,8 +197,37 @@ class _RestoreVisibility extends RenderProxyBox {
   }
 
   void _changed() {
+    if (_covered.value && _held == null && _showsPage) _hold();
     markNeedsPaint();
     markNeedsSemanticsUpdate();
+  }
+
+  // Gives this subtree a layer of its own to take the picture from.
+  @override
+  bool get isRepaintBoundary => true;
+
+  void _hold() {
+    // Asked during layout (an image came in, the window changed), the page is
+    // already changing: there is nothing to hold and no size to read yet.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      return;
+    }
+    final page = layer;
+    if (page is! OffsetLayer || size.isEmpty) return;
+    _held = page.toImageSync(Offset.zero & size, pixelRatio: devicePixelRatio);
+    _heldSize = size;
+  }
+
+  void _release() {
+    _held?.dispose();
+    _held = null;
+  }
+
+  @override
+  void dispose() {
+    _release();
+    super.dispose();
   }
 
   @override
@@ -205,9 +247,21 @@ class _RestoreVisibility extends RenderProxyBox {
     // A resize in the background forces one frame, but the frames that finish
     // the restore wait for resume. Android can show the app before that, so a
     // slightly misplaced page must win over a blank one.
-    if (!_covered.value || !SchedulerBinding.instance.framesEnabled) {
+    _showsPage = !_covered.value || !SchedulerBinding.instance.framesEnabled;
+    if (_showsPage) {
+      // Not earlier: the next step can cover the page again before it paints.
+      _release();
       super.paint(context, offset);
+      return;
     }
+    final held = _held;
+    // A page of another size would be stretched.
+    if (held == null || _heldSize != size) return;
+    context.canvas.drawImageRect(
+        held,
+        Rect.fromLTWH(0, 0, held.width.toDouble(), held.height.toDouble()),
+        offset & size,
+        Paint());
   }
 
   // Keep hit testing active: a new user drag supersedes a pending restore.

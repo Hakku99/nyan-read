@@ -164,7 +164,8 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       );
       if (_isDisposed) return;
       await metaManager.syncCurrentChapterFromPosition(
-        progressManager.currentPosition,
+        // A book opened for the first time has nothing restored yet.
+        progressManager.currentPosition ?? engine.getCurrentPosition(),
       );
       await metaManager.loadHighlights();
 
@@ -269,11 +270,18 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_loadBook());
   }
 
-  Future<void> seekTo(double val) async {
-    await progressManager.seekTo(val);
-    await metaManager.syncCurrentChapterFromPosition(
-      progressManager.currentPosition,
-    );
+  /// The place [progress] stands for; null while the book is not ready.
+  ReadingPosition? positionForProgress(double progress) =>
+      engine.progressLookupCapability?.positionForProgress(progress);
+
+  /// The page on screen, from 1, for a format with real pages. TXT only
+  /// estimates its pages, so it has none here.
+  ({int page, int count})? get realPage {
+    final reader = engine;
+    if (reader is! PdfReaderEngine) return null;
+    final count = reader.getPageCount();
+    if (count <= 0) return null;
+    return (page: reader.getCurrentPageIndex() + 1, count: count);
   }
 
   Future<void> jumpToChapter(int index, ChapterLocator locator) async {
@@ -470,28 +478,13 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<void> resetReaderAppearanceDefaults() async {
-    settingsManager.setFontSize(18);
-    settingsManager.setLineHeight(1.5);
-    final preferences = settingsManager.preferences;
-    unawaited(preferences.setMarginOffset(0));
-    unawaited(preferences
-        .setParagraphSpacing(ReaderConfig.defaultParagraphSpacing));
-    unawaited(preferences.setFirstLineIndent(false));
-    unawaited(preferences.setJustify(false));
-    settingsManager.resetBackground();
-    await setWarmth(0);
-  }
-
   Future<void> resetReaderDisplayDefaults() async {
     await setWarmth(0);
     await _brightnessControllerRef?.resetToSystem();
   }
 
-  void resetReaderTextDefaults() {
-    settingsManager.setFontSize(18);
-    settingsManager.setLineHeight(1.5);
-  }
+  void resetReaderTextDefaults() =>
+      settingsManager.preferences.resetTextToDefaults();
 
   void resetReaderThemeDefaults() {
     settingsManager.resetBackground();

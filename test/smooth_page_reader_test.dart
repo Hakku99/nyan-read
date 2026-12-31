@@ -144,7 +144,7 @@ void main() {
     expect(key.currentState!.isAnimating, isFalse);
   });
 
-  testWidgets('SmoothPageReader uses 20/60/20 tap zones', (tester) async {
+  testWidgets('SmoothPageReader uses 30/40/30 tap zones', (tester) async {
     var prevCount = 0;
     var nextCount = 0;
     var centerCount = 0;
@@ -166,16 +166,14 @@ void main() {
       ),
     );
 
-    await tester.tapAt(const Offset(10, 50));
-    await tester.pump();
-    await tester.tapAt(const Offset(90, 50));
-    await tester.pump();
-    await tester.tapAt(const Offset(50, 50));
-    await tester.pump();
+    for (final x in [10.0, 29.0, 31.0, 50.0, 69.0, 71.0, 90.0]) {
+      await tester.tapAt(Offset(x, 50));
+      await tester.pump();
+    }
 
-    expect(prevCount, 1);
-    expect(nextCount, 1);
-    expect(centerCount, 1);
+    expect(prevCount, 2);
+    expect(nextCount, 2);
+    expect(centerCount, 3);
   });
 
   testWidgets('playTurn dispatches exactly once', (tester) async {

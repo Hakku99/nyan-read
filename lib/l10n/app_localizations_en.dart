@@ -1504,6 +1504,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinUnlockBiometrics => 'Unlock with biometrics';
 
   @override
+  String readerPageOfCount(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get readerPreviousPage => 'Previous page';
+
+  @override
+  String get readerNextPage => 'Next page';
+
+  @override
   String get previousChapter => 'Previous chapter';
 
   @override

@@ -193,6 +193,18 @@ Implemented by:
 - TXT, EPUB (by the line the position points at)
 - PDF (by page number)
 
+### `ProgressLookupCapability`
+
+Purpose:
+- tell which place a progress value stands for, so the progress bar can name the chapter or page under the finger before it jumps
+
+Methods:
+- `positionForProgress(progress)` (read-only; `null` while the book is not ready)
+
+Implemented by:
+- TXT and EPUB: the paragraph start nearest to the value; `seekToProgress` goes to the same place
+- PDF: the page whose own progress (page / count) is nearest. `seekToProgress` spreads the pages over 0..1 instead and is not its inverse.
+
 ### `PagePresentationCapability`
 
 Purpose:
@@ -260,8 +272,9 @@ TXT/EPUB mode and reflow restoration (05, 2026-10-22):
   text line is a valid fallback when no fully visible line remains in its row.
 - Reflow targets stay authoritative for saves until layout commits. A paint-only
   gate suppresses intermediate paragraph-start frames; new drags can supersede
-  restoration. This can briefly hide text during reflow and is not an animation
-  optimization. Stale serials cannot overwrite newer navigation or layout.
+  restoration. The page painted before stays on screen meanwhile, so dragging
+  the font size never empties the page. The first restore after opening, and a
+  viewport that changes size, have no such page and stay hidden. Stale serials cannot overwrite newer navigation or layout.
 - The JSON change is additive; unknown/invalid optional anchor fields fall back
   safely. Old records without text offsets keep legacy edge/paragraph recovery;
   their exact former text cannot be reconstructed after reflow. Existing JSON
@@ -466,6 +479,7 @@ Implements optional capabilities:
 - `TextSearchCapability`
 - `PageMetricsCapability`
 - `PositionVisibilityCapability`
+- `ProgressLookupCapability`
 
 ### EPUB engine
 
@@ -581,6 +595,7 @@ Implements optional capabilities:
 - `TextExtractionCapability`
 - `TextSearchCapability`
 - `PositionVisibilityCapability`
+- `ProgressLookupCapability`
 - `PagePresentationCapability`
 
 ### PDF engine
@@ -663,15 +678,16 @@ Implements optional capabilities:
 - `TextReaderCapability`
 - `TextSearchCapability`
 - `PositionVisibilityCapability`
+- `ProgressLookupCapability`
 - `PagePresentationCapability`
 
 ### Capability matrix
 
-| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability | TextSearchCapability | PositionVisibilityCapability | PagePresentationCapability |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes | Yes | Yes | No |
-| EPUB | full | full | full | full | none | semantic | Yes | Yes | No | Yes | Yes | Yes |
-| PDF | none | limited | limited | limited | none | synthetic¹ | Yes | No | Yes | Yes | Yes | Yes |
+| Engine | Typography | Theme | Highlights | Annotations | Page Animation | Chapter Navigation | TextReaderCapability | TextExtractionCapability | PageMetricsCapability | TextSearchCapability | PositionVisibilityCapability | ProgressLookupCapability | PagePresentationCapability |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TXT | full | full | full | full | none | semantic | Yes | Yes | Yes | Yes | Yes | Yes | No |
+| EPUB | full | full | full | full | none | semantic | Yes | Yes | No | Yes | Yes | Yes | Yes |
+| PDF | none | limited | limited | limited | none | synthetic¹ | Yes | No | Yes | Yes | Yes | Yes | Yes |
 
 ¹ Declared statically; chapters from a real outline have `isSynthetic == false`.
 
@@ -717,6 +733,13 @@ Implements optional capabilities:
 4. Controller delegates to `ContentMetaManager.jumpToChapter(...)`.
 5. The manager calls `engine.goToChapter(locator)`.
 6. The manager then resyncs current chapter index and saves progress.
+
+### Progress bar flow
+
+1. While the bar is dragged, `ReaderController.positionForProgress(...)` gives the place and the dock shows its chapter, or its page in a PDF. The book does not move.
+2. On release `ReaderPage` calls `jumpWithReturn(...)`, the path search results and links use. The jump itself does not save; the 30 s autosave, pausing and leaving do.
+3. The toast above the dock leads back to where the first drag began, until the controls close or the reader moves another way.
+4. A PDF without an outline steps by page: its synthetic chapters are only marks every ten pages.
 
 ### Highlight / bookmark text flow
 
