@@ -23,8 +23,6 @@ void main() {
             builder: (context, _) => ReaderSettingsTextPanel(
               fontSize: 18,
               lineHeight: 1.75,
-              textColor: Colors.black,
-              backgroundColor: Colors.white,
               onSetFontSize: (_) {},
               onSetLineHeight: (_) {},
               preferences: prefs,

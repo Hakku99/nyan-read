@@ -260,6 +260,37 @@ void main() {
     expect(controller.turns, ['next']);
   });
 
+  testWidgets('adjusting the page never covers it', (tester) async {
+    await openReader(tester);
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    final topBar = tester.getRect(find.byTooltip('Brightness'));
+
+    await tester.tap(find.byIcon(NyanIcons.sun));
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    final slider = tester.getRect(find.descendant(
+        of: find.byType(ReaderBrightnessPopover),
+        matching: find.byType(Slider)));
+    expect(tester.getRect(find.text('Brightness')).top,
+        greaterThan(topBar.bottom));
+    expect(slider.bottom, lessThan(1200 * .3));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    tester
+        .widget<DockFooter>(find.byType(DockFooter))
+        .onAction(DockAction.settings);
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    final dock = tester.getRect(find
+        .descendant(
+            of: find.byType(OnePaperDock),
+            matching: find.byType(AnimatedContainer))
+        .first);
+    expect(dock.top, greaterThanOrEqualTo(1200 * .55));
+  });
+
   testWidgets('volume keys turn pages only when asked to', (tester) async {
     final off = _TurnCounter();
     await openReader(tester, controller: off);

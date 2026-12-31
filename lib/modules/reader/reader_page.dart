@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,7 +118,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   DockAction? _displayedSheet;
   Timer? _sheetCloseTimer;
 
-  /// Top-bar sun brightness popover (centered glass dialog). Mutually exclusive
+  /// Top-bar sun brightness popover. Mutually exclusive
   /// with [_openSheet].
   bool _brightnessPopoverOpen = false;
   Offset? _tapDownPosition;
@@ -962,10 +961,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                         ),
                       ),
 
-                      // 5. Scrim — warm-ink dim that rises with a grown
-                      // sheet; tapping it collapses the dock back to a
-                      // resting bar. Above the top bar (dims it), below the
-                      // dock. (Canvas recede/blur added in C5.)
+                      // 5. Tapping beside a grown sheet collapses the dock
+                      // back to a resting bar; the chapter list also dims
+                      // the page. Above the top bar, below the dock.
                       Positioned.fill(
                         child: IgnorePointer(
                           ignoring: _openSheet == null,
@@ -976,25 +974,17 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                               opacity: _openSheet != null ? 1.0 : 0.0,
                               duration: const Duration(milliseconds: 300),
                               curve: const Cubic(0.33, 0.9, 0.36, 1.0),
-                              // The 2px Gaussian recede is the one place
-                              // blur is used; mount the BackdropFilter only
-                              // while a sheet is open so it carries no idle
-                              // saveLayer cost during reading.
-                              child: _openSheet != null
-                                  ? BackdropFilter(
-                                      filter: ImageFilter.blur(
-                                        sigmaX: 2,
-                                        sigmaY: 2,
-                                      ),
-                                      // Builder: read the canvas theme set
-                                      // above the Scaffold, not the app's.
-                                      child: Builder(
-                                        builder: (context) => ColoredBox(
-                                          color: Theme.of(context).brightness ==
-                                                  Brightness.dark
-                                              ? const Color(0x94000000)
-                                              : const Color(0x57282420),
-                                        ),
+                              // Settings leave the page as it is: the reader
+                              // is judging the text while changing it.
+                              child: _openSheet == DockAction.chapters
+                                  // Builder: read the canvas theme set above
+                                  // the Scaffold, not the app's.
+                                  ? Builder(
+                                      builder: (context) => ColoredBox(
+                                        color: Theme.of(context).brightness ==
+                                                Brightness.dark
+                                            ? const Color(0x94000000)
+                                            : const Color(0x57282420),
                                       ),
                                     )
                                   : const SizedBox.expand(),
@@ -1027,6 +1017,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                           title: _sheetTitle(loc, _displayedSheet),
                           meta: _sheetMeta(controller, loc, _displayedSheet),
                           onGrabberTap: _collapseSheet,
+                          maxSheetHeight: _displayedSheet == DockAction.settings
+                              ? _settingsSheetHeight(context)
+                              : 520,
                           footer: DockFooter(
                             sheetOpen: _openSheet != null,
                             chapterIndex:
@@ -1053,9 +1046,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                         ),
                       ),
 
-                      // 7. Brightness sun popover — centered glass dialog
-                      // over the canvas; above the dock (only mounts while
-                      // open).
+                      // 7. Brightness sun popover — a card under the top bar;
+                      // above the dock (only mounts while open).
                       ReaderBrightnessPopover(
                         visible: _brightnessPopoverOpen,
                         controller: _brightnessController,
@@ -1260,6 +1252,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       }
     });
   }
+
+  /// Keeps the settings, with the dock's buttons and margin, within 45% of the
+  /// screen, so more than half of the page stays in view.
+  static double _settingsSheetHeight(BuildContext context) =>
+      math.max(160, MediaQuery.sizeOf(context).height * 0.45 - 88);
 
   /// Collapse a grown sheet back to a resting dock.
   void _collapseSheet() {

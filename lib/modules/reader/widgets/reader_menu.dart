@@ -273,8 +273,6 @@ class _ReaderMenuState extends State<ReaderMenu> {
         return ReaderSettingsTextPanel(
           fontSize: controller.fontSize,
           lineHeight: controller.lineHeight,
-          textColor: controller.textColor,
-          backgroundColor: controller.backgroundColor,
           onSetFontSize: controller.setFontSize,
           onSetLineHeight: controller.setLineHeight,
           preferences: controller.settingsManager.preferences,

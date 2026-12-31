@@ -22,15 +22,13 @@ String txtEncodingLabel(TxtEncoding encoding, AppLocalizations loc) =>
 /// Layout per spec `reader.jsx` `TextPanel`:
 ///   Font Size Knob   (slider + − / + step buttons + monospace pt label)
 ///   Line Height Knob (Compact / Standard / Comfortable pills)
-///   Font Family Knob (Sans / Serif / own font pills + live preview)
+///   Font Family Knob (Sans / Serif / own font pills)
 /// plus Margins, Paragraph Spacing and Paragraph Style in the same pill idiom.
 class ReaderSettingsTextPanel extends StatelessWidget {
   const ReaderSettingsTextPanel({
     super.key,
     required this.fontSize,
     required this.lineHeight,
-    required this.textColor,
-    required this.backgroundColor,
     required this.onSetFontSize,
     required this.onSetLineHeight,
     required this.preferences,
@@ -42,8 +40,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 
   final double fontSize;
   final double lineHeight;
-  final Color textColor;
-  final Color backgroundColor;
   final ValueChanged<double> onSetFontSize;
   final ValueChanged<double> onSetLineHeight;
 
@@ -226,17 +222,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
                       : preferences.selectCustomFont(),
                 ),
               ]),
-              const SizedBox(height: NyanSpacing.space12),
-              _FontPreviewTile(
-                fontFamily: customFamily ??
-                    (useSerif
-                        ? NyanTypography.readingSerifFontFamily
-                        : NyanTypography.uiFontFamily),
-                textColor: textColor,
-                backgroundColor: backgroundColor,
-                fontSize: fs,
-                lineHeight: lh,
-              ),
             ],
           ),
         ),
@@ -336,58 +321,6 @@ class _StepButton extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(icon,
             size: 17, color: nyan.textPrimary, semanticLabel: label),
-      ),
-    );
-  }
-}
-
-/// Live preview tile — shows sample text at the active reader font and colors.
-/// Placed inside the Font Family Knob per spec `reader.jsx` `TextPanel`.
-class _FontPreviewTile extends StatelessWidget {
-  const _FontPreviewTile({
-    required this.fontFamily,
-    required this.textColor,
-    required this.backgroundColor,
-    required this.fontSize,
-    required this.lineHeight,
-  });
-
-  final String fontFamily;
-  final Color textColor;
-  final Color backgroundColor;
-  final double fontSize;
-  final double lineHeight;
-
-  // Bilingual sample that exercises both Latin and CJK glyphs so the
-  // difference between Sans and Serif is immediately perceptible.
-  static const _sample = 'Aa — Reading preview. 永远若水，致虚守静。';
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
-      padding: const EdgeInsets.symmetric(
-        horizontal: NyanSpacing.space12,
-        vertical: NyanSpacing.space12,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(NyanRadius.chip),
-      ),
-      child: AnimatedDefaultTextStyle(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        // Spec TextPanel: preview renders at the live fontSize and lineHeight
-        // so dragging the slider immediately shows the reading impact.
-        style: TextStyle(
-          fontFamily: fontFamily,
-          fontSize: fontSize,
-          fontWeight: FontWeight.w400,
-          height: lineHeight,
-          color: textColor,
-        ),
-        child: const Text(_sample),
       ),
     );
   }
