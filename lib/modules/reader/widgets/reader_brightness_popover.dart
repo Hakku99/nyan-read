@@ -26,8 +26,8 @@ class ReaderBrightnessPopover extends StatelessWidget {
   final BrightnessController controller;
   final VoidCallback onDismiss;
 
-  /// Clears the top bar.
-  static const double _kTop = 88;
+  /// Distance below the status bar: just under the top bar.
+  static const double topOffset = 78;
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +46,11 @@ class ReaderBrightnessPopover extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(
-                NyanSpacing.space24,
-                _kTop,
-                NyanSpacing.space24,
+                // As wide as the bars, so no line of text shows cut-off ends
+                // on either side.
+                NyanSpacing.space12,
+                topOffset,
+                NyanSpacing.space12,
                 0,
               ),
               child: GestureDetector(
@@ -56,7 +58,6 @@ class ReaderBrightnessPopover extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
                 child: Container(
-                  constraints: const BoxConstraints(maxWidth: 320),
                   padding: const EdgeInsets.all(NyanSpacing.space20),
                   decoration: BoxDecoration(
                     color: nyan.surfaceRaised,

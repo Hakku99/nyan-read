@@ -291,6 +291,40 @@ void main() {
     expect(dock.top, greaterThanOrEqualTo(1200 * .55));
   });
 
+  for (final (name, size, scale) in [
+    ('landscape', const Size(844, 390), 1.0),
+    ('a small phone at 1.3x text', const Size(320, 640), 1.3),
+  ]) {
+    testWidgets('the controls fit $name', (tester) async {
+      await openReader(tester);
+      tester.view.physicalSize = size * 2;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byIcon(NyanIcons.sun));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      for (final sheet in [DockAction.settings, DockAction.chapters]) {
+        tester.widget<DockFooter>(find.byType(DockFooter)).onAction(sheet);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$sheet');
+        // The way out must stay on the screen.
+        final panel = tester.getRect(find
+            .descendant(
+                of: find.byType(OnePaperDock),
+                matching: find.byType(AnimatedContainer))
+            .first);
+        expect(panel.top, greaterThanOrEqualTo(0), reason: '$sheet');
+      }
+    });
+  }
+
   testWidgets('volume keys turn pages only when asked to', (tester) async {
     final off = _TurnCounter();
     await openReader(tester, controller: off);

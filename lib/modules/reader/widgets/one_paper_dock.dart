@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/nyan_radius.dart';
@@ -60,13 +61,14 @@ class OnePaperDock extends StatelessWidget {
   /// Grown-sheet header trailing meta (e.g. "42% read" / "18 chapters").
   final String? meta;
 
-  /// Grown-sheet body (the settings panels / chapter list).
+  /// Grown-sheet body (the settings panels / chapter list). It gets what is
+  /// left of [maxSheetHeight] and has to scroll by itself.
   final Widget? child;
 
   /// Tapping the grabber collapses the sheet back to a dock.
   final VoidCallback? onGrabberTap;
 
-  /// Cap on the grown body height; it scrolls internally beyond this.
+  /// Cap on the grown body height, grabber and title included.
   final double maxSheetHeight;
 
   @override
@@ -76,21 +78,16 @@ class OnePaperDock extends StatelessWidget {
     final isDark = nyan.brightness == Brightness.dark;
 
     // Grabber tint (--grabber): primary @ 36% light / 50% dark.
-    final grabberColor =
-        nyan.primary.withValues(alpha: isDark ? 0.5 : 0.36);
+    final grabberColor = nyan.primary.withValues(alpha: isDark ? 0.5 : 0.36);
     // --chrome-edge: invisible in light, a divider ring in dark.
     final chromeEdge = isDark ? nyan.divider : Colors.transparent;
 
     final body = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxSheetHeight),
-      child: SingleChildScrollView(
-        // Spec OnePaperDock: padding "0 14px 8px" (reader.jsx).
-        padding: const EdgeInsets.fromLTRB(
-          14.0,
-          0,
-          14.0,
-          NyanSpacing.space8,
-        ),
+      // Grabber and title stay put; the child scrolls on its own.
+      child: Padding(
+        // No room at the bottom: what scrolls ends at the buttons' line.
+        padding: const EdgeInsets.symmetric(horizontal: 14.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -104,7 +101,7 @@ class OnePaperDock extends StatelessWidget {
                 onTap: onGrabberTap,
                 child: Center(
                   child: Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 4),
+                    margin: const EdgeInsets.only(top: 10, bottom: 10),
                     width: 40,
                     height: 5,
                     decoration: BoxDecoration(
@@ -119,7 +116,7 @@ class OnePaperDock extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   2,
-                  NyanSpacing.space4 + 2,
+                  0,
                   2,
                   NyanSpacing.space12,
                 ),
@@ -158,7 +155,7 @@ class OnePaperDock extends StatelessWidget {
                   ],
                 ),
               ),
-            if (child != null) child!,
+            if (child != null) Flexible(child: child!),
           ],
         ),
       ),
@@ -330,6 +327,8 @@ class DockFooter extends StatelessWidget {
         NyanSpacing.space4,
       ),
       child: Row(
+        // On the bar's line, not halfway between the bar and its label.
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           _StepCaret(
             icon: NyanIcons.chevronLeft,
@@ -340,7 +339,8 @@ class DockFooter extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space4),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: NyanSpacing.space4),
               child: _ProgressScrubber(
                 progressListenable: progressListenable,
                 label: rangeLabel,
@@ -512,33 +512,41 @@ class _ProgressScrubberState extends State<_ProgressScrubber> {
                 right: 0,
                 bottom: 0,
                 height: NyanSpacing.minTapTarget,
-                child: MergeSemantics(
-                  child: Semantics(
-                    label: loc.readingProgress,
-                    child: SliderTheme(
-                      data: SliderThemeData(
-                        trackHeight: 4,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 7,
-                          elevation: 0,
-                          pressedElevation: 0,
+                child: MediaQuery(
+                  // A slider falls behind the finger by the distance it takes
+                  // to call a touch a drag. Nothing else here takes drags, so
+                  // that can be short.
+                  data: MediaQuery.of(context).copyWith(
+                    gestureSettings: const DeviceGestureSettings(touchSlop: 2),
+                  ),
+                  child: MergeSemantics(
+                    child: Semantics(
+                      label: loc.readingProgress,
+                      child: SliderTheme(
+                        data: SliderThemeData(
+                          trackHeight: 4,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                            elevation: 0,
+                            pressedElevation: 0,
+                          ),
+                          overlayShape: SliderComponentShape.noOverlay,
+                          activeTrackColor: nyan.primary,
+                          inactiveTrackColor:
+                              nyan.textPrimary.withValues(alpha: 0.11),
+                          thumbColor: nyan.primary,
                         ),
-                        overlayShape: SliderComponentShape.noOverlay,
-                        activeTrackColor: nyan.primary,
-                        inactiveTrackColor:
-                            nyan.textPrimary.withValues(alpha: 0.11),
-                        thumbColor: nyan.primary,
-                      ),
-                      child: Slider(
-                        padding: EdgeInsets.zero,
-                        value: value,
-                        semanticFormatterCallback: (_) =>
-                            '$label, ${_percent(value)}',
-                        onChangeStart: canSeek ? _hold : null,
-                        onChanged: canSeek ? _hold : null,
-                        onChangeEnd: canSeek
-                            ? (value) => unawaited(_release(value))
-                            : null,
+                        child: Slider(
+                          padding: EdgeInsets.zero,
+                          value: value,
+                          semanticFormatterCallback: (_) =>
+                              '$label, ${_percent(value)}',
+                          onChangeStart: canSeek ? _hold : null,
+                          onChanged: canSeek ? _hold : null,
+                          onChangeEnd: canSeek
+                              ? (value) => unawaited(_release(value))
+                              : null,
+                        ),
                       ),
                     ),
                   ),
@@ -654,7 +662,8 @@ class _ActionTile extends StatelessWidget {
                         fontFamily: NyanTypography.uiFontFamily,
                         fontSize: 12,
                         height: 1.0,
-                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w500,
                         color: color,
                       ),
                     ),
