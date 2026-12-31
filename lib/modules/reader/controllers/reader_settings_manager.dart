@@ -98,7 +98,7 @@ class ReaderSettingsManager {
 
   bool _updateEngineConfig() {
     final isDark = _backgroundColor.computeLuminance() < 0.5;
-    _textColor = 
+    _textColor =
         isDark ? NyanColors.paperDarkText : NyanColors.paperLightText;
 
     final config = ReaderConfig(
