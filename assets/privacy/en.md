@@ -2,7 +2,7 @@
 
 Nyan Read is an offline book reader. It collects nothing.
 
-Effective date: 2026-12-29
+Effective date: 2026-12-31
 
 ## What the developer receives
 
@@ -16,8 +16,9 @@ Nothing. There are no accounts, no advertising, no analytics and no automatic cr
 - A diagnostic log of the last 3 days. Book titles, file paths and book text are left out of it
 - Snapshots of the reading data, so it can be repaired if it is damaged
 - Copies of books you opened from another app
+- Cached copies that let Android open some of the books you imported. Above 500 MB in total, the least recently used are deleted automatically
 
-Your other book files stay where they are.
+Your original book files stay where they are.
 
 ## When something leaves your device
 
