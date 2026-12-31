@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
@@ -18,6 +20,10 @@ void main() {
     void Function(DockAction)? onAction,
     VoidCallback? onPrev,
     VoidCallback? onNext,
+    String? placeLabel,
+    bool stepsByPage = false,
+    String? Function(double)? labelForProgress,
+    Future<void> Function(double)? onSeek,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -34,6 +40,10 @@ void main() {
             onAction: onAction ?? (_) {},
             onPrevChapter: onPrev,
             onNextChapter: onNext,
+            placeLabel: placeLabel,
+            stepsByPage: stepsByPage,
+            labelForProgress: labelForProgress,
+            onSeek: onSeek,
           ),
         ),
       ),
@@ -75,7 +85,7 @@ void main() {
       await pumpFooter(tester, chapterIndex: 3, chapterCount: 18);
       expect(find.byIcon(NyanIcons.chevronLeft), findsOneWidget);
       expect(find.byIcon(NyanIcons.chevronRight), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.byType(Slider), findsOneWidget);
       expect(find.text('42%'), findsOneWidget);
     });
 
@@ -96,7 +106,7 @@ void main() {
       );
       expect(find.byIcon(NyanIcons.chevronLeft), findsNothing);
       expect(find.byIcon(NyanIcons.chevronRight), findsNothing);
-      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.byType(Slider), findsNothing);
     });
 
     testWidgets('previous is disabled on the first chapter', (tester) async {
@@ -138,6 +148,91 @@ void main() {
       await tester.tap(find.byIcon(NyanIcons.chevronRight));
       expect(prev, 1);
       expect(next, 1);
+    });
+  });
+
+  group('DockFooter progress bar', () {
+    testWidgets('dragging previews; only letting go moves the book',
+        (tester) async {
+      final seeks = <double>[];
+      final arrived = Completer<void>();
+      await pumpFooter(
+        tester,
+        chapterIndex: 3,
+        chapterCount: 18,
+        labelForProgress: (p) => p > .7 ? 'The Harbour' : 'The Road',
+        onSeek: (p) {
+          seeks.add(p);
+          return arrived.future;
+        },
+      );
+      final bar = tester.getRect(find.byType(Slider));
+      expect(bar.height, greaterThanOrEqualTo(44));
+      final finger = await tester
+          .startGesture(Offset(bar.left + bar.width * .42, bar.center.dy));
+      await finger.moveTo(Offset(bar.left + bar.width * .6, bar.center.dy));
+      await tester.pump();
+      expect(find.text('The Road'), findsOneWidget);
+      await finger.moveTo(Offset(bar.left + bar.width * .8, bar.center.dy));
+      await tester.pump();
+      expect(find.text('The Harbour'), findsOneWidget);
+      expect(seeks, isEmpty);
+
+      await finger.up();
+      await tester.pump();
+      expect(seeks.single, closeTo(.8, .02));
+      // Holds the new place until the book is there.
+      expect(find.text('The Harbour'), findsOneWidget);
+      arrived.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('42%'), findsOneWidget);
+    });
+
+    testWidgets('a paged book shows its page and steps by page',
+        (tester) async {
+      final loc = await AppLocalizations.delegate.load(const Locale('en'));
+      await pumpFooter(
+        tester,
+        chapterIndex: 6,
+        chapterCount: 12,
+        placeLabel: loc.readerPageOfCount(7, 12),
+        stepsByPage: true,
+        onPrev: () {},
+        onNext: () {},
+      );
+      expect(find.text('Page 7 of 12'), findsOneWidget);
+      expect(find.bySemanticsLabel(loc.readerNextPage), findsOneWidget);
+      expect(find.bySemanticsLabel(loc.nextChapter), findsNothing);
+    });
+
+    testWidgets('is named and readable by a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpFooter(
+        tester,
+        chapterIndex: 3,
+        chapterCount: 18,
+        onSeek: (_) async {},
+      );
+      expect(
+        tester.getSemantics(find.byType(Slider)),
+        containsSemantics(
+          label: 'Reading Progress',
+          value: 'Chapter 4 of 18, 42%',
+          isSlider: true,
+          hasIncreaseAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('fits a small phone at 1.3x text', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpFooter(tester, chapterIndex: 3, chapterCount: 18);
+      expect(tester.takeException(), isNull);
     });
   });
 

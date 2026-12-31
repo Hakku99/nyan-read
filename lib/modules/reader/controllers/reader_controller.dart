@@ -269,11 +269,18 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_loadBook());
   }
 
-  Future<void> seekTo(double val) async {
-    await progressManager.seekTo(val);
-    await metaManager.syncCurrentChapterFromPosition(
-      progressManager.currentPosition,
-    );
+  /// The place [progress] stands for; null while the book is not ready.
+  ReadingPosition? positionForProgress(double progress) =>
+      engine.progressLookupCapability?.positionForProgress(progress);
+
+  /// The page on screen, from 1, for a format with real pages. TXT only
+  /// estimates its pages, so it has none here.
+  ({int page, int count})? get realPage {
+    final reader = engine;
+    if (reader is! PdfReaderEngine) return null;
+    final count = reader.getPageCount();
+    if (count <= 0) return null;
+    return (page: reader.getCurrentPageIndex() + 1, count: count);
   }
 
   Future<void> jumpToChapter(int index, ChapterLocator locator) async {

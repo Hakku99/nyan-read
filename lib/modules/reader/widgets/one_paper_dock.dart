@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -239,6 +241,10 @@ class DockFooter extends StatelessWidget {
     required this.onAction,
     this.onPrevChapter,
     this.onNextChapter,
+    this.placeLabel,
+    this.stepsByPage = false,
+    this.labelForProgress,
+    this.onSeek,
   });
 
   final bool sheetOpen;
@@ -253,6 +259,18 @@ class DockFooter extends StatelessWidget {
   final VoidCallback? onPrevChapter;
   final VoidCallback? onNextChapter;
 
+  /// Replaces "Chapter n of N" where the book counts pages.
+  final String? placeLabel;
+
+  /// The carets move by one page: a PDF without an outline has no chapters.
+  final bool stepsByPage;
+
+  /// Names the place a drag would lead to; null keeps the current label.
+  final String? Function(double progress)? labelForProgress;
+
+  /// Goes to a place once the drag ends. The bar cannot be dragged without it.
+  final Future<void> Function(double progress)? onSeek;
+
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
@@ -264,10 +282,11 @@ class DockFooter extends StatelessWidget {
     // (not the chapter title — the sheet header carries the title). Uses the
     // same chapterIndex/chapterCount as the TOC, so the two stay consistent
     // (AGENTS.md §3.6). Falls back to 1-based clamps when the index is unknown.
-    final rangeLabel = loc.chapterOfCount(
-      chapterIndex >= 0 ? chapterIndex + 1 : 1,
-      chapterCount > 0 ? chapterCount : 1,
-    );
+    final rangeLabel = placeLabel ??
+        loc.chapterOfCount(
+          chapterIndex >= 0 ? chapterIndex + 1 : 1,
+          chapterCount > 0 ? chapterCount : 1,
+        );
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -314,7 +333,7 @@ class DockFooter extends StatelessWidget {
         children: [
           _StepCaret(
             icon: NyanIcons.chevronLeft,
-            label: loc.previousChapter,
+            label: stepsByPage ? loc.readerPreviousPage : loc.previousChapter,
             color: nyan.textSecondary,
             disabled: atStart,
             onTap: atStart ? null : onPrevChapter,
@@ -322,64 +341,17 @@ class DockFooter extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          rangeLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: 12,
-                            height: 1.0,
-                            fontWeight: FontWeight.w400,
-                            color: nyan.textMuted,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: NyanSpacing.space8),
-                      ValueListenableBuilder<double>(
-                        valueListenable: progressListenable,
-                        builder: (context, p, _) => Text(
-                          '${(p.clamp(0.0, 1.0) * 100).round()}%',
-                          style: TextStyle(
-                            fontFamily: NyanTypography.monoFontFamily,
-                            fontSize: 12,
-                            height: 1.0,
-                            fontWeight: FontWeight.w500,
-                            color: nyan.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: NyanSpacing.space8),
-                  ValueListenableBuilder<double>(
-                    valueListenable: progressListenable,
-                    builder: (context, p, _) => ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: p.clamp(0.0, 1.0),
-                        minHeight: 4,
-                        backgroundColor:
-                            nyan.textPrimary.withValues(alpha: 0.11),
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(nyan.primary),
-                      ),
-                    ),
-                  ),
-                ],
+              child: _ProgressScrubber(
+                progressListenable: progressListenable,
+                label: rangeLabel,
+                labelForProgress: labelForProgress,
+                onSeek: onSeek,
               ),
             ),
           ),
           _StepCaret(
             icon: NyanIcons.chevronRight,
-            label: loc.nextChapter,
+            label: stepsByPage ? loc.readerNextPage : loc.nextChapter,
             color: nyan.textSecondary,
             disabled: atEnd,
             onTap: atEnd ? null : onNextChapter,
@@ -432,6 +404,150 @@ class DockFooter extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The progress bar and the line above it. Dragging only previews: the label
+/// names the place under the finger, and the book moves when it is let go.
+class _ProgressScrubber extends StatefulWidget {
+  const _ProgressScrubber({
+    required this.progressListenable,
+    required this.label,
+    required this.labelForProgress,
+    required this.onSeek,
+  });
+
+  final ValueListenable<double> progressListenable;
+  final String label;
+  final String? Function(double progress)? labelForProgress;
+  final Future<void> Function(double progress)? onSeek;
+
+  @override
+  State<_ProgressScrubber> createState() => _ProgressScrubberState();
+}
+
+class _ProgressScrubberState extends State<_ProgressScrubber> {
+  /// Where the thumb is held; null while it follows the book.
+  double? _target;
+  int _serial = 0;
+
+  void _hold(double value) {
+    _serial++;
+    setState(() => _target = value);
+  }
+
+  Future<void> _release(double value) async {
+    _hold(value);
+    final serial = _serial;
+    try {
+      await widget.onSeek!(value);
+    } finally {
+      // The thumb waits here for the book, or it would flash back to the old
+      // place. A newer drag owns it by then.
+      if (mounted && serial == _serial) setState(() => _target = null);
+    }
+  }
+
+  static String _percent(double value) => '${(value * 100).round()}%';
+
+  @override
+  Widget build(BuildContext context) {
+    final nyan = context.nyanTheme;
+    final loc = AppLocalizations.of(context)!;
+    final canSeek = widget.onSeek != null;
+    return ValueListenableBuilder<double>(
+      valueListenable: widget.progressListenable,
+      builder: (context, progress, _) {
+        final target = _target;
+        final value = (target ?? progress).clamp(0.0, 1.0);
+        final label = target == null
+            ? widget.label
+            : widget.labelForProgress?.call(target) ?? widget.label;
+        return SizedBox(
+          height: 56,
+          child: Stack(
+            children: [
+              Positioned(
+                top: NyanSpacing.space4,
+                left: 0,
+                right: 0,
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: NyanTypography.uiFontFamily,
+                            fontSize: 12,
+                            height: 1.0,
+                            fontWeight: FontWeight.w400,
+                            color: target == null
+                                ? nyan.textMuted
+                                : nyan.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: NyanSpacing.space8),
+                      Text(
+                        _percent(value),
+                        style: TextStyle(
+                          fontFamily: NyanTypography.monoFontFamily,
+                          fontSize: 12,
+                          height: 1.0,
+                          fontWeight: FontWeight.w500,
+                          color: nyan.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: NyanSpacing.minTapTarget,
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: loc.readingProgress,
+                    child: SliderTheme(
+                      data: SliderThemeData(
+                        trackHeight: 4,
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 7,
+                          elevation: 0,
+                          pressedElevation: 0,
+                        ),
+                        overlayShape: SliderComponentShape.noOverlay,
+                        activeTrackColor: nyan.primary,
+                        inactiveTrackColor:
+                            nyan.textPrimary.withValues(alpha: 0.11),
+                        thumbColor: nyan.primary,
+                      ),
+                      child: Slider(
+                        padding: EdgeInsets.zero,
+                        value: value,
+                        semanticFormatterCallback: (_) =>
+                            '$label, ${_percent(value)}',
+                        onChangeStart: canSeek ? _hold : null,
+                        onChanged: canSeek ? _hold : null,
+                        onChangeEnd: canSeek
+                            ? (value) => unawaited(_release(value))
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

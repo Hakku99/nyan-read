@@ -2631,6 +2631,24 @@ abstract class AppLocalizations {
   /// **'Unlock with biometrics'**
   String get pinUnlockBiometrics;
 
+  /// No description provided for @readerPageOfCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String readerPageOfCount(int current, int total);
+
+  /// No description provided for @readerPreviousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get readerPreviousPage;
+
+  /// No description provided for @readerNextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get readerNextPage;
+
   /// No description provided for @previousChapter.
   ///
   /// In en, this message translates to:

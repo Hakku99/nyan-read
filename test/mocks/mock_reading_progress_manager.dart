@@ -65,8 +65,6 @@ class MockReadingProgressManager implements ReadingProgressManager {
   @override
   void scheduleDisposeFallbackSave() {}
 
-  @override
-  Future<void> seekTo(double val) async {}
 
   @override
   void dispose() {

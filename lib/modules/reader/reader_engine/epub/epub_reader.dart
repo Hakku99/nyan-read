@@ -67,6 +67,7 @@ class EpubReaderEngine
         TextExtractionCapability,
         TextSearchCapability,
         PositionVisibilityCapability,
+        ProgressLookupCapability,
         PagePresentationCapability {
   final _imagePresentations = <int, Future<bool> Function(PageTurnRequest)>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -928,10 +929,15 @@ class EpubReaderEngine
 
   @override
   Future<void> seekToProgress(double progress) async {
-    if (_disposed || _paragraphCount <= 0 || !progress.isFinite) return;
-    final clamped = progress.clamp(0.0, 1.0);
-    final targetIndex = _paragraphIndexForProgress(clamped);
-    await goToPosition(ReadingPosition(paragraphIndex: targetIndex));
+    final position = positionForProgress(progress);
+    if (position != null) await goToPosition(position);
+  }
+
+  @override
+  ReadingPosition? positionForProgress(double progress) {
+    if (_disposed || _paragraphCount <= 0 || !progress.isFinite) return null;
+    return ReadingPosition(
+        paragraphIndex: _paragraphIndexForProgress(progress.clamp(0.0, 1.0)));
   }
 
   Future<void> jumpToChapterStart(int startIndex) =>

@@ -62,7 +62,7 @@ part 'reader_page_overlay.dart';
 part 'reader_page_gesture_handler.dart';
 
 /// Room the resting dock takes above the system bar.
-const double _kDockClearance = 152;
+const double _kDockClearance = 164;
 
 /// The app theme, or its counterpart when [canvas] is of the other brightness.
 ThemeData _canvasTheme(BuildContext context, Color canvas) {
@@ -145,6 +145,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   );
   Timer? _chapterSyncDebounce;
   bool _isChapterJumping = false;
+
+  /// Where the reader was before the first drag of the progress bar, so that
+  /// several drags in a row still lead back to the start. Forgotten once the
+  /// controls close or the reader moves some other way.
+  ReadingPosition? _seekOrigin;
   late final ReadingWakeLock _wakeLock;
   final GlobalKey<SmoothPageReaderState> _smoothPageReaderKey =
       GlobalKey<SmoothPageReaderState>();
@@ -748,24 +753,33 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                     constraints.maxWidth * 0.45,
                                               ),
                                               child: _ControllerSelect<
-                                                  (List<ReaderChapter>, int?)>(
+                                                  (
+                                                    List<ReaderChapter>,
+                                                    int?,
+                                                    ({int page, int count})?
+                                                  )>(
                                                 listenable: controller,
                                                 selector: () => (
                                                   controller.chapters,
                                                   controller
                                                       .currentChapterIndex,
+                                                  controller.realPage,
                                                 ),
                                                 builder: (context, slice, _) {
                                                   final loc =
                                                       AppLocalizations.of(
                                                           context)!;
-                                                  final label =
-                                                      readerChapterSummaryLabel(
-                                                    chapters: slice.$1,
-                                                    currentChapterIndex:
-                                                        slice.$2,
-                                                    loc: loc,
-                                                  );
+                                                  final page = slice.$3;
+                                                  final label = page != null
+                                                      ? loc.readerPageOfCount(
+                                                          page.page,
+                                                          page.count)
+                                                      : readerChapterSummaryLabel(
+                                                          chapters: slice.$1,
+                                                          currentChapterIndex:
+                                                              slice.$2,
+                                                          loc: loc,
+                                                        );
                                                   return Text(
                                                     label,
                                                     maxLines: 1,
@@ -995,11 +1009,14 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                       // sun popover + left-edge drag), not in the dock.
                       // Slice: chapter stepper index/count are the only
                       // controller values the dock chrome reads.
-                      _ControllerSelect<(int?, int)>(
+                      _ControllerSelect<
+                          (int?, int, ({int page, int count})?, bool)>(
                         listenable: controller,
                         selector: () => (
                           controller.currentChapterIndex,
                           controller.chapters.length,
+                          controller.realPage,
+                          _stepsByPage(controller),
                         ),
                         builder: (context, slice, _) => OnePaperDock(
                           visible: _showControls,
@@ -1012,8 +1029,19 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                           onGrabberTap: _collapseSheet,
                           footer: DockFooter(
                             sheetOpen: _openSheet != null,
-                            chapterIndex: slice.$1 ?? -1,
-                            chapterCount: slice.$2,
+                            chapterIndex:
+                                slice.$4 ? slice.$3!.page - 1 : slice.$1 ?? -1,
+                            chapterCount: slice.$4 ? slice.$3!.count : slice.$2,
+                            placeLabel: switch (slice.$3) {
+                              final page? => loc.readerPageOfCount(
+                                  page.page, page.count),
+                              null => null,
+                            },
+                            stepsByPage: slice.$4,
+                            labelForProgress: (progress) =>
+                                _labelForProgress(controller, loc, progress),
+                            onSeek: (progress) =>
+                                _seekToProgress(controller, progress),
                             progressListenable: controller.progressListenable,
                             activeAction: _openSheet,
                             onAction: (a) =>
@@ -1165,6 +1193,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           onChapterTap: (index, locator) async {
             if (_isChapterJumping) return;
             _isChapterJumping = true;
+            _seekOrigin = null;
             try {
               await controller.jumpToChapter(index, locator);
               // The positioned list commits a programmatic jump in its next
@@ -1270,12 +1299,60 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
   /// Step one chapter via the dock footer carets. Calls the existing
   /// [ReaderController.jumpToChapter] — pagination/position math is untouched.
   Future<void> _stepChapter(ReaderController controller, int delta) async {
+    _seekOrigin = null;
+    if (_stepsByPage(controller)) {
+      HapticFeedback.selectionClick();
+      _triggerPageTurn(forward: delta > 0);
+      return;
+    }
     final current = controller.currentChapterIndex;
     if (current == null) return;
     final target = current + delta;
     if (target < 0 || target >= controller.chapters.length) return;
     HapticFeedback.selectionClick();
     await controller.jumpToChapter(target, controller.chapters[target].locator);
+  }
+
+  /// A PDF without an outline only has a mark every ten pages, which is no
+  /// chapter to step through.
+  bool _stepsByPage(ReaderController controller) =>
+      controller.realPage != null &&
+      controller.chapters.every((chapter) => chapter.isSynthetic);
+
+  /// Names the place [progress] leads to; null when the book has no chapters.
+  String? _labelForProgress(
+      ReaderController controller, AppLocalizations loc, double progress) {
+    final position = controller.positionForProgress(progress);
+    if (position == null) return null;
+    final page = position.pageNumber;
+    final pages = controller.realPage;
+    if (page != null && pages != null) {
+      return loc.readerPageOfCount(page, pages.count);
+    }
+    final index = controller.metaManager.chapterIndexFor(position);
+    if (index == null) return null;
+    return readerChapterSummaryLabel(
+      chapters: controller.chapters,
+      currentChapterIndex: index,
+      loc: loc,
+    );
+  }
+
+  /// End of a progress-bar drag. The place is saved like any other reading,
+  /// by the regular autosave and on the way out, not by the jump itself.
+  Future<void> _seekToProgress(
+      ReaderController controller, double progress) async {
+    final target = controller.positionForProgress(progress);
+    if (target == null || _exiting) return;
+    _pageTurns.cancelQueue();
+    await jumpWithReturn(
+      _canvasContext,
+      controller,
+      target,
+      origin: _seekOrigin ??= controller.currentPosition,
+      bottomClearance: _kDockClearance,
+      onReturn: () => _seekOrigin = null,
+    );
   }
 
   /// Top-bar back button: saves reading progress and shuts down brightness
@@ -1472,6 +1549,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     setState(() {
       _showControls = visible;
       if (!visible) {
+        _seekOrigin = null;
         _openSheet = null;
         _brightnessPopoverOpen = false;
       }

@@ -177,7 +177,9 @@ class MockReaderController extends ChangeNotifier
   int get currentChapterIndex => 0;
 
   @override
-  Future<void> seekTo(double value) async {}
+  ReadingPosition? positionForProgress(double progress) => null;
+  @override
+  ({int page, int count})? get realPage => null;
   @override
   Future<void> setBrightness(double value) async {}
   @override

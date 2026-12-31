@@ -316,6 +316,19 @@ void main() {
     expectPage(engine, 4);
   });
 
+  testWidgets('PDF progress leads back to the page it came from',
+      (tester) async {
+    final engine = await mount(tester);
+    expect(engine.positionForProgress(.5), isNull);
+    opened.complete({'id': 'lookup', 'pagesCount': 12});
+    await settleNativeWork(tester);
+    for (var page = 1; page <= 12; page++) {
+      expect(engine.positionForProgress(page / 12)!.pageNumber, page);
+    }
+    expect(engine.positionForProgress(0)!.pageNumber, 1);
+    expectPage(engine, 1);
+  });
+
   for (final target in [-20, 200]) {
     testWidgets('PDF pending restore clamps page $target', (tester) async {
       final engine = await mount(tester);

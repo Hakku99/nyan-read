@@ -1401,6 +1401,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinUnlockBiometrics => '使用生物识别解锁';
 
   @override
+  String readerPageOfCount(int current, int total) {
+    return '第 $current / $total 页';
+  }
+
+  @override
+  String get readerPreviousPage => '上一页';
+
+  @override
+  String get readerNextPage => '下一页';
+
+  @override
   String get previousChapter => '上一章';
 
   @override
@@ -2979,6 +2990,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pinUnlockBiometrics => '使用生物識別解鎖';
+
+  @override
+  String readerPageOfCount(int current, int total) {
+    return '第 $current / $total 頁';
+  }
+
+  @override
+  String get readerPreviousPage => '上一頁';
+
+  @override
+  String get readerNextPage => '下一頁';
 
   @override
   String get previousChapter => '上一章';

@@ -491,6 +491,7 @@ class TxtReaderEngine
         TextExtractionCapability,
         TextSearchCapability,
         PositionVisibilityCapability,
+        ProgressLookupCapability,
         PageMetricsCapability {
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
     typography: CapabilityLevel.full,
@@ -1210,7 +1211,13 @@ class TxtReaderEngine
 
   @override
   Future<void> seekToProgress(double progress) async {
-    if (_lineCount == 0 || !progress.isFinite) return;
+    final position = positionForProgress(progress);
+    if (position != null) await goToPosition(position);
+  }
+
+  @override
+  ReadingPosition? positionForProgress(double progress) {
+    if (_lineCount == 0 || !progress.isFinite) return null;
     // Inverse of getProgress(); both must use the same character scale or the
     // progress slider jumps after a drag.
     final target =
@@ -1222,7 +1229,7 @@ class TxtReaderEngine
         _paragraphOffsets[index + 1] - target < target - _paragraphOffsets[index]) {
       index++;
     }
-    await goToPosition(ReadingPosition(paragraphIndex: index));
+    return ReadingPosition(paragraphIndex: index);
   }
 
   @override

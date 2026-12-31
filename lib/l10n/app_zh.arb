@@ -777,6 +777,19 @@
   "readerSearchFailed": "搜索失败，请重试。",
   "languageTraditionalHint": "中文 · 繁体中文",
   "pinUnlockBiometrics": "使用生物识别解锁",
+  "readerPageOfCount": "第 {current} / {total} 页",
+  "@readerPageOfCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readerPreviousPage": "上一页",
+  "readerNextPage": "下一页",
   "previousChapter": "上一章",
   "nextChapter": "下一章",
   "failedToLoadShelf": "无法打开书架",
