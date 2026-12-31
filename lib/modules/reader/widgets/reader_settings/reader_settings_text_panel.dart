@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:nyan_read/core/ui/nyan_icons.dart';
@@ -95,7 +97,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
     final useSerif = preferences.useSerif;
     final customFamily = preferences.customFontFamily;
     final customName = preferences.customFontName;
@@ -116,60 +117,10 @@ class ReaderSettingsTextPanel extends StatelessWidget {
         ReaderSettingsKnob(
           label: loc.fontSize,
           hint: loc.readerFontSizeHint,
-          child: Row(
-            children: [
-              _StepButton(
-                icon: NyanIcons.remove,
-                label: loc.decreaseFontSize,
-                // round(): sizes saved by the old continuous slider (18.37)
-                // would otherwise stay fractional under the stepper.
-                onTap: () => onSetFontSize(
-                  (fs.roundToDouble() - 1)
-                      .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space12),
-              Expanded(
-                child: ReaderSettingsSlider(
-                  value: fs,
-                  min: kReaderFontSizeMin,
-                  max: kReaderFontSizeMax,
-                  // Whole-point steps: a continuous slider re-flows the whole
-                  // book on every drag frame and persists values like 18.37.
-                  divisions: (kReaderFontSizeMax - kReaderFontSizeMin).round(),
-                  onChanged: onSetFontSize,
-                  activeColor: nyan.primaryDeep,
-                  // Default textPrimary@12% track (divider@24% was too faint
-                  // on the surfaceMuted Knob background).
-                  edgeToEdgeTrack: true,
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space12),
-              _StepButton(
-                icon: NyanIcons.add,
-                label: loc.increaseFontSize,
-                onTap: () => onSetFontSize(
-                  (fs.roundToDouble() + 1)
-                      .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
-                ),
-              ),
-              const SizedBox(width: NyanSpacing.space8),
-              // Monospace pt value label — always visible beside the + button.
-              SizedBox(
-                width: 34,
-                child: Text(
-                  '${fs.round()}pt',
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.monoFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w500,
-                    height: 1.0,
-                    color: nyan.textSecondary,
-                  ),
-                ),
-              ),
-            ],
+          child: _FontSizeRow(
+            fontSize: fs,
+            onSetFontSize: onSetFontSize,
+            loc: loc,
           ),
         ),
         SizedBox(height: gap),
@@ -287,6 +238,123 @@ class ReaderSettingsTextPanel extends StatelessWidget {
             ]),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Font size slider with step buttons.
+///
+/// Every new size lays the book out again, which takes a few frames. While the
+/// thumb moves, sizes are passed on at a pace the page can follow; without it
+/// each step would cancel the one before and the text would not change until
+/// the finger lifts.
+class _FontSizeRow extends StatefulWidget {
+  const _FontSizeRow({
+    required this.fontSize,
+    required this.onSetFontSize,
+    required this.loc,
+  });
+
+  final double fontSize;
+  final ValueChanged<double> onSetFontSize;
+  final AppLocalizations loc;
+
+  @override
+  State<_FontSizeRow> createState() => _FontSizeRowState();
+}
+
+class _FontSizeRowState extends State<_FontSizeRow> {
+  static const _pace = Duration(milliseconds: 180);
+
+  /// The size under the finger; null when nobody drags.
+  double? _dragged;
+  Timer? _timer;
+
+  void _drag(double size) {
+    setState(() => _dragged = size);
+    if (_timer == null) _apply();
+  }
+
+  void _apply() {
+    final size = _dragged;
+    _timer = null;
+    if (size == null || size == widget.fontSize) return;
+    _timer = Timer(_pace, _apply);
+    widget.onSetFontSize(size);
+  }
+
+  void _release(double size) {
+    _timer?.cancel();
+    _timer = null;
+    setState(() => _dragged = null);
+    widget.onSetFontSize(size);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nyan = context.nyanTheme;
+    final fs = _dragged ?? widget.fontSize;
+    return Row(
+      children: [
+        _StepButton(
+          icon: NyanIcons.remove,
+          label: widget.loc.decreaseFontSize,
+          // round(): sizes saved by the old continuous slider (18.37)
+          // would otherwise stay fractional under the stepper.
+          onTap: () => widget.onSetFontSize(
+            (fs.roundToDouble() - 1)
+                .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space12),
+        Expanded(
+          child: ReaderSettingsSlider(
+            value: fs,
+            min: kReaderFontSizeMin,
+            max: kReaderFontSizeMax,
+            // Whole-point steps: a continuous slider re-flows the whole
+            // book on every drag frame and persists values like 18.37.
+            divisions: (kReaderFontSizeMax - kReaderFontSizeMin).round(),
+            onChanged: _drag,
+              onChangeEnd: _release,
+            activeColor: nyan.primaryDeep,
+            // Default textPrimary@12% track (divider@24% was too faint
+            // on the surfaceMuted Knob background).
+            edgeToEdgeTrack: true,
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space12),
+        _StepButton(
+          icon: NyanIcons.add,
+          label: widget.loc.increaseFontSize,
+          onTap: () => widget.onSetFontSize(
+            (fs.roundToDouble() + 1)
+                .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
+          ),
+        ),
+        const SizedBox(width: NyanSpacing.space8),
+        // Monospace pt value label — always visible beside the + button.
+        SizedBox(
+          width: 34,
+          child: Text(
+            '${fs.round()}pt',
+            textAlign: TextAlign.right,
+            style: TextStyle(
+              fontFamily: NyanTypography.monoFontFamily,
+              fontSize: NyanTypography.meta,
+              fontWeight: FontWeight.w500,
+              height: 1.0,
+              color: nyan.textSecondary,
+            ),
+          ),
+        ),
       ],
     );
   }

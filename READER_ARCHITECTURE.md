@@ -272,8 +272,9 @@ TXT/EPUB mode and reflow restoration (05, 2026-10-22):
   text line is a valid fallback when no fully visible line remains in its row.
 - Reflow targets stay authoritative for saves until layout commits. A paint-only
   gate suppresses intermediate paragraph-start frames; new drags can supersede
-  restoration. This can briefly hide text during reflow and is not an animation
-  optimization. Stale serials cannot overwrite newer navigation or layout.
+  restoration. The page painted before stays on screen meanwhile, so dragging
+  the font size never empties the page. The first restore after opening, and a
+  viewport that changes size, have no such page and stay hidden. Stale serials cannot overwrite newer navigation or layout.
 - The JSON change is additive; unknown/invalid optional anchor fields fall back
   safely. Old records without text offsets keep legacy edge/paragraph recovery;
   their exact former text cannot be reconstructed after reflow. Existing JSON
