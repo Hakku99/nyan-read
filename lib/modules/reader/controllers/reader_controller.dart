@@ -164,7 +164,8 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       );
       if (_isDisposed) return;
       await metaManager.syncCurrentChapterFromPosition(
-        progressManager.currentPosition,
+        // A book opened for the first time has nothing restored yet.
+        progressManager.currentPosition ?? engine.getCurrentPosition(),
       );
       await metaManager.loadHighlights();
 
