@@ -1728,4 +1728,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get highlightOrange => 'Orange highlight';
+
+  @override
+  String get discardChangesTitle => 'Discard your changes?';
+
+  @override
+  String get discardChangesBody => 'What you changed here has not been saved.';
+
+  @override
+  String get discardChanges => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get restReminderTitle => 'Rest your eyes';
+
+  @override
+  String get restReminderBody =>
+      'Look away from the page and into the distance for a moment.';
+
+  @override
+  String get restReminderRemaining => 'Remaining';
 }

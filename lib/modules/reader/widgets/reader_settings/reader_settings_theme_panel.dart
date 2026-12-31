@@ -7,14 +7,12 @@ import '../../../../core/theme/nyan_colors.dart';
 import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
-import '../../../../core/ui/components/nyan_switch.dart';
+import '../../../../core/theme/theme_presets.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
+import '../../controllers/reader_settings_manager.dart';
 import 'reader_settings_common.dart';
 
 /// Reading background presets (Theme tab).
-///
-/// Layout per spec `reader.jsx` `ThemePanel`:
-///   "Reading Theme" Knob (surfaceMuted) containing a 2×2 grid of swatches.
 class ReaderSettingsThemePanel extends StatelessWidget {
   const ReaderSettingsThemePanel({
     super.key,
@@ -40,34 +38,24 @@ class ReaderSettingsThemePanel extends StatelessWidget {
   List<_ReaderThemeOption> _options(AppLocalizations loc) => [
         _ReaderThemeOption(
           label: loc.themeCream,
-          // Same colour the follow-theme mode paints in a light app, so
-          // tapping Cream while following changes nothing visible.
           background: NyanColors.readerPaperDefault,
-          preview: NyanColors.readerPreviewCream,
-          ink: NyanColors.readerInkCream,
         ),
         _ReaderThemeOption(
           label: loc.themeSepia,
           background: NyanColors.readerBgSepia,
-          preview: NyanColors.readerPreviewSepia,
-          ink: NyanColors.readerInkSepia,
         ),
         _ReaderThemeOption(
           label: loc.themeSumi,
           background: NyanColors.readerBgSumi,
-          preview: NyanColors.readerPreviewSumi,
-          ink: NyanColors.readerInkSumi,
         ),
         _ReaderThemeOption(
           label: loc.themeCharcoal,
           background: NyanColors.readerBgCharcoal,
-          preview: NyanColors.readerPreviewCharcoal,
-          ink: NyanColors.readerInkCharcoal,
         ),
       ];
 
   bool _isSelected(Color controllerBg, _ReaderThemeOption option) {
-    if (controllerBg == option.background) return true;
+    if (controllerBg == option.canvas) return true;
     if (option.label == loc.themeCream) {
       return controllerBg == _creamLegacy;
     }
@@ -77,7 +65,6 @@ class ReaderSettingsThemePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = _options(loc);
-    final nyan = context.nyanTheme;
 
     return ReaderSettingsKnob(
       key: const Key('reader-menu-theme-grid'),
@@ -94,12 +81,11 @@ class ReaderSettingsThemePanel extends StatelessWidget {
             // inflate the Knob height (common in sheet/overlay contexts).
             padding: EdgeInsets.zero,
             itemCount: options.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              // Spec reader.jsx ThemePanel grid: gap 10.
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              mainAxisExtent: 74,
+              crossAxisSpacing: NyanSpacing.space8,
+              mainAxisSpacing: NyanSpacing.space8,
+              mainAxisExtent: MediaQuery.textScalerOf(context).scale(38) + 34,
             ),
             itemBuilder: (context, index) {
               final option = options[index];
@@ -116,31 +102,12 @@ class ReaderSettingsThemePanel extends StatelessWidget {
               );
             },
           ),
-          const SizedBox(height: NyanSpacing.space12),
-          // Same row shape as the Display tab's "Follow system brightness".
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  loc.readerBackgroundFollowsTheme,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                    color: nyan.textSecondary,
-                  ),
-                ),
-              ),
-              NyanSwitch(
-                key: const Key('reader-menu-theme-follow-switch'),
-                value: followsAppTheme,
-                onChanged: onToggleFollowsAppTheme,
-              ),
-            ],
+          const SizedBox(height: NyanSpacing.space4),
+          ReaderSettingsSwitchRow(
+            key: const Key('reader-menu-theme-follow-switch'),
+            label: loc.readerBackgroundFollowsTheme,
+            value: followsAppTheme,
+            onChanged: onToggleFollowsAppTheme,
           ),
         ],
       ),
@@ -149,17 +116,14 @@ class ReaderSettingsThemePanel extends StatelessWidget {
 }
 
 class _ReaderThemeOption {
-  const _ReaderThemeOption({
-    required this.label,
-    required this.background,
-    required this.preview,
-    required this.ink,
-  });
+  const _ReaderThemeOption({required this.label, required this.background});
 
   final String label;
+
+  /// As stored; [canvas] is what it looks like.
   final Color background;
-  final Color preview;
-  final Color ink;
+
+  Color get canvas => ReaderSettingsManager.paintedCanvas(background);
 }
 
 class _ThemeCard extends StatelessWidget {
@@ -177,86 +141,74 @@ class _ThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final nyan = context.nyanTheme;
+    // The card is a piece of the page it leads to.
+    final ink = readerNyanTheme(option.canvas).textPrimary;
+    final radius = BorderRadius.circular(NyanRadius.paperControl);
 
     return Semantics(
       button: true,
       selected: isSelected,
       label: semanticsLabel,
+      excludeSemantics: true,
+      onTap: onTap,
       child: Material(
-        color: Colors.transparent,
+        color: option.canvas,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: isSelected ? nyan.primary : nyan.borderColor,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(
-              color: option.preview,
-              borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-              // Spec ThemePanel: selected = 1.5px primary border, unselected = transparent.
-              border: Border.all(
-                color: isSelected
-                    ? theme.colorScheme.primary
-                    : Colors.transparent,
-                width: 1.5,
-              ),
-            ),
-            // Stack outside the content padding so Positioned(top:8,right:8) is
-            // relative to the card edge, not the content area edge.
-            child: Stack(
+          borderRadius: radius,
+          child: Padding(
+            padding: const EdgeInsets.all(NyanSpacing.space12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(NyanSpacing.space12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Spec: label always uses s.ink color (no luminance switching).
                       Text(
                         option.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: 14,
+                          fontSize: NyanTypography.label,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
-                          color: option.ink,
+                          color: ink,
                         ),
                       ),
-                      // Spec: "400 13px/1 var(--font-serif)", opacity 0.72.
                       Text(
                         'Aa 永',
                         style: TextStyle(
                           fontFamily: NyanTypography.readingSerifFontFamily,
-                          fontSize: 13,
+                          fontSize: NyanTypography.label,
                           fontWeight: FontWeight.w400,
-                          height: 1.0,
-                          color: option.ink.withValues(alpha: 0.72),
+                          height: 1.2,
+                          color: ink,
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Spec: badge at top:8, right:8 from card edge; icon size 13pt.
                 if (isSelected)
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(
-                        NyanIcons.check,
-                        size: 13,
-                        color: theme.colorScheme.onPrimary,
-                      ),
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: nyan.primary,
+                      shape: BoxShape.circle,
                     ),
+                    child:
+                        Icon(NyanIcons.check, size: 12, color: nyan.onPrimary),
                   ),
               ],
             ),

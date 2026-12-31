@@ -7,8 +7,8 @@ import '../../core/models/book.dart';
 import '../../core/models/highlight.dart';
 import '../../core/services/reader_preferences_service.dart';
 import '../../core/services/riverpod_providers.dart';
+import '../../core/theme/nyan_colors.dart';
 import '../../core/theme/nyan_radius.dart';
-import '../../core/theme/nyan_shadows.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/theme/theme_presets.dart';
@@ -27,6 +27,7 @@ import 'page_turn_input_gate.dart';
 import 'reader_error.dart';
 import 'reading_wake_lock.dart';
 import 'widgets/reader_error_view.dart';
+import 'widgets/reader_footer_text.dart';
 import 'widgets/highlight_note_dialog.dart';
 import 'widgets/reader_link_actions.dart';
 import 'widgets/reader_menu.dart';
@@ -39,6 +40,7 @@ import 'brightness/system_brightness_adapter.dart';
 import 'controllers/brightness_controller.dart';
 import 'controllers/reader_controller.dart';
 import 'controllers/reader_controller_provider.dart';
+import 'controllers/reader_settings_manager.dart';
 import 'brightness/overlay_widget.dart';
 import 'widgets/chapter_list_widget.dart';
 import 'widgets/one_paper_dock.dart';
@@ -64,7 +66,9 @@ part 'reader_page_gesture_handler.dart';
 const double _kDockClearance = 164;
 
 /// The app theme, or its counterpart when [canvas] is of the other brightness.
-ThemeData _canvasTheme(BuildContext context, Color canvas) {
+/// For pages that still have the old look; the reader itself and what it has
+/// already moved over use [readerThemeData].
+ThemeData _oldCanvasTheme(BuildContext context, Color canvas) {
   final app = Theme.of(context);
   final brightness =
       canvas.computeLuminance() < 0.5 ? Brightness.dark : Brightness.light;
@@ -436,14 +440,25 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
     return null;
   }
 
+  /// What shows while there is no controller, on the page the book will have.
+  Widget _beforeBook(Widget body) {
+    final canvas = ReaderSettingsManager.canvasFor(
+        ref.read(readerPreferencesRpProvider),
+        ref.read(themeManagerRpProvider).effectiveBrightness);
+    return Theme(
+      data: readerThemeData(canvas),
+      child: Scaffold(backgroundColor: canvas, body: body),
+    );
+  }
+
   Widget _buildReader(BuildContext context) {
-    if (_reopening) return const Scaffold(body: SizedBox.shrink());
+    if (_reopening) return _beforeBook(const SizedBox.shrink());
     return FutureBuilder<Map<String, dynamic>?>(
       future: _bookFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-              body: Center(child: CircularProgressIndicator()));
+          return _beforeBook(
+              const Center(child: CircularProgressIndicator()));
         }
         if (snapshot.hasError || snapshot.data == null) {
           // Reuse the shared error page: localized, with a way back. A DB
@@ -451,8 +466,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           if (snapshot.hasError) {
             debugPrint('[ReaderPage] Failed to load book row: ${snapshot.error}');
           }
-          return Scaffold(
-            body: ReaderErrorView(
+          return _beforeBook(
+            ReaderErrorView(
               errorState: ReaderErrorState(
                 type: snapshot.hasError
                     ? ReaderErrorType.unknown
@@ -779,27 +794,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                                               slice.$2,
                                                           loc: loc,
                                                         );
-                                                  return Text(
+                                                  return ReaderFooterText(
                                                     label,
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
+                                                    canvas: backgroundColor,
                                                     textAlign: TextAlign.right,
-                                                    style: TextStyle(
-                                                      fontFamily: NyanTypography
-                                                          .uiFontFamily,
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w400,
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onSurface
-                                                          .withValues(
-                                                            alpha: isDark
-                                                                ? 0.42
-                                                                : 0.5,
-                                                          ),
-                                                    ),
                                                   );
                                                 },
                                               ),
@@ -822,19 +820,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                               valueListenable:
                                                   controller.progressListenable,
                                               builder: (context, progress, _) =>
-                                                  Text(
+                                                  ReaderFooterText(
                                                 "${(progress * 100).round()}%",
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface
-                                                      .withValues(
-                                                          alpha: isDark
-                                                              ? 0.42
-                                                              : 0.5),
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                                canvas: backgroundColor,
                                               ),
                                             ),
                                           ),
@@ -912,7 +900,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                             (_brightnessPopoverOpen
                                 ? ReaderBrightnessPopover.topOffset
                                 : NyanSpacing.space12) +
-                            NyanRadius.dock,
+                            NyanRadius.paperDialog,
                         child: _chromePaper(controller),
                       ),
 
@@ -961,7 +949,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                         bottom: 0,
                         height: MediaQuery.paddingOf(context).bottom +
                             NyanSpacing.space12 +
-                            NyanRadius.dock,
+                            NyanRadius.paperDialog,
                         child: _chromePaper(controller),
                       ),
 
@@ -981,16 +969,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                               // Settings leave the page as it is: the reader
                               // is judging the text while changing it.
                               child: _openSheet == DockAction.chapters
-                                  // Builder: read the canvas theme set above
-                                  // the Scaffold, not the app's.
-                                  ? Builder(
-                                      builder: (context) => ColoredBox(
-                                        color: Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? const Color(0x94000000)
-                                            : const Color(0x57282420),
-                                      ),
-                                    )
+                                  ? const ColoredBox(
+                                      color: NyanColors.readerScrim)
                                   : const SizedBox.expand(),
                             ),
                           ),
@@ -1088,7 +1068,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                 // glaring cream bars.
                 builder: (context, bgColor, child) {
                   return Theme(
-                    data: _canvasTheme(context, bgColor),
+                    data: readerThemeData(bgColor),
                     child: Scaffold(
                       key: readerPageScaffoldKey,
                       backgroundColor: bgColor,
@@ -1177,10 +1157,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       case DockAction.settings:
         return ReaderMenu(
           controller: controller,
-          scaffoldKey: readerPageScaffoldKey,
           brightnessController: _brightnessController,
-          showSheetChrome: false,
-          showHeader: false,
           onPickTxtEncoding: controller.book.format == 'txt'
               ? () => unawaited(_pickTxtEncoding(controller))
               : null,
@@ -1189,14 +1166,9 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         return SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: NyanSpacing.space8),
           child: ChapterListWidget(
-            bookTitle: controller.book.title,
-            bookAuthor: controller.book.knownAuthor ?? '',
             chapters: controller.chapters,
             currentChapterIndex: controller.currentChapterIndex,
-            currentProgress: controller.currentProgress,
             maxSheetHeight: _chapterSheetHeight(context),
-            showSheetChrome: false,
-            showHeader: false,
             onChapterTap: (index, locator) async {
               if (_isChapterJumping) return;
               _isChapterJumping = true;
@@ -1461,12 +1433,16 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
 
   /// A page over the book in the canvas's light or dark, so nothing flashes at
   /// night. Follows the canvas live: the settings page can change it.
-  Route<T> _canvasRoute<T>(ReaderController controller, WidgetBuilder builder) =>
+  /// [newLook] is for pages that have moved to the reader's look.
+  Route<T> _canvasRoute<T>(ReaderController controller, WidgetBuilder builder,
+          {bool newLook = false}) =>
       MaterialPageRoute<T>(
         builder: (_) => ListenableBuilder(
           listenable: controller,
           builder: (context, child) => NyanThemeScope(
-            theme: _canvasTheme(context, controller.backgroundColor),
+            theme: newLook
+                ? readerThemeData(controller.backgroundColor)
+                : _oldCanvasTheme(context, controller.backgroundColor),
             child: child!,
           ),
           child: Builder(builder: builder),
@@ -1511,6 +1487,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           initialQuery: _lastSearch,
           onQueryChanged: (query) => _lastSearch = query,
         ),
+        newLook: true,
       ),
     );
     if (hit == null || !mounted) return;

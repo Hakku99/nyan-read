@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/nyan_colors.dart';
+import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
+import '../../theme/nyan_typography.dart';
 import '../nyan_theme_context.dart';
 import 'nyan_overlay_style.dart';
+import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
 
 enum NyanConfirmTone { neutral, warning, danger }
@@ -74,6 +78,7 @@ class NyanConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.nyanTheme.paper) return _buildPaper(context);
     final theme = Theme.of(context);
     final primaryText = context.nyanTheme.textPrimary.withValues(alpha: 0.94);
     final secondaryText =
@@ -172,6 +177,80 @@ class NyanConfirmDialog extends StatelessWidget {
                       borderColor: removeFill,
                       foregroundColor: Colors.white.withValues(alpha: 0.96),
                       fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The look of AGENTS.md §4.
+  Widget _buildPaper(BuildContext context) {
+    final nyan = context.nyanTheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space24),
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 480),
+        padding: const EdgeInsets.all(NyanSpacing.space20),
+        decoration: BoxDecoration(
+          color: nyan.surface,
+          borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
+          border: Border.all(color: nyan.divider),
+          boxShadow: NyanShadows.lightCard(nyan),
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _normalizedTitle(title, tone),
+                style: TextStyle(
+                  fontFamily: NyanTypography.uiFontFamily,
+                  fontSize: NyanTypography.section,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: nyan.textPrimary,
+                ),
+              ),
+              if (description != null) ...[
+                const SizedBox(height: NyanSpacing.space8),
+                Text(
+                  description!,
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.label,
+                    fontWeight: FontWeight.w400,
+                    height: 1.5,
+                    color: nyan.textSecondary,
+                  ),
+                ),
+              ],
+              if (extraContent != null) ...[
+                const SizedBox(height: NyanSpacing.space16),
+                extraContent!,
+              ],
+              const SizedBox(height: NyanSpacing.space20),
+              Row(
+                children: [
+                  Expanded(
+                    child: NyanPrimaryButton(
+                      label: cancelLabel,
+                      variant: NyanPrimaryButtonVariant.ghost,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: NyanSpacing.space12),
+                  Expanded(
+                    child: NyanPrimaryButton(
+                      label: confirmLabel,
+                      onPressed: () => Navigator.of(context).pop(true),
                     ),
                   ),
                 ],

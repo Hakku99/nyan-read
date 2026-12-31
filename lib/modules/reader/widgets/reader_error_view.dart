@@ -32,12 +32,7 @@ class _ErrorMeta {
 
 const _kIconContainerSize = 84.0;
 const _kIconSize = 36.0;
-const _kIconOpacity = 0.82;
-const _kIconBgAlpha = 0.08;
-const _kIconBorderAlpha = 0.22;
-const _kTitleOpacity = 0.84;
-const _kBodyOpacity = 0.74;
-const _kBodyMaxWidth = 268.0;
+const _kBodyMaxWidth = 280.0;
 
 /// The text of a report to the developer. Never the technical message, which
 /// may name the book or its file.
@@ -127,16 +122,23 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
       if (await canLaunchUrl(emailUri)) {
         await launchUrl(emailUri, mode: LaunchMode.externalApplication);
       } else {
-        if (mounted) SnackBarUtils.show(context, loc.couldNotLaunchEmail, tone: NyanSnackTone.error);
+        if (mounted) {
+          SnackBarUtils.show(context, loc.couldNotLaunchEmail,
+              tone: NyanSnackTone.error);
+        }
       }
     } catch (e) {
-      if (mounted) SnackBarUtils.show(context, loc.failedToOpenEmail(e.toString()), tone: NyanSnackTone.error);
+      if (mounted) {
+        SnackBarUtils.show(context, loc.failedToOpenEmail(e.toString()),
+            tone: NyanSnackTone.error);
+      }
     }
   }
 
   String? _encodeQueryParameters(Map<String, String> params) {
     return params.entries
-        .map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .map((e) =>
+            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
         .join('&');
   }
 
@@ -146,186 +148,143 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
     final nyan = context.nyanTheme;
     final meta = _metaFor(widget.errorState.type);
 
-    final errorPrimary = nyan.errorPrimaryTextColor;
-
-    // Icon container: error-primary @8% tint into surface — matches CSS
-    // `color-mix(in srgb, var(--error-primary) 8%, var(--nyan-surface))`.
-    final iconBg = Color.lerp(nyan.surface, errorPrimary, _kIconBgAlpha)!;
-    final iconBorder = errorPrimary.withValues(alpha: _kIconBorderAlpha);
-
-    return Container(
-      color: nyan.background,
-      width: double.infinity,
-      height: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: NyanSpacing.space32,
-        vertical: NyanSpacing.space32,
+    final linkStyle = TextButton.styleFrom(
+      foregroundColor: nyan.textSecondary,
+      minimumSize: const Size(0, NyanSpacing.minTapTarget),
+      textStyle: const TextStyle(
+        fontFamily: NyanTypography.uiFontFamily,
+        fontSize: NyanTypography.label,
+        fontWeight: FontWeight.w500,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // ── Circular icon wash ──────────────────────────────────────────
-          Container(
-            width: _kIconContainerSize,
-            height: _kIconContainerSize,
-            decoration: BoxDecoration(
-              color: iconBg,
-              shape: BoxShape.circle,
-              border: Border.all(color: iconBorder, width: 0.7),
-            ),
-            child: Center(
-              child: Opacity(
-                opacity: _kIconOpacity,
-                child: Icon(meta.icon, size: _kIconSize, color: errorPrimary),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+      ),
+    );
 
-          // ── Title ───────────────────────────────────────────────────────
-          Opacity(
-            opacity: _kTitleOpacity,
-            child: Text(
-              meta.getTitle(loc),
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: NyanTypography.uiFontFamily,
-                // 18pt is between ladder steps (section=20, body=16).
-                // U8 spec: `font: "600 18px/1.25"`
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: nyan.textPrimary,
-                height: 1.25,
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // ── Body ────────────────────────────────────────────────────────
-          Opacity(
-            opacity: _kBodyOpacity,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _kBodyMaxWidth),
-              child: Text(
-                meta.getBody(loc),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  // 14pt is between ladder steps (body=16, meta=13).
-                  // U8 spec: `font: "400 14px/1.5"`
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: nyan.textSecondary,
-                  height: 1.5,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 26),
-
-          // ── Action buttons ──────────────────────────────────────────────
-          // Wrap, not Row: two intrinsic-width buttons overflowed by 19px on a
-          // 1256px-wide phone; narrow screens now drop Retry to a second line.
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: NyanSpacing.space8,
-            runSpacing: NyanSpacing.space8,
-            children: [
-              NyanPrimaryButton(
-                label: loc.backToBookshelf,
-                onPressed: widget.onBack,
-                icon: const Icon(NyanIcons.back),
-                variant: NyanPrimaryButtonVariant.ghost,
-              ),
-              if (widget.action case final action?)
-                NyanPrimaryButton(
-                  label: action.label,
-                  onPressed: action.onPressed,
-                  icon: Icon(action.icon),
-                  variant: NyanPrimaryButtonVariant.primary,
-                )
-              else if (meta.showRetry && widget.onRetry != null)
-                NyanPrimaryButton(
-                  label: loc.retry,
-                  onPressed: widget.onRetry,
-                  icon: const Icon(NyanIcons.refresh),
-                  variant: NyanPrimaryButtonVariant.primary,
-                ),
-            ],
-          ),
-
-          // ── Report link ─────────────────────────────────────────────────
-          const SizedBox(height: 6),
-          GestureDetector(
-            onTap: () => _reportError(loc),
-            child: SizedBox(
-              height: NyanSpacing.minTapTarget,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(NyanIcons.bugBeetle, size: 15, color: nyan.textMuted),
-                  const SizedBox(width: 7),
-                  Text(
-                    loc.reportToDeveloper,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.meta, // 13px w500
-                      fontWeight: FontWeight.w500,
-                      color: nyan.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // ── Tech details (parseFailed only) ─────────────────────────────
-          if (meta.showTechDetails && widget.errorState.technicalMessage != null) ...[
-            const SizedBox(height: 10),
-            GestureDetector(
-              onTap: () => setState(() => _showDetails = !_showDetails),
-              child: SizedBox(
-                height: NyanSpacing.minTapTarget,
-                child: Center(
-                  child: Text(
-                    _showDetails ? loc.hideTechnicalDetails : loc.showTechnicalDetails,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: nyan.textMuted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (_showDetails) ...[
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
+    return Material(
+      color: nyan.background,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(NyanSpacing.space32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: _kIconContainerSize,
+                  height: _kIconContainerSize,
                   decoration: BoxDecoration(
                     color: nyan.surfaceMuted,
-                    borderRadius: BorderRadius.circular(NyanRadius.chip),
-                    border: Border.all(color: nyan.divider),
+                    shape: BoxShape.circle,
                   ),
-                  width: double.infinity,
-                  child: SelectableText(
-                    widget.errorState.technicalMessage!,
+                  child: Icon(meta.icon,
+                      size: _kIconSize, color: nyan.errorPrimaryTextColor),
+                ),
+                const SizedBox(height: NyanSpacing.space16),
+                Text(
+                  meta.getTitle(loc),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.section,
+                    fontWeight: FontWeight.w600,
+                    color: nyan.textPrimary,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: NyanSpacing.space8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: _kBodyMaxWidth),
+                  child: Text(
+                    meta.getBody(loc),
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: NyanTypography.monoFontFamily,
-                      fontSize: 10.5,
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.label,
                       fontWeight: FontWeight.w400,
                       color: nyan.textSecondary,
                       height: 1.5,
                     ),
                   ),
                 ),
-              ),
-            ],
-          ],
-        ],
+                const SizedBox(height: NyanSpacing.space24),
+
+                // ── Action buttons ──────────────────────────────────────────────
+                // Wrap, not Row: two intrinsic-width buttons overflowed by 19px on a
+                // 1256px-wide phone; narrow screens now drop Retry to a second line.
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: NyanSpacing.space8,
+                  runSpacing: NyanSpacing.space8,
+                  children: [
+                    NyanPrimaryButton(
+                      label: loc.backToBookshelf,
+                      onPressed: widget.onBack,
+                      icon: const Icon(NyanIcons.back),
+                      variant: NyanPrimaryButtonVariant.ghost,
+                    ),
+                    if (widget.action case final action?)
+                      NyanPrimaryButton(
+                        label: action.label,
+                        onPressed: action.onPressed,
+                        icon: Icon(action.icon),
+                        variant: NyanPrimaryButtonVariant.primary,
+                      )
+                    else if (meta.showRetry && widget.onRetry != null)
+                      NyanPrimaryButton(
+                        label: loc.retry,
+                        onPressed: widget.onRetry,
+                        icon: const Icon(NyanIcons.refresh),
+                        variant: NyanPrimaryButtonVariant.primary,
+                      ),
+                  ],
+                ),
+
+                const SizedBox(height: NyanSpacing.space8),
+                TextButton.icon(
+                  onPressed: () => _reportError(loc),
+                  style: linkStyle,
+                  icon: const Icon(NyanIcons.bugBeetle, size: 18),
+                  label: Text(loc.reportToDeveloper),
+                ),
+
+                // ── Tech details (parseFailed only) ─────────────────────────────
+                if (meta.showTechDetails &&
+                    widget.errorState.technicalMessage != null) ...[
+                  TextButton(
+                    onPressed: () =>
+                        setState(() => _showDetails = !_showDetails),
+                    style: linkStyle,
+                    child: Text(_showDetails
+                        ? loc.hideTechnicalDetails
+                        : loc.showTechnicalDetails),
+                  ),
+                  if (_showDetails)
+                    Container(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(NyanSpacing.space12),
+                      decoration: BoxDecoration(
+                        color: nyan.surfaceMuted,
+                        borderRadius:
+                            BorderRadius.circular(NyanRadius.paperControl),
+                      ),
+                      child: SelectableText(
+                        widget.errorState.technicalMessage!,
+                        style: TextStyle(
+                          fontFamily: NyanTypography.monoFontFamily,
+                          fontSize: NyanTypography.small,
+                          fontWeight: FontWeight.w400,
+                          color: nyan.textSecondary,
+                          height: 1.5,
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -10,7 +10,6 @@ import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
 import '../../../../core/ui/components/nyan_pill_button.dart';
-import '../../../../core/ui/components/nyan_switch.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
 import '../../../../core/utils/snackbar_utils.dart';
 import '../../reader_engine/reader_engine.dart';
@@ -20,12 +19,6 @@ String txtEncodingLabel(TxtEncoding encoding, AppLocalizations loc) =>
     encoding == TxtEncoding.auto ? loc.txtEncodingAuto : encoding.label;
 
 /// Typography controls (Text tab).
-///
-/// Layout per spec `reader.jsx` `TextPanel`:
-///   Font Size Knob   (slider + − / + step buttons + monospace pt label)
-///   Line Height Knob (Compact / Standard / Comfortable pills)
-///   Font Family Knob (Sans / Serif / own font pills)
-/// plus Margins, Paragraph Spacing and Paragraph Style in the same pill idiom.
 class ReaderSettingsTextPanel extends StatelessWidget {
   const ReaderSettingsTextPanel({
     super.key,
@@ -37,7 +30,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
     required this.loc,
     this.bookId = '',
     this.onPickTxtEncoding,
-    this.denseLayout = false,
   });
 
   final double fontSize;
@@ -53,7 +45,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 
   /// Set for TXT books only.
   final VoidCallback? onPickTxtEncoding;
-  final bool denseLayout;
 
   // Spec line-height presets (reader.jsx TextPanel): 1.45 / 1.75 / 2.05.
   static const _lhPresets = [1.45, 1.75, 2.05];
@@ -77,8 +68,9 @@ class ReaderSettingsTextPanel extends StatelessWidget {
     }
   }
 
-  Widget _pills(List<({String label, bool selected, VoidCallback onPressed})>
-          options) =>
+  Widget _pills(
+          List<({String label, bool selected, VoidCallback onPressed})>
+              options) =>
       Row(
         children: [
           for (var i = 0; i < options.length; i++) ...[
@@ -88,7 +80,9 @@ class ReaderSettingsTextPanel extends StatelessWidget {
                 label: options[i].label,
                 selected: options[i].selected,
                 onPressed: options[i].onPressed,
-                horizontalPadding: 6.0,
+                horizontalPadding: NyanSpacing.space4,
+                // A font's name can be any length.
+                shrinkLabel: options[i].label != preferences.customFontName,
               ),
             ),
           ],
@@ -100,7 +94,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
     final useSerif = preferences.useSerif;
     final customFamily = preferences.customFontFamily;
     final customName = preferences.customFontName;
-    final gap = denseLayout ? NyanSpacing.space8 : NyanSpacing.space12;
+    const gap = NyanSpacing.space8;
     final fs = fontSize.clamp(kReaderFontSizeMin, kReaderFontSizeMax);
     final lh = lineHeight.clamp(kReaderLineHeightMin, kReaderLineHeightMax);
 
@@ -123,30 +117,21 @@ class ReaderSettingsTextPanel extends StatelessWidget {
             loc: loc,
           ),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         // ── Line Height ───────────────────────────────────────────────────
         ReaderSettingsKnob(
           label: loc.lineHeight,
           hint: loc.readerLineHeightHint,
-          child: Row(
-            children: [
-              for (var i = 0; i < _lhPresets.length; i++) ...[
-                if (i > 0) const SizedBox(width: NyanSpacing.space8),
-                Expanded(
-                  child: NyanPillButton(
-                    label: lhLabels[i],
-                    selected: (lh - _lhPresets[i]).abs() < 0.06,
-                    onPressed: () => onSetLineHeight(_lhPresets[i]),
-                    // Spec TextPanel: 3 pills share a narrow row, override to
-                    // "9px 6px" so "Comfortable" fits without truncation.
-                    horizontalPadding: 6.0,
-                  ),
-                ),
-              ],
-            ],
-          ),
+          child: _pills([
+            for (final (i, label) in lhLabels.indexed)
+              (
+                label: label,
+                selected: (lh - _lhPresets[i]).abs() < 0.06,
+                onPressed: () => onSetLineHeight(_lhPresets[i]),
+              ),
+          ]),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         // ── Font Family ───────────────────────────────────────────────────
         ReaderSettingsKnob(
           label: loc.readerFontFamily,
@@ -176,7 +161,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         ReaderSettingsKnob(
           label: loc.readerMargins,
           child: _pills([
@@ -192,7 +177,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
               ),
           ]),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         ReaderSettingsKnob(
           label: loc.readerParagraphSpacing,
           child: _pills([
@@ -205,18 +190,18 @@ class ReaderSettingsTextPanel extends StatelessWidget {
               ),
           ]),
         ),
-        SizedBox(height: gap),
+        const SizedBox(height: gap),
         ReaderSettingsKnob(
           label: loc.readerParagraphStyle,
           // Switches, not pills: these two are independent of each other.
           child: Column(
             children: [
-              _SwitchRow(
+              ReaderSettingsSwitchRow(
                 label: loc.readerFirstLineIndent,
                 value: preferences.firstLineIndent,
                 onChanged: preferences.setFirstLineIndent,
               ),
-              _SwitchRow(
+              ReaderSettingsSwitchRow(
                 label: loc.readerJustify,
                 value: preferences.justify,
                 onChanged: preferences.setJustify,
@@ -225,13 +210,14 @@ class ReaderSettingsTextPanel extends StatelessWidget {
           ),
         ),
         if (onPickTxtEncoding case final onPick?) ...[
-          SizedBox(height: gap),
+          const SizedBox(height: gap),
           ReaderSettingsKnob(
             label: loc.txtEncoding,
             hint: loc.txtEncodingHint,
             child: _pills([
               (
-                label: txtEncodingLabel(preferences.txtEncodingFor(bookId), loc),
+                label:
+                    txtEncodingLabel(preferences.txtEncodingFor(bookId), loc),
                 selected: false,
                 onPressed: onPick,
               ),
@@ -323,11 +309,7 @@ class _FontSizeRowState extends State<_FontSizeRow> {
             // book on every drag frame and persists values like 18.37.
             divisions: (kReaderFontSizeMax - kReaderFontSizeMin).round(),
             onChanged: _drag,
-              onChangeEnd: _release,
-            activeColor: nyan.primaryDeep,
-            // Default textPrimary@12% track (divider@24% was too faint
-            // on the surfaceMuted Knob background).
-            edgeToEdgeTrack: true,
+            onChangeEnd: _release,
           ),
         ),
         const SizedBox(width: NyanSpacing.space12),
@@ -340,18 +322,17 @@ class _FontSizeRowState extends State<_FontSizeRow> {
           ),
         ),
         const SizedBox(width: NyanSpacing.space8),
-        // Monospace pt value label — always visible beside the + button.
-        SizedBox(
-          width: 34,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 32),
           child: Text(
             '${fs.round()}pt',
             textAlign: TextAlign.right,
             style: TextStyle(
               fontFamily: NyanTypography.monoFontFamily,
-              fontSize: NyanTypography.meta,
+              fontSize: NyanTypography.small,
               fontWeight: FontWeight.w500,
               height: 1.0,
-              color: nyan.textSecondary,
+              color: nyan.textPrimary,
             ),
           ),
         ),
@@ -360,10 +341,7 @@ class _FontSizeRowState extends State<_FontSizeRow> {
   }
 }
 
-/// Step button for the font-size row: 34×34pt, [NyanRadius.chip] (12pt) corners,
-/// 1px [divider] border, [surface] background.
-///
-/// Source: `reader.jsx` `stepBtn` style.
+/// Step button for the font-size row.
 class _StepButton extends StatelessWidget {
   const _StepButton(
       {required this.icon, required this.label, required this.onTap});
@@ -375,66 +353,20 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.chip),
-          border: Border.all(color: nyan.divider, width: 1),
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon,
-            size: 17, color: nyan.textPrimary, semanticLabel: label),
+    final radius = BorderRadius.circular(NyanRadius.paperControl);
+    return Material(
+      color: nyan.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: nyan.borderColor),
       ),
-    );
-  }
-}
-
-/// Label and switch; the whole row toggles, for a full-height tap target.
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return MergeSemantics(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => onChanged(!value),
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w400,
-                    height: 1.35,
-                    color: context.nyanTheme.textSecondary,
-                  ),
-                ),
-              ),
-              NyanSwitch(value: value, onChanged: onChanged),
-            ],
-          ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: SizedBox.square(
+          dimension: NyanSpacing.minTapTarget,
+          child: Icon(icon,
+              size: 20, color: nyan.textPrimary, semanticLabel: label),
         ),
       ),
     );

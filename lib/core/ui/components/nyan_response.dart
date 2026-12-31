@@ -226,9 +226,10 @@ class NyanResponse extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: nyan.surface,
-            borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+            borderRadius: BorderRadius.circular(
+                nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
             border: Border.all(
-              color: isDark ? nyan.divider : Colors.transparent,
+              color: isDark || nyan.paper ? nyan.divider : Colors.transparent,
               width: 1,
             ),
             boxShadow: NyanShadows.subtle(nyan),
@@ -268,7 +269,9 @@ class NyanResponse extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: NyanTypography.responseDescription,
+                            fontSize: nyan.paper
+                                ? NyanTypography.small
+                                : NyanTypography.responseDescription,
                             fontWeight: FontWeight.w400,
                             height: 1.35,
                             color: nyan.textSecondary,
@@ -350,7 +353,9 @@ class _ResponseIconTileState extends State<_ResponseIconTile>
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: visual.tile,
-        borderRadius: BorderRadius.circular(NyanRadius.chip),
+        borderRadius: BorderRadius.circular(context.nyanTheme.paper
+            ? NyanRadius.paperControl
+            : NyanRadius.chip),
       ),
       child: glyph,
     );
@@ -365,13 +370,20 @@ class _DismissButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
+    final size = nyan.paper ? NyanSpacing.minTapTarget : _kDismissButtonSize;
     return InkWell(
       onTap: onDismiss,
-      borderRadius: BorderRadius.circular(NyanRadius.chip),
+      borderRadius: BorderRadius.circular(
+          nyan.paper ? NyanRadius.paperControl : NyanRadius.chip),
       child: SizedBox(
-        width: _kDismissButtonSize,
-        height: _kDismissButtonSize,
-        child: Icon(NyanIcons.close, size: _kDismissGlyphSize, color: nyan.textMuted),
+        width: size,
+        height: size,
+        child: Icon(NyanIcons.close,
+            size: _kDismissGlyphSize,
+            color: nyan.textMuted,
+            semanticLabel: nyan.paper
+                ? MaterialLocalizations.of(context).closeButtonLabel
+                : null),
       ),
     );
   }
@@ -400,21 +412,25 @@ class _ActionButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: nyan.paper ? 32 : 28,
+              padding: EdgeInsets.symmetric(horizontal: nyan.paper ? 12 : 10),
               decoration: BoxDecoration(
-                color: nyan.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(NyanRadius.chip),
+                color: nyan.paper
+                    ? nyan.primary
+                    : nyan.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(
+                    nyan.paper ? NyanRadius.paperControl : NyanRadius.chip),
               ),
               alignment: Alignment.center,
               child: Text(
                 label,
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.meta,
+                  fontSize:
+                      nyan.paper ? NyanTypography.label : NyanTypography.meta,
                   fontWeight: FontWeight.w600,
                   height: 1.0,
-                  color: nyan.primaryDeep,
+                  color: nyan.paper ? nyan.onPrimary : nyan.primaryDeep,
                 ),
               ),
             ),

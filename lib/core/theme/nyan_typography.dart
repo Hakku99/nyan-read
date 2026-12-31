@@ -10,6 +10,10 @@ class NyanTypography {
   /// Generic platform monospace for locators and other technical strings.
   static const String monoFontFamily = 'monospace';
 
+  /// AGENTS.md §4.2.5, together with [title], [section] and [body].
+  static const double small = 12;
+  static const double label = 14;
+
   static const double display = 32;
   static const double title = 24;
   static const double section = 20;
@@ -56,15 +60,6 @@ class NyanTypography {
   /// Source: `nyan-read-design-system/project/screens/bundle4.jsx` `NumPad`
   static const double pinKeyDigit = 27;
   static const double pinKeyGlyph = 24;
-
-  /// "Jump to current" floating action button label — design-system handoff
-  /// exception. Reserved for the Chapters-sheet FAB
-  /// label ONLY. Sits between [meta] 13 and [buttonCompact] 14; it MUST NOT
-  /// appear in body copy, headings, list rows, or any other surface.
-  ///
-  /// Source: `screens/bundle1.jsx` `ChapterDockSheet` button span
-  ///   `font: "600 13.5px/1"`
-  static const double fabLabel = 13.5;
 
   /// Bookshelf sort sheet field row main label — design-system handoff exception.
   /// Reserved for [_SortFieldRow] label ONLY.
@@ -184,25 +179,6 @@ class NyanTypography {
   ///   `font: "400 10.5px/1.2 var(--font-ui)"`
   static const double miniSuggestAuthor = 10.5;
 
-  /// Rest Reminder overlay countdown timer digit — U23 design-system handoff
-  /// exception. This is the **sole w300 weight
-  /// exception** in the codebase — the lighter weight is intentional per spec
-  /// for a calming countdown feel. Reserved for [RestReminderOverlay] timer
-  /// digit ONLY; MUST NOT appear in body copy, headings, or any other surface.
-  ///
-  /// Source: `screens/U23 - Rest Reminder.html` `RestCountdown`
-  ///   `font: "300 46px/1 var(--font-ui)"`
-  static const double restReminderTimer = 46.0;
-
-  /// Rest Reminder overlay title — U23 design-system handoff exception.
-  /// Sits between [section] 20 and [display] 32.
-  /// Reserved for the "Rest your eyes" heading in [RestReminderOverlay] ONLY;
-  /// MUST NOT appear in body copy, list rows, or any other surface.
-  ///
-  /// Source: `screens/U23 - Rest Reminder.html` `RestCountdown`
-  ///   `font: "600 21px/1.25 var(--font-ui)"`
-  static const double restReminderTitle = 21.0;
-
   /// Shelf search "Clear" recent-searches link — design-system handoff
   /// exception. Reserved for the recents header link
   /// in `BookSearchPage` ONLY. Sits between [caption] 11 and [meta] 13; it
@@ -227,6 +203,7 @@ class NyanTypography {
   static TextTheme textTheme({
     required Color textMain,
     required Color textSecondary,
+    double meta = NyanTypography.meta,
   }) {
     return const TextTheme().copyWith(
       displayLarge: TextStyle(

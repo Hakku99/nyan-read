@@ -13,8 +13,10 @@ import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/core/services/reading_reminder_service.dart';
 import 'package:nyan_read/core/services/riverpod_providers.dart';
 import 'package:nyan_read/core/theme/nyan_colors.dart';
+import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
+import 'package:nyan_read/modules/bookmark/bookmark_list_page.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller_provider.dart';
 import 'package:nyan_read/modules/reader/reader_engine/page_turn_request.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
@@ -135,6 +137,22 @@ void main() {
     expect(chrome(), Brightness.dark);
   });
 
+  testWidgets('pages that have not moved to the new look keep the old one',
+      (tester) async {
+    await openReader(tester, canvas: NyanColors.readerBgCharcoal);
+    NyanTheme look(Type page) =>
+        Theme.of(tester.element(find.byType(page))).extension<NyanTheme>()!;
+    expect(look(OnePaperDock).paper, isTrue);
+    expect(look(OnePaperDock).surface, NyanColors.readerBgCharcoal);
+
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bookmarks'));
+    await tester.pumpAndSettle();
+    expect(look(BookmarkListPage).paper, isFalse);
+    expect(look(BookmarkListPage).brightness, Brightness.dark);
+  });
+
   testWidgets('every top-bar button has a name; the bookmark one has two',
       (tester) async {
     await openReader(tester);
@@ -172,7 +190,7 @@ void main() {
       theme: MockThemeManager().currentThemeData,
       home: Scaffold(
         body: ReaderSettingsThemePanel(
-          currentBackground: NyanColors.readerPaperDefault,
+          currentBackground: NyanColors.paperLight,
           onSelectBackground: (_) => picks++,
           followsAppTheme: true,
           onToggleFollowsAppTheme: (_) {},

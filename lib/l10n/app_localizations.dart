@@ -2996,6 +2996,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orange highlight'**
   String get highlightOrange;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here has not been saved.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChanges;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @restReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest your eyes'**
+  String get restReminderTitle;
+
+  /// No description provided for @restReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Look away from the page and into the distance for a moment.'**
+  String get restReminderBody;
+
+  /// No description provided for @restReminderRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get restReminderRemaining;
 }
 
 class _AppLocalizationsDelegate

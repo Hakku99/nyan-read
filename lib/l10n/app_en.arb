@@ -903,5 +903,12 @@
   "highlightGreen": "Green highlight",
   "highlightBlue": "Blue highlight",
   "highlightPink": "Pink highlight",
-  "highlightOrange": "Orange highlight"
+  "highlightOrange": "Orange highlight",
+  "discardChangesTitle": "Discard your changes?",
+  "discardChangesBody": "What you changed here has not been saved.",
+  "discardChanges": "Discard",
+  "keepEditing": "Keep editing",
+  "restReminderTitle": "Rest your eyes",
+  "restReminderBody": "Look away from the page and into the distance for a moment.",
+  "restReminderRemaining": "Remaining"
 }

@@ -70,7 +70,9 @@ class NyanPrimaryButton extends StatelessWidget {
       NyanPrimaryButtonSize.comfortable => (
           52.0,
           28.0,
-          NyanTypography.buttonComfortable, // 17
+          nyan.paper
+              ? NyanTypography.body
+              : NyanTypography.buttonComfortable, // 17
           18.0,
         ),
     };
@@ -79,17 +81,17 @@ class NyanPrimaryButton extends StatelessWidget {
     final (Color bg, Color fg, FontWeight weight) = switch (variant) {
       NyanPrimaryButtonVariant.primary => (
           nyan.primary,
-          nyan.surface,
+          nyan.paper ? nyan.onPrimary : nyan.surface,
           FontWeight.w500,
         ),
       NyanPrimaryButtonVariant.deep => (
           nyan.primaryDeep,
-          nyan.surface,
+          nyan.paper ? nyan.onPrimary : nyan.surface,
           FontWeight.w500,
         ),
       NyanPrimaryButtonVariant.ghost => (
           Colors.transparent,
-          nyan.primaryDeep,
+          nyan.paper ? nyan.textPrimary : nyan.primaryDeep,
           FontWeight.w600,
         ),
     };
@@ -109,12 +111,18 @@ class NyanPrimaryButton extends StatelessWidget {
       height: 1.0,
     );
 
-    final labelWidget = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: textStyle,
-    );
+    // §4.4: the words of an action are never cut; a long one gets smaller.
+    final labelWidget = nyan.paper
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, maxLines: 1, style: textStyle),
+          )
+        : Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle,
+          );
 
     final Widget content = icon == null
         ? labelWidget
@@ -137,14 +145,20 @@ class NyanPrimaryButton extends StatelessWidget {
       height: height,
       child: Material(
         color: effectiveBg,
-        borderRadius: BorderRadius.circular(NyanRadius.input),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+              nyan.paper ? NyanRadius.paperControl : NyanRadius.input),
+          side: nyan.paper && isGhost
+              ? BorderSide(color: nyan.borderColor)
+              : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
           splashColor: fg.withValues(alpha: 0.12),
           highlightColor: fg.withValues(alpha: 0.06),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: padX),
+            padding: EdgeInsets.symmetric(horizontal: nyan.paper ? 12 : padX),
             child: Center(child: content),
           ),
         ),

@@ -19,6 +19,9 @@ The reader is organized as a small layered system:
    - `ReadingProgressManager` owns progress polling, save cadence, and restore.
    - `ContentMetaManager` owns chapters, current chapter sync, bookmarks, highlights, and snippet backfill.
    - `ReaderSettingsManager` owns reader typography/theme settings and persistence.
+     Stored background colours are ids: `paintedCanvas` decides what the standard two look like.
+   - Reader chrome, its dialogs and the search page use `readerThemeData(canvas)` (AGENTS.md §4). Pages pushed over
+     the book that still have the old look get the app theme in the canvas's brightness.
 
 4. Engine contract layer
    - `ReaderEngine` defines the shared engine lifecycle and navigation contract.

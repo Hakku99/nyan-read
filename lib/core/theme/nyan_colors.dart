@@ -84,63 +84,49 @@ class NyanColors {
   // Reader runtime defaults (出厂默认的阅读画布色；用户可在阅读设置中覆盖)
   // ===========================================================================
   static const Color readerPaperDefault = Color(0xFFFDFCF8);
-  static const Color readerInkDefault = Color(0xFF4A453E);
-  static const Color readerInkDark = Color(0xFFE6E2D8);
 
-  // ===========================================================================
-  // Reader theme swatches (阅读主题选择面板的 4 张卡，每卡为 bg/preview/ink 三元组)
-  // 与 App 的 NyanTheme 预设解耦——这组是"纸面颜色"，不是"App 界面色"。
-  // ===========================================================================
+  // Stored ids of the reading backgrounds, compared with what users saved: do
+  // not change them. The default and Sumi are painted as [paperLight] and
+  // [paperDark], see ReaderSettingsManager.paintedCanvas.
   static const Color readerBgCream = Color(0xFFF7F5EF);
-  static const Color readerPreviewCream = Color(0xFFFFFCF5);
-  static const Color readerInkCream = readerInkDefault;
-
   static const Color readerBgSepia = Color(0xFFEDE3C7);
-  static const Color readerPreviewSepia = Color(0xFFF5ECD8);
-  static const Color readerInkSepia = Color(0xFF5C4F3F);
-
-  // Sumi v6: neutralized to match the Mono app theme — no warm tint.
   static const Color readerBgSumi = Color(0xFF242424);
-  static const Color readerPreviewSumi = Color(0xFF2E2E2E);
-  static const Color readerInkSumi = Color(0xFFE2E2E2);
-
   static const Color readerBgCharcoal = Color(0xFF141414);
-  static const Color readerPreviewCharcoal = Color(0xFF1B1B1B);
-  static const Color readerInkCharcoal = Color(0xFFECECEC);
 
   // ===========================================================================
-  // Highlight dialog ink-tinted variants (HighlightNoteDialog 预览区专用)
-  // 比 highlight* 原色更暗、更饱和，模拟"纸上墨迹"的视觉效果。
+  // Palette of AGENTS.md §4.2.1. The reader uses it already, see
+  // [readerNyanTheme]; the other pages follow one by one.
   // ===========================================================================
+  static const Color paperLightBackground = Color(0xFFEEF0EA);
+  static const Color paperLight = Color(0xFFF7F6F0);
+  static const Color paperLightMuted = Color(0xFFE4E7DF);
+  static const Color paperLightText = Color(0xFF23271F);
+  static const Color paperLightTextSecondary = Color(0xFF5C6256);
+  static const Color paperLightBorder = Color(0xFF7F8675);
+  static const Color paperLightPrimary = Color(0xFF5D6D40);
+  static const Color paperLightOnPrimary = Color(0xFFF7F6F0);
+  static const Color paperLightError = Color(0xFF9C4A38);
+
+  static const Color paperDarkBackground = Color(0xFF1C1A17);
+  static const Color paperDark = Color(0xFF26231F);
+  static const Color paperDarkMuted = Color(0xFF302C27);
+  static const Color paperDarkText = Color(0xFFDDD5C7);
+  static const Color paperDarkTextSecondary = Color(0xFFA8A092);
+  static const Color paperDarkBorder = Color(0xFF7D7568);
+  static const Color paperDarkPrimary = Color(0xFFA9B98A);
+  static const Color paperDarkOnPrimary = Color(0xFF1C1F16);
+  static const Color paperDarkError = Color(0xFFE09A86);
+
+  /// Behind the reader's chapter list and dialogs.
+  static const Color readerScrim = Color(0x73000000);
+
+  /// Yellow is too light to read as a label on the notes page.
   static const Color highlightInkYellow = Color(0xFFD8C06B);
-  static const Color highlightInkBlue = Color(0xFFB9C1C2);
-  static const Color highlightInkPink = Color(0xFFCDA2A8);
-  static const Color highlightInkOrange = Color(0xFFDBB686);
-  static const Color highlightInkGreen = Color(0xFFA9C08E);
-  static const Color highlightInkSepia = Color(0xFFA88D7E);
-  static const Color highlightPreviewBar = Color(0xFFD4BA53);
-
-  // ===========================================================================
-  // Highlight dialog paper tones (HighlightNoteDialog 的四层连续表面色)
-  // ===========================================================================
-  static const Color highlightPaperDialog = Color(0xFFF8F5EE);
-  static const Color highlightPaperPicker = Color(0xFFF4F0E8);
-  static const Color highlightPaperPreview = Color(0xFFF3EEE3);
-  static const Color highlightPaperInput = Color(0xFFF6F0E5);
-
-  /// 半透明暖白叠加层，用于在 highlight 原色上增加"纸面"白雾效果。
-  static const Color highlightPaperLiftTint = Color(0x55FFF8EF);
 
   // ===========================================================================
   // Inline shadow tints (用于 const BoxShadow 初始化；非 const 场景请用
   // NyanShadows.subtle / lightCard 工具)
   // ===========================================================================
-  /// ~7% 纯黑，用于 HighlightNoteDialog 主阴影。
-  static const Color shadowSoft = Color(0x12000000);
-
-  /// ~2% 纯黑，用于 HighlightNoteDialog 辅助阴影。
-  static const Color shadowHairline = Color(0x05000000);
-
   /// ~8% 纯黑 — NyanOverlayStyle.dialogShadow 外层。
   static const Color overlayShadowDialogOuter = Color(0x14000000);
 
@@ -194,11 +180,6 @@ class NyanColors {
 
   /// Dark takeover foreground ink — title, dots, keypad glyphs (mock `fg`).
   static const Color pinOverlayInk = Color(0xFFE8E1D5);
-
-  // ===========================================================================
-  // Misc fallbacks
-  // ===========================================================================
-  static const Color readerLabelFallbackDark = Color(0xFF3D3D3D);
 
   static const Color white = Colors.white;
   static const Color transparent = Colors.transparent;

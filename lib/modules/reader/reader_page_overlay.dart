@@ -47,10 +47,6 @@ class _ReaderTopOverlay extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
-    final isDark = nyan.brightness == Brightness.dark;
-    // --chrome-edge: invisible in light, a divider ring in dark. Same rule
-    // OnePaperDock uses, so the top/bottom chrome reads as a matched set.
-    final chromeEdge = isDark ? nyan.divider : Colors.transparent;
 
     return IgnorePointer(
       ignoring: !visible,
@@ -68,10 +64,10 @@ class _ReaderTopOverlay extends StatelessWidget {
             onTap: () {},
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: nyan.surfaceRaised,
-                border: Border.all(color: chromeEdge, width: 1),
-                borderRadius: BorderRadius.circular(NyanRadius.dock),
-                boxShadow: NyanShadows.lightCard(nyan),
+                // The page's own paper with a hairline, like the dock.
+                color: nyan.surface,
+                border: Border.all(color: nyan.divider),
+                borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -105,10 +101,9 @@ class _ReaderTopOverlay extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: 15,
+                                fontSize: NyanTypography.body,
                                 fontWeight: FontWeight.w600,
                                 height: 1.25,
-                                letterSpacing: -0.2,
                                 color: nyan.textPrimary,
                               ),
                             ),
@@ -121,10 +116,10 @@ class _ReaderTopOverlay extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontFamily: NyanTypography.uiFontFamily,
-                                  fontSize: 12,
+                                  fontSize: NyanTypography.small,
                                   fontWeight: FontWeight.w400,
                                   height: 1.3,
-                                  color: nyan.textMuted,
+                                  color: nyan.textSecondary,
                                 ),
                               ),
                             ],
@@ -146,7 +141,6 @@ class _ReaderTopOverlay extends StatelessWidget {
                       color: nyan.textSecondary,
                       iconSize: 21,
                       active: brightnessActive,
-                      activeColor: nyan.primaryDeep,
                       onTap: onToggleBrightness,
                     ),
                     ValueListenableBuilder<bool>(
@@ -157,7 +151,7 @@ class _ReaderTopOverlay extends StatelessWidget {
                             : NyanIcons.bookmark,
                         label: marked ? loc.removeBookmark : loc.addBookmark,
                         color:
-                            marked ? nyan.primaryDeep : nyan.textSecondary,
+                            marked ? nyan.primary : nyan.textSecondary,
                         iconSize: 21,
                         onTap: onToggleBookmark,
                       ),
@@ -180,8 +174,7 @@ class _ReaderTopOverlay extends StatelessWidget {
   }
 }
 
-/// Icon button used inside [_ReaderTopOverlay]. Visual chip is 40×40 with
-/// `NyanRadius.chip` (matches `ReaderTopBar`'s `iconBtn`); the outer SizedBox
+/// Icon button used inside [_ReaderTopOverlay]. Visual chip is 40×40; the outer SizedBox
 /// still guarantees [NyanSpacing.minTapTarget] (44×44) without relying on
 /// InkResponse's hit-test expansion, which varies by platform.
 class _TopOverlayIconButton extends StatelessWidget {
@@ -192,7 +185,6 @@ class _TopOverlayIconButton extends StatelessWidget {
     required this.onTap,
     this.iconSize = 21,
     this.active = false,
-    this.activeColor,
   });
 
   final IconData icon;
@@ -203,14 +195,12 @@ class _TopOverlayIconButton extends StatelessWidget {
   final VoidCallback onTap;
   final double iconSize;
 
-  /// When true the button reads as "toggled on" (matcha-tinted chip + glyph) —
-  /// used by the brightness sun button while its popover is open.
+  /// Its panel is open (the brightness button).
   final bool active;
-  final Color? activeColor;
 
   @override
   Widget build(BuildContext context) {
-    final accent = activeColor ?? color;
+    final nyan = context.nyanTheme;
     return Tooltip(
       message: label,
       child: InkResponse(
@@ -229,16 +219,14 @@ class _TopOverlayIconButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: active
-                    ? accent.withValues(alpha: 0.14)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(NyanRadius.chip),
+                color: active ? nyan.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(NyanRadius.paperControl),
               ),
               child: Center(
                 child: Icon(
                   icon,
                   size: iconSize,
-                  color: active ? accent : color,
+                  color: active ? nyan.onPrimary : color,
                 ),
               ),
             ),

@@ -76,22 +76,32 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
     final Color trackBg = widget.backgroundColor ?? nyan.surfaceMuted;
 
     // emphasis + shelf both use a surface chip; only subtle uses the matcha tint.
-    final Color indicatorBg = subtle
+    final Color indicatorBg = nyan.paper
+        ? nyan.primary
+        : subtle
         ? nyan.primary.withValues(alpha: 0.16)
         : nyan.surface;
 
     final List<BoxShadow> indicatorShadow =
-        subtle ? const [] : NyanShadows.settingsGrouped(nyan);
+        subtle || nyan.paper ? const [] : NyanShadows.settingsGrouped(nyan);
 
     // Shelf uses 3pt inset so the 11pt indicator (14−3) reads truly concentric,
     // matching BookshelfScreen.jsx; other variants keep the 4pt grid value.
-    final double trackPadding = shelf ? 3 : NyanSpacing.space4;
+    // On the new look the whole track height answers a tap, so the inset is the
+    // indicator's margin instead of the track's padding.
+    final paper = nyan.paper;
+    final double trackPadding = paper
+        ? 0
+        : shelf
+            ? 3
+            : NyanSpacing.space4;
 
     return Container(
-      height: 40,
+      height: paper ? NyanSpacing.minTapTarget : 40,
       decoration: BoxDecoration(
         color: trackBg,
-        borderRadius: BorderRadius.circular(NyanRadius.control),
+        borderRadius: BorderRadius.circular(
+            paper ? NyanRadius.paperControl : NyanRadius.control),
         // No border — recessed by tone only (bundle spec).
       ),
       padding: EdgeInsets.all(trackPadding),
@@ -111,9 +121,14 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
                 bottom: 0,
                 width: tabWidth,
                 child: Container(
+                  margin: paper
+                      ? const EdgeInsets.all(NyanSpacing.space4)
+                      : EdgeInsets.zero,
                   decoration: BoxDecoration(
                     color: indicatorBg,
-                    borderRadius: BorderRadius.circular(_kIndicatorRadius),
+                    borderRadius: BorderRadius.circular(paper
+                        ? NyanRadius.paperControl - NyanSpacing.space4
+                        : _kIndicatorRadius),
                     boxShadow: indicatorShadow,
                   ),
                 ),
@@ -125,7 +140,9 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
                   final isSelected = index == widget.selectedIndex;
                   // Shelf switcher: dark bold selected label (page-level voice).
                   // Other variants: matcha-deep selected label (in-panel voice).
-                  final Color labelColor = shelf
+                  final Color labelColor = paper
+                      ? (isSelected ? nyan.onPrimary : nyan.textPrimary)
+                      : shelf
                       ? (isSelected ? nyan.textPrimary : nyan.textMuted)
                       : (isSelected ? nyan.primaryDeep : nyan.textSecondary);
                   final FontWeight labelWeight = (shelf && isSelected)

@@ -483,5 +483,12 @@
   "highlightGreen": "綠色劃線",
   "highlightBlue": "藍色劃線",
   "highlightPink": "粉色劃線",
-  "highlightOrange": "橙色劃線"
+  "highlightOrange": "橙色劃線",
+  "discardChangesTitle": "放棄修改？",
+  "discardChangesBody": "這裡的修改還沒有儲存。",
+  "discardChanges": "放棄",
+  "keepEditing": "繼續編輯",
+  "restReminderTitle": "讓眼睛休息一下",
+  "restReminderBody": "先把目光移開書頁，看看遠處。",
+  "restReminderRemaining": "剩餘時間"
 }

@@ -163,10 +163,7 @@ void main() {
     await tester.longPressAt(at(.75, .05)); // the "o" of "world"
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TextSelectionMenu), findsOneWidget);
-    await tester.tap(find
-        .descendant(
-            of: find.byType(TextSelectionMenu), matching: find.byType(InkWell))
-        .last);
+    await tester.tap(find.byType(HighlightSwatch).last);
     await tester.pump();
     expect(made, [(0, 6, 11, 'world')]);
     expect(find.byType(TextSelectionMenu), findsNothing);
@@ -215,10 +212,7 @@ void main() {
     }
     await drag.up();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find
-        .descendant(
-            of: find.byType(TextSelectionMenu), matching: find.byType(InkWell))
-        .last);
+    await tester.tap(find.byType(HighlightSwatch).last);
     expect(made.single, (0, 22));
     await tester.pumpWidget(const SizedBox.shrink());
     engine.dispose();

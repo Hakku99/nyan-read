@@ -1593,6 +1593,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get highlightOrange => '橙色高亮';
+
+  @override
+  String get discardChangesTitle => '放弃修改？';
+
+  @override
+  String get discardChangesBody => '这里的修改还没有保存。';
+
+  @override
+  String get discardChanges => '放弃';
+
+  @override
+  String get keepEditing => '继续编辑';
+
+  @override
+  String get restReminderTitle => '让眼睛休息一下';
+
+  @override
+  String get restReminderBody => '先把目光移开书页，看看远处。';
+
+  @override
+  String get restReminderRemaining => '剩余时间';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3184,4 +3205,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get highlightOrange => '橙色劃線';
+
+  @override
+  String get discardChangesTitle => '放棄修改？';
+
+  @override
+  String get discardChangesBody => '這裡的修改還沒有儲存。';
+
+  @override
+  String get discardChanges => '放棄';
+
+  @override
+  String get keepEditing => '繼續編輯';
+
+  @override
+  String get restReminderTitle => '讓眼睛休息一下';
+
+  @override
+  String get restReminderBody => '先把目光移開書頁，看看遠處。';
+
+  @override
+  String get restReminderRemaining => '剩餘時間';
 }

@@ -31,8 +31,19 @@ class NyanShadows {
         spreadRadius: 0.75,
       );
 
+  /// Dialogs, menus and toasts on the new look (AGENTS.md §4.2.4).
+  static List<BoxShadow> _floating(NyanTheme nyan) => [
+        BoxShadow(
+          color: Colors.black.withValues(
+              alpha: nyan.brightness == Brightness.dark ? 0.40 : 0.12),
+          blurRadius: 24,
+          offset: const Offset(0, 6),
+        ),
+      ];
+
   /// Standard floating-chrome lift: cards, top bar, sheets, dialogs, popovers.
   static List<BoxShadow> lightCard(NyanTheme nyan) {
+    if (nyan.paper) return _floating(nyan);
     if (nyan.brightness == Brightness.dark) {
       return [
         // Spec ring token is --nyan-border (a crisper ring than --nyan-divider
@@ -67,6 +78,7 @@ class NyanShadows {
 
   /// Secondary overlays (toasts, light floating notices).
   static List<BoxShadow> subtle(NyanTheme nyan) {
+    if (nyan.paper) return _floating(nyan);
     if (nyan.brightness == Brightness.dark) {
       return [
         _ring(nyan.divider, 0.85),

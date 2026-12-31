@@ -111,8 +111,9 @@ class NyanOptionSheet<T> extends StatelessWidget {
         decoration: BoxDecoration(
           // Spec: `background: var(--nyan-surface)` (surfaces.jsx NyanOptionSheet).
           color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.sheet),
-          border: nyan.brightness == Brightness.dark
+          borderRadius: BorderRadius.circular(
+              nyan.paper ? NyanRadius.paperDialog : NyanRadius.sheet),
+          border: nyan.brightness == Brightness.dark || nyan.paper
               ? Border.all(color: nyan.divider, width: 1)
               : null,
         ),
@@ -129,7 +130,9 @@ class NyanOptionSheet<T> extends StatelessWidget {
                   height: 5,
                   decoration: BoxDecoration(
                     // Spec: `var(--grabber)` = primary @ 36% light / 50% dark.
-                    color: nyan.brightness == Brightness.dark
+                    color: nyan.paper
+                        ? nyan.borderColor
+                        : nyan.brightness == Brightness.dark
                         ? nyan.primary.withValues(alpha: 0.50)
                         : nyan.primary.withValues(alpha: 0.36),
                     borderRadius: BorderRadius.circular(NyanSpacing.space4 / 2),
@@ -158,7 +161,8 @@ class NyanOptionSheet<T> extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
                             // Spec: `font: "600 18px/1.2"` — One Paper sheet title.
-                            fontSize: 18,
+                            fontSize:
+                                nyan.paper ? NyanTypography.section : 18,
                             fontWeight: FontWeight.w600,
                             height: 1.2,
                             letterSpacing: -0.1,
@@ -171,7 +175,9 @@ class NyanOptionSheet<T> extends StatelessWidget {
                             subtitle!,
                             style: TextStyle(
                               fontFamily: NyanTypography.uiFontFamily,
-                              fontSize: NyanTypography.meta,
+                              fontSize: nyan.paper
+                                  ? NyanTypography.label
+                                  : NyanTypography.meta,
                               fontWeight: FontWeight.w400,
                               height: 1.38,
                               color: nyan.textSecondary,
@@ -183,15 +189,20 @@ class NyanOptionSheet<T> extends StatelessWidget {
                   ),
                   // Close button — 32×32, NyanRadius.chip, textMuted icon.
                   SizedBox(
-                    width: 32,
-                    height: 32,
+                    width: nyan.paper ? NyanSpacing.minTapTarget : 32,
+                    height: nyan.paper ? NyanSpacing.minTapTarget : 32,
                     child: IconButton(
+                      tooltip: nyan.paper
+                          ? MaterialLocalizations.of(context).closeButtonTooltip
+                          : null,
                       padding: EdgeInsets.zero,
                       iconSize: 16,
                       icon: Icon(NyanIcons.close, color: nyan.textMuted),
                       style: IconButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(NyanRadius.chip),
+                          borderRadius: BorderRadius.circular(nyan.paper
+                              ? NyanRadius.paperControl
+                              : NyanRadius.chip),
                         ),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
@@ -203,24 +214,27 @@ class NyanOptionSheet<T> extends StatelessWidget {
 
             // ── Options list ─────────────────────────────────────────────
             // Bottom safe-area is already absorbed by the outer Padding margin.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                NyanSpacing.space12,
-                0,
-                NyanSpacing.space12,
-                NyanSpacing.space16,
-              ),
-              child: Column(
-                children: [
-                  for (final item in options)
-                    isActionSheet
-                        ? _ActionRow(item: item, nyan: nyan)
-                        : _RadioRow<T>(
-                            item: item,
-                            nyan: nyan,
-                            isSelected: item.value == currentValue,
-                          ),
-                ],
+            // Scrolls where the options do not fit (landscape, large text).
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  NyanSpacing.space12,
+                  0,
+                  NyanSpacing.space12,
+                  NyanSpacing.space16,
+                ),
+                child: Column(
+                  children: [
+                    for (final item in options)
+                      isActionSheet
+                          ? _ActionRow(item: item, nyan: nyan)
+                          : _RadioRow<T>(
+                              item: item,
+                              nyan: nyan,
+                              isSelected: item.value == currentValue,
+                            ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -245,18 +259,20 @@ class _RadioRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final radius = BorderRadius.circular(
+        nyan.paper ? NyanRadius.paperControl : NyanRadius.cardNested);
+    final row = Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+        borderRadius: radius,
         onTap: () => Navigator.of(context).pop(item.value),
         child: Container(
           // Spec: selected row = `color-mix(in srgb, primary 8%, transparent)`.
           decoration: BoxDecoration(
             color: isSelected
-                ? nyan.primary.withValues(alpha: 0.08)
+                ? nyan.primary.withValues(alpha: nyan.paper ? 1 : 0.08)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+            borderRadius: radius,
           ),
           padding: const EdgeInsets.all(NyanSpacing.space12),
           constraints: const BoxConstraints(minHeight: 56),
@@ -290,9 +306,11 @@ class _RadioRow<T> extends StatelessWidget {
                             ? FontWeight.w600
                             : FontWeight.w500,
                         height: 1.2,
-                        color: isSelected
-                            ? nyan.primaryDeep
-                            : nyan.textPrimary,
+                        color: !isSelected
+                            ? nyan.textPrimary
+                            : nyan.paper
+                                ? nyan.onPrimary
+                                : nyan.primaryDeep,
                       ),
                     ),
                     if (item.hint != null) ...[
@@ -302,10 +320,12 @@ class _RadioRow<T> extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
                           // Spec: 12.5pt — between meta(13) and caption(11).
-                          fontSize: 12.5,
+                          fontSize: nyan.paper ? NyanTypography.small : 12.5,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
-                          color: nyan.textSecondary,
+                          color: nyan.paper && isSelected
+                              ? nyan.onPrimary
+                              : nyan.textSecondary,
                         ),
                       ),
                     ],
@@ -314,12 +334,19 @@ class _RadioRow<T> extends StatelessWidget {
               ),
               const SizedBox(width: NyanSpacing.space12),
               // Radio indicator — 22×22 circle.
-              _RadioIndicator(isSelected: isSelected, nyan: nyan),
+              if (!nyan.paper)
+                _RadioIndicator(isSelected: isSelected, nyan: nyan)
+              else if (isSelected)
+                Icon(NyanIcons.check, size: 20, color: nyan.onPrimary),
             ],
           ),
         ),
       ),
     );
+    // The tick is a picture; say it too.
+    return nyan.paper
+        ? MergeSemantics(child: Semantics(selected: isSelected, child: row))
+        : row;
   }
 }
 

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
-import 'nyan_info_card.dart';
+import '../../theme/nyan_typography.dart';
 import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
+import '../nyan_theme_context.dart';
 
 class NyanSecureFieldConfig {
   const NyanSecureFieldConfig({
@@ -126,7 +128,7 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final nyan = context.nyanTheme;
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space24),
@@ -135,7 +137,14 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 520),
         child: SingleChildScrollView(
-          child: NyanInfoCard(
+          child: Container(
+            padding: const EdgeInsets.all(NyanSpacing.space20),
+            decoration: BoxDecoration(
+              color: nyan.surface,
+              borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
+              border: Border.all(color: nyan.divider),
+              boxShadow: NyanShadows.lightCard(nyan),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,13 +156,14 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(NyanRadius.input),
+                        color: nyan.surfaceMuted,
+                        borderRadius:
+                            BorderRadius.circular(NyanRadius.paperControl),
                       ),
                       child: Icon(
                         widget.icon,
                         size: 22,
-                        color: theme.colorScheme.primary,
+                        color: nyan.textPrimary,
                       ),
                     ),
                     const SizedBox(width: NyanSpacing.space12),
@@ -165,20 +175,23 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                           children: [
                             Text(
                               widget.title,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                height: 1.08,
+                              style: TextStyle(
+                                fontFamily: NyanTypography.uiFontFamily,
+                                fontSize: NyanTypography.section,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3,
+                                color: nyan.textPrimary,
                               ),
                             ),
                             if (widget.description != null) ...[
                               const SizedBox(height: NyanSpacing.space8),
                               Text(
                                 widget.description!,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  height: 1.35,
-                                  color: theme.textTheme.bodyMedium?.color?.withValues(
-                                    alpha: 0.78,
-                                  ),
+                                style: TextStyle(
+                                  fontFamily: NyanTypography.uiFontFamily,
+                                  fontSize: NyanTypography.label,
+                                  height: 1.5,
+                                  color: nyan.textSecondary,
                                 ),
                               ),
                             ],
@@ -215,9 +228,11 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                   const SizedBox(height: NyanSpacing.space12),
                   Text(
                     _errorText!,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.error.withValues(alpha: 0.88),
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.label,
                       height: 1.3,
+                      color: nyan.errorPrimaryTextColor,
                     ),
                   ),
                 ],
@@ -225,15 +240,11 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                 Row(
                   children: [
                     Expanded(
-                      child: TextButton(
+                      child: NyanPrimaryButton(
+                        label: widget.cancelLabel,
+                        variant: NyanPrimaryButtonVariant.ghost,
+                        expanded: true,
                         onPressed: _isSubmitting ? null : _handleCancel,
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size.fromHeight(NyanSpacing.minTapTarget),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(NyanRadius.input),
-                          ),
-                        ),
-                        child: Text(widget.cancelLabel),
                       ),
                     ),
                     const SizedBox(width: NyanSpacing.space12),
@@ -248,7 +259,7 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: theme.colorScheme.onPrimary,
+                                  color: nyan.onPrimary,
                                 ),
                               )
                             : null,
@@ -286,9 +297,7 @@ class _SecureTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
+    // Colours, edges and corners come from the theme's field decoration.
     return TextField(
       controller: controller,
       autofocus: autofocus,
@@ -297,38 +306,13 @@ class _SecureTextField extends StatelessWidget {
       onSubmitted: onSubmitted,
       decoration: InputDecoration(
         labelText: label,
-        filled: true,
-        fillColor: theme.colorScheme.surface.withValues(alpha: isDark ? 0.22 : 0.56),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: NyanSpacing.space16,
-          vertical: 14,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
-          borderSide: BorderSide(
-            color: theme.dividerColor.withValues(alpha: isDark ? 0.22 : 0.28),
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
-          borderSide: BorderSide(
-            color: theme.dividerColor.withValues(alpha: isDark ? 0.22 : 0.28),
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
-          borderSide: BorderSide(
-            color: theme.colorScheme.primary.withValues(alpha: 0.7),
-            width: 1.1,
-          ),
-        ),
         suffixIcon: IconButton(
           onPressed: onToggleVisibility,
           icon: Icon(
             obscureText ? NyanIcons.visibilityOff : NyanIcons.visibility,
             size: 20,
           ),
-          color: theme.textTheme.bodySmall?.color?.withValues(alpha: 0.76),
+          color: context.nyanTheme.textSecondary,
         ),
       ),
     );

@@ -23,6 +23,7 @@ class NyanPillButton extends StatelessWidget {
     this.onPressed,
     this.icon,
     this.horizontalPadding,
+    this.shrinkLabel = false,
   });
 
   final String label;
@@ -33,9 +34,10 @@ class NyanPillButton extends StatelessWidget {
   // (e.g. Compact/Standard/Comfortable line-height pills).
   final double? horizontalPadding;
 
-  static const _kRadius = NyanRadius.chip;
-  static const _kBorderRadius = BorderRadius.all(Radius.circular(_kRadius));
-  static const _kBorderWidth = 1.5;
+  /// Makes a label that is too long smaller instead of cutting it. Not for
+  /// names of any length.
+  final bool shrinkLabel;
+
   static const Duration _kDuration = Duration(milliseconds: 160);
   static const Curve _kCurve = Curves.easeOutCubic; // ≈ ease-paper
 
@@ -43,9 +45,23 @@ class NyanPillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
 
-    final Color bg = selected ? Colors.transparent : nyan.surfaceMuted;
-    final Color borderColor = selected ? nyan.primaryDeep : Colors.transparent;
-    final Color textColor = selected ? nyan.primaryDeep : nyan.textSecondary;
+    // On the new look the choice is a solid fill, and the others show an edge
+    // (AGENTS.md §4.3).
+    final (Color bg, Color borderColor, Color textColor) = switch ((
+      nyan.paper,
+      selected
+    )) {
+      (true, true) => (nyan.primary, nyan.primary, nyan.onPrimary),
+      (true, false) => (nyan.surface, nyan.borderColor, nyan.textPrimary),
+      (false, true) => (Colors.transparent, nyan.primaryDeep, nyan.primaryDeep),
+      (false, false) => (
+          nyan.surfaceMuted,
+          Colors.transparent,
+          nyan.textSecondary
+        ),
+    };
+    final radius = BorderRadius.circular(
+        nyan.paper ? NyanRadius.paperControl : NyanRadius.chip);
 
     // AnimatedContainer owns the background + border so they cross-fade.
     // Material is transparent and only provides the InkWell ripple clip.
@@ -68,28 +84,30 @@ class NyanPillButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: _buildChip(bg, borderColor, textColor),
+            child: _buildChip(
+                bg, borderColor, textColor, radius, nyan.paper ? 1 : 1.5),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildChip(Color bg, Color borderColor, Color textColor) {
+  Widget _buildChip(Color bg, Color borderColor, Color textColor,
+      BorderRadius radius, double borderWidth) {
     return AnimatedContainer(
       duration: _kDuration,
       curve: _kCurve,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: _kBorderRadius,
-        border: Border.all(color: borderColor, width: _kBorderWidth),
+        borderRadius: radius,
+        border: Border.all(color: borderColor, width: borderWidth),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: _kBorderRadius,
+        borderRadius: radius,
         child: InkWell(
           onTap: onPressed,
-          borderRadius: _kBorderRadius,
+          borderRadius: radius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               // Spec PillButton: minHeight 36 — dense settings panel; the outer box
@@ -112,20 +130,10 @@ class NyanPillButton extends StatelessWidget {
                   // [Flexible] prevents overflow when 3 pills share a Row on
                   // narrow phones (e.g. compact/standard/comfortable row).
                   Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        height: 1.0,
-                        color: textColor,
-                      ),
-                    ),
+                    child: shrinkLabel
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown, child: _label(textColor))
+                        : _label(textColor),
                   ),
                 ],
               ),
@@ -135,4 +143,19 @@ class NyanPillButton extends StatelessWidget {
       ),
     );
   }
+
+  Widget _label(Color color) => Text(
+        label,
+        maxLines: 1,
+        overflow: shrinkLabel ? null : TextOverflow.ellipsis,
+        softWrap: false,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: NyanTypography.uiFontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          height: 1.0,
+          color: color,
+        ),
+      );
 }
