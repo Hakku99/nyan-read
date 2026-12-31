@@ -62,6 +62,8 @@ class ReaderSettingsKnob extends StatelessWidget {
               ),
               if (hint != null)
                 Flexible(
+                  // Names are short, hints are sentences.
+                  flex: 2,
                   child: Padding(
                     padding: const EdgeInsets.only(left: NyanSpacing.space8),
                     child: Text(
