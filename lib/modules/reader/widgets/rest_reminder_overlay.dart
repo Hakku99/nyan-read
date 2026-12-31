@@ -82,7 +82,7 @@ class RestReminderOverlay extends StatelessWidget {
                               '${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
                               style: const TextStyle(
                                 fontFamily: NyanTypography.uiFontFamily,
-                                // sole w300 exception — see AGENTS.md §4.2.5
+                                // light weight keeps the countdown calm
                                 fontSize: NyanTypography.restReminderTimer,
                                 fontWeight: FontWeight.w300,
                                 height: 1.0,
@@ -133,7 +133,7 @@ class RestReminderOverlay extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 14, // body (§4.2.5 exception — matches reader error view)
+                        fontSize: 14, // matches reader error view
                         fontWeight: FontWeight.w400,
                         height: 1.55,
                         color: Color(0xB8FFFFFF), // white@72%
@@ -144,8 +144,8 @@ class RestReminderOverlay extends StatelessWidget {
                   const SizedBox(height: 30),
 
                   // ── "Continue reading" button ────────────────────────────
-                  // Stadium 999 is a deliberate spec exception for this
-                  // full-screen overlay CTA — see AGENTS.md §4.3.
+                  // Stadium 999 is a deliberate choice for this
+                  // full-screen overlay CTA.
                   ClipRRect(
                     borderRadius: BorderRadius.circular(999),
                     child: BackdropFilter(

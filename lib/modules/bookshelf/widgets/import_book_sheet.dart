@@ -51,8 +51,7 @@ class ImportBookSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Title — spec: "600 18px/1.2", letterSpacing -0.1px.
-            // 18pt is a spec-mandated exception to the 6-step font scale
-            // (§4.6 handoff package priority; see AGENTS.md §4.2.5 exception).
+            // 18pt sits off the 6-step font scale.
             Text(
               loc.importBooksTitle,
               style: TextStyle(
@@ -152,8 +151,8 @@ class ImportBookSheet extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // spec: "500 15px/1.2" — exception between meta(13)
-                              // and body(16); §4.6 handoff package takes priority.
+                              // spec: "500 15px/1.2" — between meta(13)
+                              // and body(16).
                               Text(
                                 loc.supportedFormats,
                                 style: TextStyle(

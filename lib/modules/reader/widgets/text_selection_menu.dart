@@ -182,32 +182,36 @@ class _ColorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dotColor = _inkDotColors[colorCode] ?? NyanColors.highlightInkYellow;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(32),
-      child: SizedBox(
-        width: 32,
-        height: 32,
-        child: Center(
-          child: Container(
-            width: 22,
-            height: 22,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-              border: Border.all(
-                // Ring matches the menu's own (now raised) background so the
-                // swatch reads as cut into the surface.
-                color: nyan.surfaceRaised.withValues(alpha: 0.8),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 3,
-                  offset: const Offset(0, 1),
+    return Semantics(
+      button: true,
+      label: highlightColorLabel(AppLocalizations.of(context)!, colorCode),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(32),
+        child: SizedBox(
+          width: 32,
+          height: 32,
+          child: Center(
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  // Ring matches the menu's own (now raised) background so the
+                  // swatch reads as cut into the surface.
+                  color: nyan.surfaceRaised.withValues(alpha: 0.8),
+                  width: 1.5,
                 ),
-              ],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -215,6 +219,16 @@ class _ColorButton extends StatelessWidget {
     );
   }
 }
+
+/// What a screen reader calls a highlight colour.
+String highlightColorLabel(AppLocalizations loc, String colorCode) =>
+    switch (colorCode) {
+      HighlightColors.green => loc.highlightGreen,
+      HighlightColors.blue => loc.highlightBlue,
+      HighlightColors.pink => loc.highlightPink,
+      HighlightColors.orange => loc.highlightOrange,
+      _ => loc.highlightYellow,
+    };
 
 Color parseHighlightColor(String colorCode) {
   final value = int.tryParse(colorCode.replaceFirst('#', ''), radix: 16);

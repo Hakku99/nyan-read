@@ -1462,6 +1462,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
                       child: NyanFAB(
                         onPressed: () => _showImportMenu(context),
                         icon: NyanIcons.add,
+                        tooltip: loc.importBooksTitle,
                       ),
                     );
                   },
@@ -2354,7 +2355,8 @@ class _BookPreviewRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  book.author,
+                  book.knownAuthor ??
+                      AppLocalizations.of(context)!.unknownAuthor,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

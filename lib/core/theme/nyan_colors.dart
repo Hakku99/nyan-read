@@ -182,7 +182,7 @@ class NyanColors {
   static const Color confirmBadgeBorder = Color(0x6BDCE4D3);
 
   // ===========================================================================
-  // Privacy PIN overlay — dark takeover ink (U16 handoff, AGENTS.md §4.2.1)
+  // Privacy PIN overlay — dark takeover ink (U16 handoff)
   // The full-screen PIN overlay's DARK variant uses bespoke ink literals that
   // sit OUTSIDE both NyanTheme presets, matching the U16 mock exactly (the mock
   // hardcodes #1D211E / #E8E1D5 rather than the standard sumi tokens

@@ -59,7 +59,7 @@ void main() {
       expect(d.color, preset.surface);
     });
 
-    // AGENTS.md 4.3: chrome-edge is transparent in light, divider in dark.
+    // chrome-edge is transparent in light, divider in dark.
     testWidgets('border is transparent chrome-edge in light', (tester) async {
       await pumpGroup(tester, [const Text('a', key: Key('a'))]);
       final d = outerDecoration(tester);

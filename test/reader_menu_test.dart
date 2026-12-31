@@ -186,8 +186,21 @@ class MockReaderController extends ChangeNotifier
   void setFontSize(double value) {}
   @override
   void setLineHeight(double value) {}
+  final marked = ValueNotifier(false);
   @override
-  Future<bool> addBookmark() async => true;
+  ValueListenable<bool> get pageBookmarkedListenable => marked;
+  @override
+  void refreshPageBookmark() {}
+  @override
+  Future<void> reloadBookmarks() async {}
+  @override
+  Future<List<Map<String, dynamic>>> togglePageBookmark() async {
+    marked.value = !marked.value;
+    return marked.value ? const [] : [<String, dynamic>{'id': 'b'}];
+  }
+  @override
+  Future<void> restoreBookmarks(List<Map<String, dynamic>> rows) async =>
+      marked.value = true;
   @override
   Future<void> loadHighlights() async {}
   @override

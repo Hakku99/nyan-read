@@ -78,7 +78,7 @@ class _BookTagsSheetState extends State<_BookTagsSheet> {
                 loc.bookTags,
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  // One Paper sheet title (AGENTS.md §4.2.6).
+                  // One Paper sheet title.
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   height: 1.2,

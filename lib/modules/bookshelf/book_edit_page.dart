@@ -31,10 +31,8 @@ class BookEditPage extends ConsumerStatefulWidget {
 
 class _BookEditPageState extends ConsumerState<BookEditPage> {
   late final _title = TextEditingController(text: widget.book.title);
-  late final _author = TextEditingController(
-      text: widget.book.author.toLowerCase() == 'unknown'
-          ? ''
-          : widget.book.author);
+  late final _author =
+      TextEditingController(text: widget.book.knownAuthor ?? '');
   late String? _cover = widget.book.coverPath;
   bool _busy = false;
 

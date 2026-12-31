@@ -40,40 +40,44 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SafeArea(
-            bottom: false,
-            child: NyanPageHeader(
-              title: AppLocalizations.of(context)!.privacyPolicy,
-              leading: NyanRecessedIconButton(
-                icon: NyanIcons.back,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-          ),
-          Expanded(
-            child: FutureBuilder<List<String>>(
-              future: _lines,
-              builder: (context, lines) => SelectionArea(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    NyanSpacing.space20,
-                    0,
-                    NyanSpacing.space20,
-                    NyanSpacing.space32 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  children: [
-                    for (final line in lines.data ?? const <String>[])
-                      _line(context, line),
-                  ],
+      // Rows must not slide under the three navigation buttons.
+      body: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SafeArea(
+              bottom: false,
+              child: NyanPageHeader(
+                title: AppLocalizations.of(context)!.privacyPolicy,
+                leading: NyanRecessedIconButton(
+                  icon: NyanIcons.back,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
             ),
-          ),
-        ],
+            Expanded(
+              child: FutureBuilder<List<String>>(
+                future: _lines,
+                builder: (context, lines) => SelectionArea(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      NyanSpacing.space20,
+                      0,
+                      NyanSpacing.space20,
+                      NyanSpacing.space32,
+                    ),
+                    children: [
+                      for (final line in lines.data ?? const <String>[])
+                        _line(context, line),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

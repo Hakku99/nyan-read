@@ -121,6 +121,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void init() {
+    progressManager.progressListenable.addListener(refreshPageBookmark);
     scheduleMicrotask(_loadBook);
   }
 
@@ -168,6 +169,8 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       await metaManager.loadHighlights();
 
       unawaited(metaManager.backfillBookmarkSnippets());
+      // Not awaited: it only decides how the bookmark button looks.
+      unawaited(reloadBookmarks());
       _renderEpoch++;
       notifyListeners();
     } catch (e, stack) {
@@ -368,7 +371,54 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     await operation;
   }
 
-  Future<bool> addBookmark() => metaManager.addBookmark();
+  final _pageBookmarked = ValueNotifier(false);
+  bool _bookmarkCheckPending = false;
+  bool _togglingBookmark = false;
+
+  /// Whether a bookmark points at something on the screen.
+  ValueListenable<bool> get pageBookmarkedListenable => _pageBookmarked;
+
+  /// Looks again after the frame, when the text has its final place.
+  void refreshPageBookmark() {
+    if (_isDisposed || _bookmarkCheckPending) return;
+    _bookmarkCheckPending = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _bookmarkCheckPending = false;
+        if (_isDisposed) return;
+        _pageBookmarked.value = metaManager.bookmarksOnPage().isNotEmpty;
+      })
+      ..ensureVisualUpdate();
+  }
+
+  Future<void> reloadBookmarks() async {
+    await metaManager.loadBookmarks();
+    refreshPageBookmark();
+  }
+
+  /// Adds a bookmark, or removes the ones on this page. Returns the removed
+  /// rows, for [restoreBookmarks].
+  Future<List<Map<String, dynamic>>> togglePageBookmark() async {
+    if (_togglingBookmark) return const [];
+    _togglingBookmark = true;
+    try {
+      final here = metaManager.bookmarksOnPage();
+      if (here.isEmpty) {
+        await metaManager.addBookmark();
+      } else {
+        await metaManager.removeBookmarks(here);
+      }
+      return here;
+    } finally {
+      _togglingBookmark = false;
+      refreshPageBookmark();
+    }
+  }
+
+  Future<void> restoreBookmarks(List<Map<String, dynamic>> rows) async {
+    await metaManager.restoreBookmarks(rows);
+    refreshPageBookmark();
+  }
 
   Future<void> handleBookmarkSelection(
     Map<String, dynamic> bookmarkData,
@@ -505,6 +555,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     engine.dispose();
     progressManager.dispose();
+    _pageBookmarked.dispose();
     super.dispose();
   }
 }

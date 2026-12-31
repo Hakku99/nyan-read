@@ -24,7 +24,10 @@ void main() {
   });
 
   Future<void> pump(WidgetTester tester,
-          {required bool hidden, required EdgeInsets insets, Size? size}) =>
+          {required bool hidden,
+          required EdgeInsets insets,
+          Size? size,
+          bool immersive = false}) =>
       tester.pumpWidget(MediaQuery(
         data: MediaQueryData(
             size: size ?? const Size(400, 800),
@@ -32,6 +35,7 @@ void main() {
             viewPadding: insets),
         child: ReaderSystemBars(
           hidden: hidden,
+          immersive: immersive,
           child: Builder(builder: (context) {
             body = ReaderSystemBars.bodyInsetsOf(context);
             chrome = MediaQuery.paddingOf(context);
@@ -65,6 +69,22 @@ void main() {
     const landShown = EdgeInsets.only(left: 30, top: 24);
     await pump(tester, hidden: false, insets: landShown, size: land);
     expect((body, chrome), (cutout, landShown));
+    await pump(tester, hidden: false, insets: shown);
+    expect(body, shown);
+  });
+
+  testWidgets('immersive text uses the navigation bar\'s room, and stays put',
+      (tester) async {
+    const text = EdgeInsets.only(top: 24, bottom: 12);
+    await pump(tester, hidden: true, insets: shown, immersive: true);
+    expect(body, text);
+    await pump(tester,
+        hidden: true, insets: EdgeInsets.zero, immersive: true);
+    expect(body, text);
+    // The chrome still clears the bar it shows up with.
+    await pump(tester, hidden: false, insets: shown, immersive: true);
+    expect((body, chrome), (text, shown));
+    // Turned off in the settings: back to the old margin.
     await pump(tester, hidden: false, insets: shown);
     expect(body, shown);
   });

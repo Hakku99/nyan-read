@@ -69,7 +69,7 @@ ALTER TABLE books ADD COLUMN archived INTEGER DEFAULT 0; -- 1 = 归档，主书�
 ### 5.1 阅读状态 filter（已拍板）
 
 - **位置**：书架吸顶工具栏（Public/Private 切换器）下方水平 chip 排：`全部 · 在读 · 未读 · 已读完`；
-- **样式**：§4.3 chip 法条原样（`NyanRadius.chip` 12pt、outline-on-select），零新设计资产；
+- **样式**：遵循 `AGENTS.md` §4；
 - **实现**：SQL 只排除归档（`WHERE archived = 0`），状态筛选在 `BookshelfViewModel` 内存过滤（列表本就整份在 VM）；
 - **持久化**：选中 filter 存 `BookshelfPreferencesService`，公开/私密 tab 各记各的；
 - 未读书无 `last_read_at`，现有 `last_read_at DESC` 排序天然沉底；各 filter 配 contextual 空状态。

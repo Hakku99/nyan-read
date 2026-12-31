@@ -32,6 +32,7 @@ class PdfReaderEngine
         TextReaderCapability,
         TextSearchCapability,
         PageMetricsCapability,
+        PositionVisibilityCapability,
         PagePresentationCapability {
   final _presentations = <int, ImageProvider>{};
   static const ReaderCapabilities _capabilities = ReaderCapabilities(
@@ -380,8 +381,8 @@ class PdfReaderEngine
       // resolves.  pdfx 2.9.2 exposes placeholders via the `builders` slot;
       // we deliberately set [documentLoaderBuilder] (full-surface spinner)
       // AND [errorBuilder] (inline failure text) because the default builder
-      // in pdfx relies on Material's default blue spinner, which violates
-      // AGENTS.md §4.4 ("CircularProgressIndicator 的默认蓝色必须显式指定").
+      // in pdfx relies on Material's default blue spinner, which ignores
+      // the app theme.
       builders: PdfViewBuilders<DefaultBuilderOptions>(
         pageBuilder: _buildPage,
         options: const DefaultBuilderOptions(),
@@ -538,6 +539,10 @@ class PdfReaderEngine
       _finishNavigation(error, stack);
     }
   }
+
+  @override
+  bool isPositionVisible(ReadingPosition position) =>
+      _isDocumentReady && position.pageNumber == _pdfController.page;
 
   @override
   ReadingPosition? getCurrentPosition() {

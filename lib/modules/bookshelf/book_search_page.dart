@@ -122,7 +122,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
     return books
         .where((b) =>
             b.title.toLowerCase().contains(q) ||
-            b.author.toLowerCase().contains(q))
+            (b.knownAuthor ?? '').toLowerCase().contains(q))
         .toList(growable: false);
   }
 
@@ -184,6 +184,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                           onTap: () => Navigator.of(context).pop(),
                           child: Icon(
                             NyanIcons.arrowLeft,
+                            semanticLabel: MaterialLocalizations.of(context)
+                                .backButtonTooltip,
                             size: 21,
                             color: nyan.textPrimary,
                           ),
@@ -281,7 +283,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                       .clearRecentSearches();
                   setState(() {});
                 },
-                // 44pt hit area around the text link (§4.3).
+                // 44pt hit area around the text link (§4.4).
                 child: Container(
                   constraints: const BoxConstraints(
                     minWidth: NyanSpacing.minTapTarget,
@@ -453,7 +455,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: NyanTypography.uiFontFamily,
-              // Off-ladder 17pt: spec no-match title, §4.6.
+              // Off-ladder 17pt: spec no-match title.
               fontSize: 17,
               fontWeight: FontWeight.w600,
               height: 1.25,

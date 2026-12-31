@@ -132,7 +132,6 @@ class NyanIcons {
   static const IconData compass = PhosphorIconsRegular.compass;
 
   // U22 Sponsored Shelf: filled glyphs for Discover block + Pro nudge.
-  // §4.6 delivery-package takes priority over the Regular-only rule.
   static const IconData compassFilled = PhosphorIconsFill.compass;
   static const IconData leafFilled = PhosphorIconsFill.leaf;
   static const IconData sparkleFilled = PhosphorIconsFill.sparkle;
@@ -212,8 +211,7 @@ class NyanIcons {
   // ── Playback ────────────────────────────────────────────────────────────
   static const IconData play = PhosphorIconsRegular.play;
   // Filled play — used as the "currently reading" indicator inside ChapterListItem
-  // (spec: `ph-fill ph-play`; §4.6 delivery-package takes priority over the
-  // regular-only icon rule in §4.3 for this specific affordance).
+  // (spec: `ph-fill ph-play`).
   static const IconData playFilled = PhosphorIconsFill.play;
   static const IconData skipNext = PhosphorIconsRegular.skipForward;
   static const IconData skipPrevious = PhosphorIconsRegular.skipBack;

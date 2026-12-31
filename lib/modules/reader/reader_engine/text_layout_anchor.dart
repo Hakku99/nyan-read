@@ -100,6 +100,27 @@ class TextLayoutAnchors {
     );
   }
 
+  /// Whether the line [position] points at is on the screen, its paragraph
+  /// being drawn from [leadingEdge] of a viewport [height] high. A position
+  /// without a usable text offset counts wherever its paragraph shows.
+  bool isLineVisible(
+      ReadingPosition position, double leadingEdge, double height) {
+    final index = position.paragraphIndex;
+    final offset = position.textOffset;
+    if (index == null) return false;
+    final render = _editable(index);
+    final rowTop = _rowTop(index);
+    if (offset == null || render == null || rowTop == null) return true;
+    final (context: _, :text, :prefix) = _mounted[index]!;
+    if (offset < 0 || offset >= text.length) return true;
+    final caret =
+        render.getLocalRectForCaret(TextPosition(offset: offset + prefix));
+    // The middle of the line: a sliver at the edge belongs to the next page.
+    final y = render.localToGlobal(caret.centerLeft).dy -
+        (rowTop - leadingEdge * height);
+    return y > 0 && y < height;
+  }
+
   /// Called after the target paragraph has laid out at its leading edge.
   /// Returns the pixel offset from that edge needed in the new viewport.
   double? restoreOffset(ReadingPosition position, double height) {

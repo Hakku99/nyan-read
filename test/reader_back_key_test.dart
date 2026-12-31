@@ -106,6 +106,35 @@ void main() {
     expect(chrome(), Brightness.dark);
   });
 
+  testWidgets('every top-bar button has a name; the bookmark one has two',
+      (tester) async {
+    await openReader(tester);
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    for (final name in [
+      'Back',
+      'Brightness',
+      'Bookmark this page',
+      'App settings',
+    ]) {
+      expect(find.byTooltip(name), findsOneWidget, reason: name);
+    }
+
+    await tester.tap(find.byTooltip('Bookmark this page'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(NyanIcons.bookmarkFilled), findsOneWidget);
+    expect(find.text('Bookmark removed'), findsNothing);
+
+    await tester.tap(find.byTooltip('Remove bookmark'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Bookmark this page'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove bookmark'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('re-tapping the ticked swatch keeps follow-theme on',
       (tester) async {
     var picks = 0;

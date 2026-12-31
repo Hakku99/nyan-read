@@ -178,7 +178,7 @@ void main() {
     });
   });
 
-  // ── Font sizes (Claude Design exception per AGENTS.md §4.2.5) ─────────
+  // ── Font sizes ─────────
   group('NyanPrimaryButton font sizes per size variant', () {
     testWidgets('compact uses 14pt label', (tester) async {
       await pumpButton(

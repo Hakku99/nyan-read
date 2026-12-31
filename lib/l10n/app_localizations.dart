@@ -1746,7 +1746,7 @@ abstract class AppLocalizations {
   /// No description provided for @addBookmark.
   ///
   /// In en, this message translates to:
-  /// **'Add Bookmark'**
+  /// **'Bookmark this page'**
   String get addBookmark;
 
   /// No description provided for @bookmarks.
@@ -1886,12 +1886,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to delete bookmark: {error}'**
   String failedToDeleteBookmark(String error);
-
-  /// No description provided for @bookmarkAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Bookmark added'**
-  String get bookmarkAdded;
 
   /// No description provided for @notesAndHighlightsTitle.
   ///
@@ -2912,6 +2906,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing is collected; what can leave this device, and when'**
   String get privacyPolicySubtitle;
+
+  /// No description provided for @removeBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get removeBookmark;
+
+  /// No description provided for @bookmarkRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark removed'**
+  String get bookmarkRemoved;
+
+  /// No description provided for @bookmarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The bookmark could not be changed. Please try again.'**
+  String get bookmarkFailed;
+
+  /// No description provided for @appSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get appSettings;
+
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear text'**
+  String get clearText;
+
+  /// No description provided for @increaseFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger text'**
+  String get increaseFontSize;
+
+  /// No description provided for @decreaseFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller text'**
+  String get decreaseFontSize;
+
+  /// No description provided for @highlightYellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow highlight'**
+  String get highlightYellow;
+
+  /// No description provided for @highlightGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green highlight'**
+  String get highlightGreen;
+
+  /// No description provided for @highlightBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue highlight'**
+  String get highlightBlue;
+
+  /// No description provided for @highlightPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink highlight'**
+  String get highlightPink;
+
+  /// No description provided for @highlightOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange highlight'**
+  String get highlightOrange;
 }
 
 class _AppLocalizationsDelegate

@@ -10,12 +10,24 @@ import 'package:flutter/services.dart';
 /// and a different one would re-paginate the book on every tap that shows the
 /// chrome. [bodyInsetsOf] therefore stays what it was before the bars were
 /// first shown or hidden at the current screen size.
+///
+/// In [immersive] reading the text also gets the room of the navigation bar,
+/// which is only there while the chrome covers that place anyway.
 class ReaderSystemBars extends StatefulWidget {
   const ReaderSystemBars(
-      {super.key, required this.hidden, required this.child});
+      {super.key,
+      required this.hidden,
+      required this.immersive,
+      required this.child});
 
   final bool hidden;
+
+  /// The user's choice; unlike [hidden] it does not change with the chrome.
+  final bool immersive;
   final Widget child;
+
+  /// Kept free below the text in immersive reading, for rounded corners.
+  static const double immersiveBottom = 12;
 
   /// Insets of the text area: constant for a screen size.
   static EdgeInsets bodyInsetsOf(BuildContext context) =>
@@ -86,7 +98,10 @@ class _ReaderSystemBarsState extends State<ReaderSystemBars> {
       math.max(body.bottom, now.bottom),
     );
     return _BodyInsets(
-      insets: body,
+      insets: widget.immersive
+          ? body.copyWith(
+              bottom: math.min(body.bottom, ReaderSystemBars.immersiveBottom))
+          : body,
       child: MediaQuery(
         data: media.copyWith(padding: chrome, viewPadding: chrome),
         child: widget.child,

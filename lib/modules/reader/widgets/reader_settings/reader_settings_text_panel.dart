@@ -124,6 +124,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
             children: [
               _StepButton(
                 icon: NyanIcons.remove,
+                label: loc.decreaseFontSize,
                 // round(): sizes saved by the old continuous slider (18.37)
                 // would otherwise stay fractional under the stepper.
                 onTap: () => onSetFontSize(
@@ -150,6 +151,7 @@ class ReaderSettingsTextPanel extends StatelessWidget {
               const SizedBox(width: NyanSpacing.space12),
               _StepButton(
                 icon: NyanIcons.add,
+                label: loc.increaseFontSize,
                 onTap: () => onSetFontSize(
                   (fs.roundToDouble() + 1)
                       .clamp(kReaderFontSizeMin, kReaderFontSizeMax),
@@ -310,9 +312,11 @@ class ReaderSettingsTextPanel extends StatelessWidget {
 ///
 /// Source: `reader.jsx` `stepBtn` style.
 class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.onTap});
+  const _StepButton(
+      {required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -330,7 +334,8 @@ class _StepButton extends StatelessWidget {
           border: Border.all(color: nyan.divider, width: 1),
         ),
         alignment: Alignment.center,
-        child: Icon(icon, size: 17, color: nyan.textPrimary),
+        child: Icon(icon,
+            size: 17, color: nyan.textPrimary, semanticLabel: label),
       ),
     );
   }

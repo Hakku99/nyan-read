@@ -82,8 +82,7 @@ class OnePaperDock extends StatelessWidget {
     final body = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxSheetHeight),
       child: SingleChildScrollView(
-        // Spec OnePaperDock: padding "0 14px 8px" (reader.jsx). 14pt is a deliberate
-        // spec exception to the §4.2.3 8-multiple rule — §4.6 delivery package wins.
+        // Spec OnePaperDock: padding "0 14px 8px" (reader.jsx).
         padding: const EdgeInsets.fromLTRB(
           14.0,
           0,
@@ -95,17 +94,21 @@ class OnePaperDock extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Grabber — also a collapse affordance.
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onGrabberTap,
-              child: Center(
-                child: Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 4),
-                  width: 40,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: grabberColor,
-                    borderRadius: BorderRadius.circular(999),
+            Semantics(
+              button: true,
+              label: MaterialLocalizations.of(context).closeButtonLabel,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onGrabberTap,
+                child: Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 10, bottom: 4),
+                    width: 40,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: grabberColor,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
                   ),
                 ),
               ),
@@ -285,7 +288,7 @@ class DockFooter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!sheetOpen)
-              _buildProgressStepper(nyan, atStart, atEnd, rangeLabel),
+              _buildProgressStepper(nyan, loc, atStart, atEnd, rangeLabel),
             _buildActions(nyan, loc),
           ],
         ),
@@ -295,6 +298,7 @@ class DockFooter extends StatelessWidget {
 
   Widget _buildProgressStepper(
     NyanTheme nyan,
+    AppLocalizations loc,
     bool atStart,
     bool atEnd,
     String rangeLabel,
@@ -310,6 +314,7 @@ class DockFooter extends StatelessWidget {
         children: [
           _StepCaret(
             icon: NyanIcons.chevronLeft,
+            label: loc.previousChapter,
             color: nyan.textSecondary,
             disabled: atStart,
             onTap: atStart ? null : onPrevChapter,
@@ -374,6 +379,7 @@ class DockFooter extends StatelessWidget {
           ),
           _StepCaret(
             icon: NyanIcons.chevronRight,
+            label: loc.nextChapter,
             color: nyan.textSecondary,
             disabled: atEnd,
             onTap: atEnd ? null : onNextChapter,
@@ -435,12 +441,14 @@ class DockFooter extends StatelessWidget {
 class _StepCaret extends StatelessWidget {
   const _StepCaret({
     required this.icon,
+    required this.label,
     required this.color,
     required this.disabled,
     required this.onTap,
   });
 
   final IconData icon;
+  final String label;
   final Color color;
   final bool disabled;
   final VoidCallback? onTap;
@@ -462,6 +470,7 @@ class _StepCaret extends StatelessWidget {
               icon,
               size: 20,
               color: color.withValues(alpha: disabled ? 0.32 : 1.0),
+              semanticLabel: label,
             ),
           ),
         ),
@@ -493,43 +502,49 @@ class _ActionTile extends StatelessWidget {
     final radius = BorderRadius.circular(NyanRadius.control);
 
     return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            curve: _kEasePaper,
-            decoration: BoxDecoration(
-              color: selected
-                  ? nyan.primary.withValues(alpha: 0.12)
-                  : Colors.transparent,
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: radius,
+            child: InkWell(
+              onTap: onTap,
               borderRadius: radius,
-            ),
-            padding: const EdgeInsets.symmetric(
-              vertical: NyanSpacing.space8,
-              horizontal: NyanSpacing.space4,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 24, color: color),
-                const SizedBox(height: 5),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: 12,
-                    height: 1.0,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                    color: color,
-                  ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                curve: _kEasePaper,
+                decoration: BoxDecoration(
+                  color: selected
+                      ? nyan.primary.withValues(alpha: 0.12)
+                      : Colors.transparent,
+                  borderRadius: radius,
                 ),
-              ],
+                padding: const EdgeInsets.symmetric(
+                  vertical: NyanSpacing.space8,
+                  horizontal: NyanSpacing.space4,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 24, color: color),
+                    const SizedBox(height: 5),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: NyanTypography.uiFontFamily,
+                        fontSize: 12,
+                        height: 1.0,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        color: color,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

@@ -30,7 +30,7 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 | `privacy` | PIN / biometric gate for the private shelf |
 | `settings` | App & reading preferences UI |
 | `admin` | Debug panel, feature-flag toggles (debug builds only) |
-| `ads` / `tts` | Placeholder / stub modules (feature-flagged, not shipped) |
+| `ads` | Placeholder module (feature-flagged, not shipped) |
 
 ## 3. Service Layer (`lib/core/services/`)
 

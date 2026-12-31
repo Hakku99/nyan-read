@@ -191,8 +191,7 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
                 // 18pt is between ladder steps (section=20, body=16).
-                // U8 spec: `font: "600 18px/1.25"` — AGENTS.md §4.6 delivery-package priority.
-                // Exception documented in AGENTS.md §4.2.5.
+                // U8 spec: `font: "600 18px/1.25"`
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 color: nyan.textPrimary,
@@ -213,8 +212,7 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
                   // 14pt is between ladder steps (body=16, meta=13).
-                  // U8 spec: `font: "400 14px/1.5"` — AGENTS.md §4.6 delivery-package priority.
-                  // Exception documented in AGENTS.md §4.2.5.
+                  // U8 spec: `font: "400 14px/1.5"`
                   fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: nyan.textSecondary,

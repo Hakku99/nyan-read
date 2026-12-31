@@ -131,7 +131,7 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 - **Services** (`DatabaseService`, `ReaderPreferencesService`) own all persistence; widgets never touch SQLite or SharedPreferences directly.
 - **State** is managed with `flutter_riverpod` + `get_it`; high-frequency values (progress, brightness) use `ValueNotifier` to avoid full-tree rebuilds.
 
-Full guidelines, protected surfaces, and the architecture roadmap are documented in [`AGENTS.md`](AGENTS.md).
+Development rules and protected surfaces are documented in [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -141,13 +141,13 @@ UI token definitions live in `lib/core/theme/`:
 
 | File | Covers |
 |---|---|
-| `nyan_colors.dart` | Atomic colour constants + semantic error/success palette |
-| `nyan_typography.dart` | Font families, size ladder, weight rules |
-| `nyan_spacing.dart` | 8pt grid constants + 44pt min tap target |
-| `nyan_radius.dart` | One Paper concentric corner-radius family |
-| `nyan_shadows.dart` | Themed shadow/glow-ring tokens |
+| `nyan_colors.dart` | Colour constants |
+| `nyan_typography.dart` | Font families and sizes |
+| `nyan_spacing.dart` | Spacing steps and the 44pt min tap target |
+| `nyan_radius.dart` | Corner radii |
+| `nyan_shadows.dart` | Shadows |
 
-Theme-sensitive colours must be accessed through `Theme.of(context).extension<NyanTheme>()` — never reference `NyanColors.creamXxx` / `inkNightXxx` directly in widgets. See [`AGENTS.md §4`](AGENTS.md) for the full design philosophy and token truth table.
+Widgets read colours through `context.nyanTheme`, never from `NyanColors` directly. The design rules are in [`AGENTS.md` §4](AGENTS.md); the UI is still being moved to them, so some constants above hold older values.
 
 ---
 

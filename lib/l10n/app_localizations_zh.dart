@@ -965,9 +965,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get bookmarkAdded => '已添加书签';
-
-  @override
   String notesAndHighlightsTitle(int count) {
     return '笔记与高亮 ($count)';
   }
@@ -1549,6 +1546,42 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get privacyPolicySubtitle => '不收集任何数据；哪些内容会离开本机';
+
+  @override
+  String get removeBookmark => '移除书签';
+
+  @override
+  String get bookmarkRemoved => '已移除书签';
+
+  @override
+  String get bookmarkFailed => '书签操作失败，请重试';
+
+  @override
+  String get appSettings => '应用设置';
+
+  @override
+  String get clearText => '清除文字';
+
+  @override
+  String get increaseFontSize => '增大字号';
+
+  @override
+  String get decreaseFontSize => '减小字号';
+
+  @override
+  String get highlightYellow => '黄色高亮';
+
+  @override
+  String get highlightGreen => '绿色高亮';
+
+  @override
+  String get highlightBlue => '蓝色高亮';
+
+  @override
+  String get highlightPink => '粉色高亮';
+
+  @override
+  String get highlightOrange => '橙色高亮';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2512,9 +2545,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get bookmarkAdded => '已新增書籤';
-
-  @override
   String notesAndHighlightsTitle(int count) {
     return '筆記與劃線 ($count)';
   }
@@ -3096,4 +3126,40 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get privacyPolicySubtitle => '不收集任何資料；哪些內容會離開本機';
+
+  @override
+  String get removeBookmark => '移除書籤';
+
+  @override
+  String get bookmarkRemoved => '已移除書籤';
+
+  @override
+  String get bookmarkFailed => '書籤操作失敗，請重試';
+
+  @override
+  String get appSettings => '應用程式設定';
+
+  @override
+  String get clearText => '清除文字';
+
+  @override
+  String get increaseFontSize => '放大字型';
+
+  @override
+  String get decreaseFontSize => '縮小字型';
+
+  @override
+  String get highlightYellow => '黃色劃線';
+
+  @override
+  String get highlightGreen => '綠色劃線';
+
+  @override
+  String get highlightBlue => '藍色劃線';
+
+  @override
+  String get highlightPink => '粉色劃線';
+
+  @override
+  String get highlightOrange => '橙色劃線';
 }

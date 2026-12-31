@@ -11,6 +11,10 @@ class SnackBarUtils {
   // Kept alive for the full lifetime of the visible toast; nulled in onClosed.
   static NyanToastController? _activeController;
 
+  /// Look and place of the toast; follows the latest caller.
+  static final _host =
+      ValueNotifier<({CapturedThemes themes, double clearance})?>(null);
+
   /// Prefer nearest Overlay ([Navigator.overlay]); avoid relying solely on
   /// root overlay lookups — those often resolve null under GoRouter shells,
   /// which silently swallowed notices before.
@@ -40,9 +44,18 @@ class SnackBarUtils {
     VoidCallback? onActionTap,
     NyanSnackTone tone = NyanSnackTone.info,
     int maxLines = 2,
+
+    /// Height of controls at the bottom that the toast must stay above.
+    double bottomClearance = 0,
   }) {
+    // The overlay is built under the app theme; the caller may be on a dark
+    // reading canvas.
+    _host.value = (
+      themes: InheritedTheme.capture(from: context, to: null),
+      clearance: bottomClearance,
+    );
     final NyanResponseStatus status;
-    final Duration duration;
+    Duration duration;
 
     switch (tone) {
       case NyanSnackTone.success:
@@ -67,6 +80,10 @@ class SnackBarUtils {
         duration = const Duration(milliseconds: 4000);
         break;
     }
+
+    // Time to read the message and reach the button.
+    const withAction = Duration(seconds: 6);
+    if (actionLabel != null && duration < withAction) duration = withAction;
 
     final clippedLines = maxLines < 1 ? 1 : (maxLines > 2 ? 2 : maxLines);
 
@@ -95,10 +112,6 @@ class SnackBarUtils {
     mediaQuery ??= MediaQuery.maybeOf(context);
 
     if (overlay != null && mediaQuery != null) {
-      // SafeArea in NyanResponseOverlay already accounts for system insets;
-      // we only add the spec's floating inset (--inset = 12pt).
-      const resolvedBottomOffset = NyanSpacing.space12;
-
       final controller = NyanToastController(
         status: status,
         title: message,
@@ -114,16 +127,22 @@ class SnackBarUtils {
       entry = OverlayEntry(
         builder: (overlayContext) => TickerMode(
           enabled: true,
-          child: NyanResponseOverlay(
-            controller: controller,
-            bottomOffset: resolvedBottomOffset,
-            onClosed: () {
-              controller.dispose();
-              if (_activeController == controller) _activeController = null;
-              if (_currentEntry == entry) _currentEntry = null;
-              if (entry.mounted) entry.remove();
-              onAction?.call();
-            },
+          child: ValueListenableBuilder(
+            valueListenable: _host,
+            builder: (context, host, _) => host!.themes.wrap(
+              NyanResponseOverlay(
+                controller: controller,
+                // SafeArea in the overlay already covers the system insets.
+                bottomOffset: NyanSpacing.space12 + host.clearance,
+                onClosed: () {
+                  controller.dispose();
+                  if (_activeController == controller) _activeController = null;
+                  if (_currentEntry == entry) _currentEntry = null;
+                  if (entry.mounted) entry.remove();
+                  onAction?.call();
+                },
+              ),
+            ),
           ),
         ),
       );
