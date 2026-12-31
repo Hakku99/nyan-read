@@ -1,5 +1,10 @@
 # 13B-1 short comparison
 
+> **Historical record.** This workflow compares pinned commits from 2026-10/11 and
+> its results are closed. It is not a gate for current changes and does not
+> describe today's application ID. The conclusions are in
+> [`docs/READER_HISTORY.md`](../../docs/READER_HISTORY.md).
+
 Freeze the existing rendering candidate before changing it:
 
 ```powershell

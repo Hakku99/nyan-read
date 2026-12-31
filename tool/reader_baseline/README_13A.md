@@ -1,5 +1,10 @@
 # Item 13A diagnostic workflow
 
+> **Historical record.** This workflow compares pinned commits from 2026-10/11 and
+> its results are closed. It is not a gate for current changes and does not
+> describe today's application ID. The conclusions are in
+> [`docs/READER_HISTORY.md`](../../docs/READER_HISTORY.md).
+
 This tooling builds a disposable Android profile application with application ID
 `com.example.nyan_read.perf13a`. It does not modify production reader sources or
 open the normal application's database. It requires the pinned `ae5a630` commit,

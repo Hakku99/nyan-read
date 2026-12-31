@@ -1,9 +1,9 @@
 # Nyan Read — Application Architecture Map
 
-> This document is the **top-level map of the app as it is actually built** (last verified 2026-12-24).
+> This document is the **top-level map of the app as it is actually built** (last verified 2026-12-31).
 > It intentionally stays short: rules and constraints live in [`AGENTS.md`](AGENTS.md),
 > the reader subsystem is documented in [`READER_ARCHITECTURE.md`](READER_ARCHITECTURE.md),
-> and performance gates live in [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
+> and performance checks live in [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md).
 > When this file and the code disagree, the code wins — fix this file in the same PR.
 
 ## 1. Layering
@@ -27,10 +27,10 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 | `bookshelf` / `home` | Library grid/list, import flow, multi-select delete with undo grace window, search, sort |
 | `reader` | Reading session: engines, controllers, One Paper chrome, brightness subsystem |
 | `bookmark` / `notes` | Browse & jump-to for bookmarks, highlights and notes |
-| `privacy` | PIN / biometric gate for the private shelf |
+| `privacy` | PIN / biometric gate for the private shelf, forgot-PIN flow, auto-lock |
 | `settings` | App & reading preferences UI |
-| `admin` | Debug panel, feature-flag toggles (debug builds only) |
-| `ads` | Placeholder module (feature-flagged, not shipped) |
+| `admin` | Debug panel: Pro mode, unlock and nudge overrides, SAF probe (debug builds only) |
+| `ads` | Placeholder cards; the ad placeholder shows in debug builds only, the Pro nudge is switched off (§6) |
 
 ## 3. Service Layer (`lib/core/services/`)
 
@@ -41,14 +41,21 @@ Presentation  →  Controller  →  Engine  →  Service  →  Platform / Infra
 | `SignatureBackfillService` | Backfills `content_signature` for legacy rows after startup |
 | `ReaderPreferencesService` | Reader UI prefs via SharedPreferences, 300ms debounced writes |
 | `BookshelfPreferencesService` | Shelf sort/view prefs |
-| `PinService` / `BiometricService` | Privacy shelf auth — salted PIN hash and the 30 s retry-lockout deadline in `flutter_secure_storage`; **there is no file encryption** — private books are gated by `books.is_private` + auth wall, files stay plain on disk |
-| `FeatureManager` | Feature flags (`ChangeNotifier`, get_it-registered — not a static singleton) |
-| `LanguageManager` / `MascotManager` / `ReadingReminderService` | Locale, mascot, rest-reminder timers |
+| `PinService` / `BiometricService` | Privacy shelf auth — salted PIN hash and the retry-lockout state (30 s, 1 min, 5 min, then 30 min after every 5 wrong PINs) in `flutter_secure_storage`; **there is no file encryption** — private books are gated by `books.is_private` + auth wall, files stay plain on disk |
+| `PrivacyScreenService` | Hides private content from screenshots and the app switcher (`FLAG_SECURE`, Android only) |
+| `DiagnosticLog` | Local log of the last 3 days, without titles, paths or book text; leaves the device only when the user exports it |
+| `ReaderFontStore` | The font file the user imported for reading |
+| `FeatureManager` | Pro mode flag and private-shelf unlock state (`ChangeNotifier`, get_it-registered — not a static singleton) |
+| `LanguageManager` / `ReadingReminderService` | Locale, rest-reminder timers |
+| `MascotManager` | **Unused** — nothing references it |
+
+`ThemeManager` lives in `lib/core/theme/` and is registered the same way.
 
 **Startup / DI**: `setupServiceLocator()` registers services with `get_it`
 (`registerSingletonAsync`), `main.dart` does `await getIt.allReady()` before `runApp`.
 UI state assembly is `flutter_riverpod`; services are constructor-injected into
-managers/view-models (never located via `GetIt.instance<X>()` outside `service_locator.dart`).
+managers/view-models. `GetIt` is used only in `service_locator.dart`,
+`riverpod_providers.dart` and `main.dart` (`AGENTS.md` §2.3).
 
 ## 4. Database Schema (SQLite, version 10)
 
@@ -71,11 +78,13 @@ Migrations are append-only (`ALTER TABLE`), never drop user tables (`AGENTS.md` 
 |---|---|
 | SQLite | Books, positions, bookmarks, highlights (all user-created data) |
 | SharedPreferences | UI config only (font size, theme, brightness, sort prefs) — debounced for slider input |
-| `flutter_secure_storage` | Salted PIN hash + privacy shelf key material only |
-| Disk cache | Book covers (LRU, ≤100MB target) |
+| `flutter_secure_storage` | Salted PIN hash (salt, iterations) and retry-lockout state only; there is no encryption key |
+| Disk cache | Book covers (`covers/`, LRU, ≤100 MB) and working copies of books opened through Android content URIs (`book_copies/`, LRU, ≤500 MB) |
 
 ## 6. Feature Flags (Free vs Pro)
 
-`FeatureManager` gates: privacy shelf, ads, TTS (stub). Toggled from the admin panel;
-persisted locally. The app is fully offline — there is no subscription backend; "Pro"
-status is a local flag.
+No feature is paid today. The private shelf is free and gated only by its
+PIN / biometric unlock. `FeatureManager.proSurfacesEnabled` is `false`, which
+hides every upgrade prompt, and "Pro" is a local flag that debug builds always
+turn on. The app is fully offline, with no subscription backend. What has to
+change before anything is sold is in [`docs/BACKLOG.md`](docs/BACKLOG.md).

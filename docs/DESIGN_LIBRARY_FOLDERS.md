@@ -1,8 +1,18 @@
 # 设计蓝图：书库文件夹（目录树授权）+ 书籍管理
 
-> 状态：**Phase A gate 已通过（2026-07-18 模拟器会话，见 §10）**，原生四方法已实现并实测
-> 对应审查问题：2026-07 全库审查报告 §6 #3（persistable URI 配额；报告已移出仓库，见 git 历史）
-> 动工前提：schema 变更（Phase C）触发 §3.5-3 三段式；上架前补一次真机 sanity pass（OEM 皮肤 + 真 SD 卡 + 性能面）
+> 状态（2026-12-31 对照代码核实）：
+>
+> | 内容 | 状态 |
+> |---|---|
+> | A：原生方法、`androidTreeUri`、访问路径 | 已实现；模拟器验证见 §10 |
+> | B：文件夹导入、重新扫描、阅读状态筛选 | 已实现 |
+> | C：读完标记、标签、schema v10、删书后归还授权 | 已实现 |
+> | C：归档、文件夹管理页、授权配额提示、历史孤儿授权对账 | **未做** |
+> | D：源文件失效后按签名重新关联 | 已实现（重新导入或重扫时） |
+> | D：桌面端文件夹导入、按文件夹分组 | **未做** |
+>
+> 下文是当时的设计；与代码不一致时以代码为准。未做的部分动工前重新评审，改表结构须按 `AGENTS.md` §3.5 先得到同意。
+> 上架前仍需真机检查：厂商系统、真实 SD 卡、性能。
 
 ---
 
@@ -35,7 +45,7 @@ Android 持久化 URI 授权有平台配额：`MAX_PERSISTED_URI_GRANTS`（AOSP 
 - **已授权文件夹的注册表 = 系统 `getPersistedUriPermissions()` 本身**，不建表、不存偏好——单一真相源在系统侧；
 - 指纹去重：`BookImportFingerprint` 的 switch 把 `androidTreeUri` 按 `androidContentUri` 同路处理（采样走临时副本），指纹字节规则不变（§3.5-5 仅加法扩展）。
 
-### 2.2 书籍管理（schema v9 → v10，触发 §3.5-3）
+### 2.2 书籍管理（schema v9 → v10，受 `AGENTS.md` §3.5 约束）
 
 > 2026-12-24：v10 已落地 `finished_at` 与 `tags`（读完标记、读完提示、标签均已实现）。`archived` 未做，归档需要再升一次版本（v11）。
 
@@ -54,7 +64,7 @@ ALTER TABLE books ADD COLUMN archived INTEGER DEFAULT 0; -- 1 = 归档，主书�
 |---|---|
 | `pickLibraryFolder()` | 发 `ACTION_OPEN_DOCUMENT_TREE`（经典 `onActivityResult`，requestCode 取高位避撞插件），成功即 `takePersistableUriPermission`，返回 tree URI + 显示名 |
 | `listTreeDocuments(treeUri)` | `buildChildDocumentsUriUsingTree` 递归枚举；MIME **加**文件名后缀双重过滤（部分 provider 报 octet-stream）；防御上限：深度 ≤10、条目 ≤2000 |
-| `listPersistedTreePermissions()` | 过滤出 tree 授权 `[{uri, displayName}]` + 授权总数（兼作配额水位） |
+| `listPersistedPermissions()` | 列出持久授权与总数（可作配额水位） |
 | `releasePersistedPermission(uri)` | 归还授权——移除文件夹用；也供遗留逐文件书删除时归还配额 |
 
 ## 4. Dart 层编排
@@ -87,7 +97,7 @@ ALTER TABLE books ADD COLUMN archived INTEGER DEFAULT 0; -- 1 = 归档，主书�
 
 ### 5.4 按文件夹分组（Phase D）
 
-树来源 locator 内嵌 tree ID → 零 schema 成本做"按书库文件夹分组"视图。用户自己的文件夹结构即书架分组。**自建标签/收藏夹 v1 不做**，等真实反馈。
+树来源 locator 内嵌 tree ID → 零 schema 成本做"按书库文件夹分组"视图。用户自己的文件夹结构即书架分组。自建标签后来已实现（`books.tags`），收藏夹未做。
 
 ## 6. 防护与遗留修复
 

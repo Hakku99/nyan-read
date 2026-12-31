@@ -28,7 +28,7 @@
 
 ### 2.1 运行环境
 
-- Dart `>=3.6.0 <4.0.0`，Flutter `>=3.27`；CI 使用的版本以 `.github/workflows/` 为准。
+- 开发与 CI 使用同一 Flutter 版本，以 `.github/workflows/` 为准（现为 3.38.9）。锁定的依赖要求 Flutter `>=3.38.4`、Dart `>=3.10.3`；`pubspec.yaml` 里的 3.27 只是代码自身的下限。
 - 主要平台 Android / iOS，次要平台 Windows / macOS / Linux。**iOS 尚未在真机验证。**
 - 代码注释与标识符用英文；用户可见文案走 `lib/l10n/`。
 
@@ -52,7 +52,8 @@
 - **MUST NOT**：记录书籍内容、笔记、搜索词或文件路径；异常可能带路径，只记录其类型。
 
 #### 2.2.5 公共契约
-- 改动 `ReaderEngine` / `ReadingPosition` / `ChapterLocator` / `DatabaseService` 的公共签名，**MUST** 先说明影响，并更新 `READER_ARCHITECTURE.md`。
+- 改动 `ReaderEngine` / `ReadingPosition` / `ChapterLocator` 的公共签名，**MUST** 按 §3.5 先得到同意，并更新 `READER_ARCHITECTURE.md`。
+- 改动 `DatabaseService` 的公共签名，**MUST** 先说明影响，并更新 `ARCHITECTURE.md`；涉及表结构时同样适用 §3.5。
 - 引擎的新能力 **MUST** 做成可选的 Capability 接口，不扩大 `ReaderEngine` 核心契约。
 
 ### 2.3 状态管理（`flutter_riverpod` + `get_it`）
@@ -252,5 +253,5 @@ Platform      sqflite、path_provider、pdfx 等
 ### 5.4 测试与提交
 
 - 修改 `reader_engine/**`、`controllers/**` 或 `database_service.dart` 时，**MUST** 更新或新增对应测试。
-- **MUST NOT** 为了通过测试而放宽断言。
+- **MUST NOT** 为了通过测试而放宽断言。按 §4 换新页面时，把旧样式数值改成新数值不算放宽，但要在 PR 中说明。
 - 提交信息用 Conventional Commits，标题 ≤ 50 字符，正文说明原因。
