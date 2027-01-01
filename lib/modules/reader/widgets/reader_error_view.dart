@@ -128,8 +128,9 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
         }
       }
     } catch (e) {
+      debugPrint('Opening the email app failed: ${e.runtimeType}');
       if (mounted) {
-        SnackBarUtils.show(context, loc.failedToOpenEmail(e.toString()),
+        SnackBarUtils.show(context, loc.failedToOpenEmail,
             tone: NyanSnackTone.error);
       }
     }

@@ -394,6 +394,40 @@ void main() {
     expectPage(engine, 20);
   });
 
+  testWidgets('PDF page turns jump while the system disables animations',
+      (tester) async {
+    final engine = await mount(tester);
+    engine.setConfig(const ReaderConfig(
+        backgroundColor: Colors.white,
+        textColor: Colors.black,
+        fontSize: 18,
+        lineHeight: 1.5,
+        pageTurnMode: PageTurnMode.swipe));
+    opened.complete({'id': 'reduce-motion', 'pagesCount': 25});
+    await settleNativeWork(tester);
+    final controller =
+        tester.widget<PageView>(find.byType(PageView)).controller!;
+    final start = controller.page!;
+
+    unawaited(engine.nextPage());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(controller.page, isNot(closeTo(start, .001)));
+    expect(controller.page, isNot(closeTo(start + 1, .001)));
+    await settleNativeWork(tester);
+    expect(controller.page, closeTo(start + 1, .001));
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    unawaited(engine.nextPage());
+    expect(controller.page, closeTo(start + 2, .001));
+    unawaited(engine.previousPage());
+    expect(controller.page, closeTo(start + 1, .001));
+    await settleNativeWork(tester);
+  });
+
   testWidgets('PDF open failure rejects pending restore and shows error',
       (tester) async {
     final engine = await mount(tester);

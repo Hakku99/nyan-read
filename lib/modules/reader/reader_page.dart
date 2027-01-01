@@ -181,7 +181,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       final isPrivate = row['is_private'] == 1;
       if (isPrivate != _isPrivateBook) setState(() => _isPrivateBook = isPrivate);
     }).catchError((Object e) {
-      debugPrint('Reader: could not resolve book privacy: $e');
+      debugPrint('Reader: could not resolve book privacy: ${e.runtimeType}');
     }));
     final brightnessRepository = BrightnessRepository(readerPreferencesService);
     final brightnessOrchestrator = BrightnessOrchestrator(
@@ -1386,7 +1386,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
       await _brightnessController.shutdown();
     } catch (e) {
       // Still leave the page: a failed flush must not trap the reader open.
-      debugPrint('Reader exit save failed: $e');
+      debugPrint('Reader exit save failed: ${e.runtimeType}');
     }
     if (context.mounted) Navigator.of(context).pop();
   }
@@ -1584,11 +1584,11 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
             colorCode: colorCode,
           );
         } catch (e) {
-          debugPrint('[ReaderPage] Failed to save note: $e');
+          debugPrint('[ReaderPage] Failed to save note: ${e.runtimeType}');
           if (!mounted || !context.mounted) return;
           SnackBarUtils.show(
             context,
-            AppLocalizations.of(context)!.failedToSaveNote(e.toString()),
+            AppLocalizations.of(context)!.failedToSaveNote,
             tone: NyanSnackTone.error,
           );
         }
@@ -1602,7 +1602,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           if (!mounted || !context.mounted) return;
           SnackBarUtils.show(
             context,
-            AppLocalizations.of(context)!.failedToDeleteHighlight(e.toString()),
+            AppLocalizations.of(context)!.failedToDeleteHighlight,
             tone: NyanSnackTone.error,
           );
         }

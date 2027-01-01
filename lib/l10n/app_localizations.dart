@@ -792,8 +792,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToOpenEmail.
   ///
   /// In en, this message translates to:
-  /// **'Failed to open email: {error}'**
-  String failedToOpenEmail(String error);
+  /// **'The email app could not be opened.'**
+  String get failedToOpenEmail;
 
   /// No description provided for @addNote.
   ///
@@ -1878,8 +1878,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToDeleteBookmark.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete bookmark: {error}'**
-  String failedToDeleteBookmark(String error);
+  /// **'The bookmark could not be deleted. Please try again.'**
+  String get failedToDeleteBookmark;
 
   /// No description provided for @notesAndHighlightsTitle.
   ///
@@ -1920,8 +1920,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToSaveNote.
   ///
   /// In en, this message translates to:
-  /// **'Failed to save note: {error}'**
-  String failedToSaveNote(String error);
+  /// **'The note could not be saved. Please try again.'**
+  String get failedToSaveNote;
 
   /// No description provided for @longPressToCreateHighlight.
   ///
@@ -2250,8 +2250,8 @@ abstract class AppLocalizations {
   /// No description provided for @exportFailed.
   ///
   /// In en, this message translates to:
-  /// **'Export failed: {error}'**
-  String exportFailed(String error);
+  /// **'Export failed. Please try again.'**
+  String get exportFailed;
 
   /// No description provided for @searchHint.
   ///
@@ -2310,8 +2310,8 @@ abstract class AppLocalizations {
   /// No description provided for @undoFailed.
   ///
   /// In en, this message translates to:
-  /// **'Undo failed: {error}'**
-  String undoFailed(String error);
+  /// **'Undo failed. Please try again.'**
+  String get undoFailed;
 
   /// No description provided for @errorMovingBooks.
   ///
@@ -2370,8 +2370,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToDeleteHighlight.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete highlight: {error}'**
-  String failedToDeleteHighlight(String error);
+  /// **'The highlight could not be deleted. Please try again.'**
+  String get failedToDeleteHighlight;
 
   /// No description provided for @keepScreenOn.
   ///
@@ -2936,6 +2936,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bookmark removed'**
   String get bookmarkRemoved;
+
+  /// No description provided for @highlightsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight deleted} other{{count} highlights deleted}}'**
+  String highlightsRemoved(int count);
+
+  /// No description provided for @bookmarksRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bookmark removed} other{{count} bookmarks removed}}'**
+  String bookmarksRemoved(int count);
 
   /// No description provided for @bookmarkFailed.
   ///

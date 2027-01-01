@@ -16,6 +16,7 @@ import '../reader/widgets/highlight_note_dialog.dart';
 import 'annotations_load_error.dart';
 import 'book_annotations_provider.dart';
 import 'notes_export.dart';
+import 'undoable_removal.dart';
 
 /// Page to view all highlights and notes for a book
 class NotesListPage extends ConsumerStatefulWidget {
@@ -38,7 +39,8 @@ class NotesListPage extends ConsumerStatefulWidget {
   ConsumerState<NotesListPage> createState() => _NotesListPageState();
 }
 
-class _NotesListPageState extends ConsumerState<NotesListPage> {
+class _NotesListPageState extends ConsumerState<NotesListPage>
+    with UndoableRemoval<Highlight, NotesListPage> {
   List<Highlight> _highlights = [];
   bool _isLoading = true;
   bool _loadFailed = false;
@@ -88,7 +90,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('[NotesListPage] Failed to load highlights: $e');
+      debugPrint('[NotesListPage] Failed to load highlights: ${e.runtimeType}');
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -98,34 +100,25 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
     }
   }
 
-  Future<void> _deleteHighlight(Highlight highlight) async {
-    final index = _highlights.indexWhere((item) => item.id == highlight.id);
-    if (index == -1) {
-      return;
-    }
+  @override
+  List<Highlight> get removableItems => _highlights;
 
-    final removedItem = _highlights[index];
-    setState(() {
-      _highlights.removeAt(index);
-    });
+  @override
+  String idOf(Highlight item) => item.id;
 
-    try {
-      await ref.read(bookAnnotationsRpProvider).deleteHighlight(highlight.id);
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
+  @override
+  Future<void> deleteItem(Highlight item) =>
+      ref.read(bookAnnotationsRpProvider).deleteHighlight(item.id);
 
-      setState(() {
-        _highlights.insert(index, removedItem);
-      });
-      SnackBarUtils.show(
-        context,
-        _loc.failedToDeleteHighlight(e.toString()),
-        tone: NyanSnackTone.error,
-      );
-    }
-  }
+  @override
+  Future<void> restoreItem(Highlight item) =>
+      ref.read(bookAnnotationsRpProvider).restoreHighlight(item);
+
+  @override
+  String removedMessage(int count) => _loc.highlightsRemoved(count);
+
+  @override
+  String get deleteFailedMessage => _loc.failedToDeleteHighlight;
 
   Future<void> _editNote(Highlight highlight) async {
     await showHighlightNoteDialog(
@@ -141,11 +134,11 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
                 colorCode: colorCode,
               );
         } catch (e) {
-          debugPrint('[NotesListPage] Failed to save note: $e');
+          debugPrint('[NotesListPage] Failed to save note: ${e.runtimeType}');
           if (mounted) {
             SnackBarUtils.show(
               context,
-              _loc.failedToSaveNote(e.toString()),
+              _loc.failedToSaveNote,
               tone: NyanSnackTone.error,
             );
           }
@@ -153,7 +146,8 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
         }
         if (mounted) await _loadHighlights();
       },
-      onDelete: () => _deleteHighlight(highlight),
+      // The dialog has asked already.
+      onDelete: () => removeItem(highlight, undoable: false),
     );
   }
 
@@ -206,7 +200,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
     } catch (e) {
       debugPrint('[NotesListPage] Export failed: ${e.runtimeType}');
       if (!mounted) return;
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+      SnackBarUtils.show(context, loc.exportFailed,
           tone: NyanSnackTone.error);
     }
   }
@@ -217,73 +211,76 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
     final theme = Theme.of(context);
     final nyanTheme = context.nyanTheme;
 
-    return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                nyanTheme.primary.withValues(
-                  alpha: theme.brightness == Brightness.dark ? 0.08 : 0.05,
+    return PopScope<Object?>(
+      onPopInvokedWithResult: onPagePopped,
+      child: Scaffold(
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.alphaBlend(
+                  nyanTheme.primary.withValues(
+                    alpha: theme.brightness == Brightness.dark ? 0.08 : 0.05,
+                  ),
+                  nyanTheme.background,
                 ),
                 nyanTheme.background,
-              ),
-              nyanTheme.background,
-              nyanTheme.background,
-            ],
-            stops: const [0, 0.24, 1],
+                nyanTheme.background,
+              ],
+              stops: const [0, 0.24, 1],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              NyanPageHeader(
-                // Count-less title while the read has failed: "(0)" would say
-                // the notes are gone, which the error state must not imply.
-                title: _loadFailed
-                    ? loc.highlightsAndNotes
-                    : loc.notesAndHighlightsTitle(_highlights.length),
-                subtitle: _loc.notesBookSubtitle(widget.bookTitle),
-                titleStyle: theme.textTheme.titleLarge?.copyWith(
-                  fontSize: NyanTypography.section,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.15,
-                ),
-                subtitleStyle: theme.textTheme.bodySmall?.copyWith(
-                  fontSize: 13,
-                  height: 1.35,
-                  color: nyanTheme.textMuted,
-                ),
-                padding: const EdgeInsets.fromLTRB(
-                  NyanSpacing.space12,
-                  NyanSpacing.space16,
-                  NyanSpacing.space12,
-                  NyanSpacing.space12,
-                ),
-                leading: SizedBox(
-                  width: NyanSpacing.minTapTarget,
-                  height: NyanSpacing.minTapTarget,
-                  child: IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(NyanIcons.back),
-                    tooltip:
-                        MaterialLocalizations.of(context).backButtonTooltip,
-                    padding: EdgeInsets.zero,
+          child: SafeArea(
+            child: Column(
+              children: [
+                NyanPageHeader(
+                  // Count-less title while the read has failed: "(0)" would say
+                  // the notes are gone, which the error state must not imply.
+                  title: _loadFailed
+                      ? loc.highlightsAndNotes
+                      : loc.notesAndHighlightsTitle(_highlights.length),
+                  subtitle: _loc.notesBookSubtitle(widget.bookTitle),
+                  titleStyle: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: NyanTypography.section,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.15,
                   ),
-                ),
-                actions: [
-                  if (_highlights.isNotEmpty)
-                    IconButton(
-                      onPressed: _export,
-                      icon: const Icon(NyanIcons.exportData),
-                      tooltip: loc.exportNotes,
+                  subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 13,
+                    height: 1.35,
+                    color: nyanTheme.textMuted,
+                  ),
+                  padding: const EdgeInsets.fromLTRB(
+                    NyanSpacing.space12,
+                    NyanSpacing.space16,
+                    NyanSpacing.space12,
+                    NyanSpacing.space12,
+                  ),
+                  leading: SizedBox(
+                    width: NyanSpacing.minTapTarget,
+                    height: NyanSpacing.minTapTarget,
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(NyanIcons.back),
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
+                      padding: EdgeInsets.zero,
                     ),
-                ],
-              ),
-              Expanded(child: _buildBody()),
-            ],
+                  ),
+                  actions: [
+                    if (_highlights.isNotEmpty)
+                      IconButton(
+                        onPressed: _export,
+                        icon: const Icon(NyanIcons.exportData),
+                        tooltip: loc.exportNotes,
+                      ),
+                  ],
+                ),
+                Expanded(child: _buildBody()),
+              ],
+            ),
           ),
         ),
       ),
@@ -625,7 +622,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
       resizeDuration: const Duration(milliseconds: 180),
       background: _buildDeleteRevealBackground(),
       secondaryBackground: _buildDeleteRevealBackground(),
-      onDismissed: (_) => _deleteHighlight(highlight),
+      onDismissed: (_) => removeItem(highlight),
       child: NyanHighlightCard(
         label: _loc.highlightName(index + 1),
         excerpt: excerpt,

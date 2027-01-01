@@ -183,7 +183,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
         await _setPdfOpenError(reader.documentError!);
         return;
       }
-      debugPrint('Book failed to open (${book.format}): $e\n$stack');
+      debugPrint('Book failed to open (${book.format}): ${e.runtimeType}\n$stack');
       ReaderErrorType type = ReaderErrorType.unknown;
       final errorStr = e.toString().toLowerCase();
 

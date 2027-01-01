@@ -329,10 +329,11 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     try {
       await _vm.undoLastDelete();
     } catch (e) {
+      debugPrint('Undoing a book delete failed: ${e.runtimeType}');
       if (!context.mounted) return;
       SnackBarUtils.show(
         context,
-        AppLocalizations.of(context)!.undoFailed(e.toString()),
+        AppLocalizations.of(context)!.undoFailed,
         tone: NyanSnackTone.error,
       );
     }

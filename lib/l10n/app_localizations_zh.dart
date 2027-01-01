@@ -357,9 +357,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotLaunchEmail => '无法启动邮件客户端';
 
   @override
-  String failedToOpenEmail(String error) {
-    return '打开邮件失败: $error';
-  }
+  String get failedToOpenEmail => '无法打开邮件应用';
 
   @override
   String get addNote => '添加笔记';
@@ -957,9 +955,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return '删除书签失败：$error';
-  }
+  String get failedToDeleteBookmark => '删除书签失败，请重试';
 
   @override
   String notesAndHighlightsTitle(int count) {
@@ -984,9 +980,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToLoadHint => '读取本地数据失败，请重试。';
 
   @override
-  String failedToSaveNote(String error) {
-    return '保存笔记失败：$error';
-  }
+  String get failedToSaveNote => '保存笔记失败，请重试';
 
   @override
   String get longPressToCreateHighlight => '长按文本创建高亮';
@@ -1179,9 +1173,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportSaved => '导出已保存到设备';
 
   @override
-  String exportFailed(String error) {
-    return '导出失败：$error';
-  }
+  String get exportFailed => '导出失败，请重试';
 
   @override
   String get searchHint => '搜索书名或作者';
@@ -1225,9 +1217,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String undoFailed(String error) {
-    return '撤销失败：$error';
-  }
+  String get undoFailed => '撤销失败，请重试';
 
   @override
   String errorMovingBooks(String error) {
@@ -1261,9 +1251,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noteTagLabel => '批注';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return '删除高亮失败：$error';
-  }
+  String get failedToDeleteHighlight => '删除高亮失败，请重试';
 
   @override
   String get keepScreenOn => '屏幕常亮';
@@ -1563,6 +1551,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bookmarkRemoved => '已移除书签';
+
+  @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 条高亮',
+      one: '已删除高亮',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 个书签',
+      one: '已移除书签',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get bookmarkFailed => '书签操作失败，请重试';
@@ -1969,9 +1979,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get couldNotLaunchEmail => '無法啟動郵件應用程式';
 
   @override
-  String failedToOpenEmail(String error) {
-    return '開啟郵件失敗: $error';
-  }
+  String get failedToOpenEmail => '無法開啟郵件應用程式';
 
   @override
   String get addNote => '新增筆記';
@@ -2569,9 +2577,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return '刪除書籤失敗：$error';
-  }
+  String get failedToDeleteBookmark => '刪除書籤失敗，請重試';
 
   @override
   String notesAndHighlightsTitle(int count) {
@@ -2596,9 +2602,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get failedToLoadHint => '讀取本機資料失敗，請重試。';
 
   @override
-  String failedToSaveNote(String error) {
-    return '儲存筆記失敗：$error';
-  }
+  String get failedToSaveNote => '儲存筆記失敗，請重試';
 
   @override
   String get longPressToCreateHighlight => '長按文字建立劃線';
@@ -2791,9 +2795,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exportSaved => '匯出已儲存到裝置';
 
   @override
-  String exportFailed(String error) {
-    return '匯出失敗：$error';
-  }
+  String get exportFailed => '匯出失敗，請重試';
 
   @override
   String get searchHint => '搜尋書名或作者';
@@ -2837,9 +2839,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String undoFailed(String error) {
-    return '復原失敗：$error';
-  }
+  String get undoFailed => '復原失敗，請重試';
 
   @override
   String errorMovingBooks(String error) {
@@ -2873,9 +2873,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get noteTagLabel => '註記';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return '刪除劃線失敗：$error';
-  }
+  String get failedToDeleteHighlight => '刪除劃線失敗，請重試';
 
   @override
   String get keepScreenOn => '螢幕保持開啟';
@@ -3175,6 +3173,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bookmarkRemoved => '已移除書籤';
+
+  @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已刪除 $count 條劃線',
+      one: '已刪除劃線',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 個書籤',
+      one: '已移除書籤',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get bookmarkFailed => '書籤操作失敗，請重試';

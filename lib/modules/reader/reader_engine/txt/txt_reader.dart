@@ -1341,7 +1341,9 @@ class TxtReaderEngine
       if (scroll.isScrollingNotifier.value) scroll.jumpTo(scroll.pixels);
       return;
     }
-    if (_config.pageTurnMode == PageTurnMode.tap) {
+    // Scroll positions keep animating under "reduce motion" on their own.
+    if (_config.pageTurnMode == PageTurnMode.tap ||
+        WidgetsBinding.instance.disableAnimations) {
       scroll.jumpTo(target);
     } else {
       await scroll.animateTo(target,
@@ -1564,7 +1566,7 @@ class TxtReaderEngine
       _estimatedPaginationKey = paginationKey;
       _pageInfoNotifier.value++;
     } catch (e) {
-      debugPrint('Pagination error: $e');
+      debugPrint('Pagination error: ${e.runtimeType}');
     } finally {
       _inFlightPaginationKeys.remove(paginationKey);
     }
