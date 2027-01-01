@@ -48,9 +48,19 @@ class _ReaderSystemBarsState extends State<ReaderSystemBars> {
   Size? _size;
   bool _hidden = false;
 
+  /// Who hid the bars last. A book opened from another app lies over the one
+  /// being read, which must not bring them back after the new one hid them.
+  static _ReaderSystemBarsState? _owner;
+
   @override
   void initState() {
     super.initState();
+    // With the bars already hidden their room cannot be measured, and the same
+    // book would be laid out differently from when it is opened on its own.
+    if (_owner case final below?) {
+      _body.addAll(below._body);
+      _settled.addAll(below._settled);
+    }
     _apply(widget.hidden);
   }
 
@@ -70,6 +80,8 @@ class _ReaderSystemBarsState extends State<ReaderSystemBars> {
     if (hidden == _hidden) return;
     _hidden = hidden;
     if (_size != null) _settled.add(_size!);
+    if (!hidden && _owner != this) return;
+    _owner = hidden ? this : null;
     // Fire-and-forget: cosmetic, and there is nothing to do if it fails.
     unawaited(SystemChrome.setEnabledSystemUIMode(
         hidden ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge));
