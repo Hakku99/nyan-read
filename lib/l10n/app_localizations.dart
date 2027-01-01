@@ -537,18 +537,6 @@ abstract class AppLocalizations {
   /// **'Book Details'**
   String get bookDetails;
 
-  /// No description provided for @bookDetailsOverviewSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get bookDetailsOverviewSection;
-
-  /// No description provided for @bookDetailsSourceSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Source'**
-  String get bookDetailsSourceSection;
-
   /// No description provided for @originalPath.
   ///
   /// In en, this message translates to:
@@ -584,24 +572,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Format'**
   String get format;
-
-  /// No description provided for @bookFormatEpub.
-  ///
-  /// In en, this message translates to:
-  /// **'EPUB'**
-  String get bookFormatEpub;
-
-  /// No description provided for @bookFormatTxt.
-  ///
-  /// In en, this message translates to:
-  /// **'TXT'**
-  String get bookFormatTxt;
-
-  /// No description provided for @bookFormatPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'PDF'**
-  String get bookFormatPdf;
 
   /// No description provided for @privacy.
   ///
@@ -656,12 +626,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported file'**
   String get bookDetailsSourceSummaryImported;
-
-  /// No description provided for @bookDetailsFullTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Title'**
-  String get bookDetailsFullTitle;
 
   /// No description provided for @fileLocation.
   ///

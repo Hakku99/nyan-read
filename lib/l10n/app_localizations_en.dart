@@ -237,12 +237,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookDetails => 'Book Details';
 
   @override
-  String get bookDetailsOverviewSection => 'Overview';
-
-  @override
-  String get bookDetailsSourceSection => 'Source';
-
-  @override
   String get originalPath => 'Original Path';
 
   @override
@@ -259,15 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get format => 'Format';
-
-  @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
 
   @override
   String get privacy => 'Privacy';
@@ -295,9 +280,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookDetailsSourceSummaryImported => 'Imported file';
-
-  @override
-  String get bookDetailsFullTitle => 'Full Title';
 
   @override
   String get fileLocation => 'File Location';
