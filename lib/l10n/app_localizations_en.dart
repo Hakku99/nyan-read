@@ -365,9 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLaunchEmail => 'Could not launch email client';
 
   @override
-  String failedToOpenEmail(String error) {
-    return 'Failed to open email: $error';
-  }
+  String get failedToOpenEmail => 'The email app could not be opened.';
 
   @override
   String get addNote => 'Add Note';
@@ -1013,9 +1011,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return 'Failed to delete bookmark: $error';
-  }
+  String get failedToDeleteBookmark =>
+      'The bookmark could not be deleted. Please try again.';
 
   @override
   String notesAndHighlightsTitle(int count) {
@@ -1047,9 +1044,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reading from storage failed. Please try again.';
 
   @override
-  String failedToSaveNote(String error) {
-    return 'Failed to save note: $error';
-  }
+  String get failedToSaveNote =>
+      'The note could not be saved. Please try again.';
 
   @override
   String get longPressToCreateHighlight =>
@@ -1264,9 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSaved => 'Export saved to device';
 
   @override
-  String exportFailed(String error) {
-    return 'Export failed: $error';
-  }
+  String get exportFailed => 'Export failed. Please try again.';
 
   @override
   String get searchHint => 'Search title or author';
@@ -1317,9 +1311,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String undoFailed(String error) {
-    return 'Undo failed: $error';
-  }
+  String get undoFailed => 'Undo failed. Please try again.';
 
   @override
   String errorMovingBooks(String error) {
@@ -1356,9 +1348,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteTagLabel => 'Note';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return 'Failed to delete highlight: $error';
-  }
+  String get failedToDeleteHighlight =>
+      'The highlight could not be deleted. Please try again.';
 
   @override
   String get keepScreenOn => 'Keep Screen On';

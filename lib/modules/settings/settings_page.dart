@@ -71,9 +71,9 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
         await ref.read(privacyLockServiceRpProvider).hasPassword() &&
         await backupService.hasPrivateBooks();
   } catch (e) {
-    debugPrint('Export privacy gate check failed: $e');
+    debugPrint('Export privacy gate check failed: ${e.runtimeType}');
     if (context.mounted) {
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()), tone: NyanSnackTone.error);
+      SnackBarUtils.show(context, loc.exportFailed, tone: NyanSnackTone.error);
     }
     return;
   }
@@ -104,9 +104,10 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
       subtitle: loc.exportDataSheetSubtitle,
     );
   } catch (e) {
+    debugPrint('Data export failed: ${e.runtimeType}');
     if (context.mounted) {
       _closeDialog(context);
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+      SnackBarUtils.show(context, loc.exportFailed,
           tone: NyanSnackTone.error);
     }
   }
@@ -130,7 +131,7 @@ Future<void> _handleExportLog(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     debugPrint('Log export failed: ${e.runtimeType}');
     if (!context.mounted) return;
-    SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+    SnackBarUtils.show(context, loc.exportFailed,
         tone: NyanSnackTone.error);
   }
 }

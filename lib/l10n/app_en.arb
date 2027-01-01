@@ -122,14 +122,7 @@
   "showTechnicalDetails": "Show technical details",
   "hideTechnicalDetails": "Hide technical details",
   "couldNotLaunchEmail": "Could not launch email client",
-  "failedToOpenEmail": "Failed to open email: {error}",
-  "@failedToOpenEmail": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToOpenEmail": "The email app could not be opened.",
   "addNote": "Add Note",
   "editNote": "Edit Note",
   "addNoteHint": "Add a note...",
@@ -483,14 +476,7 @@
       }
     }
   },
-  "failedToDeleteBookmark": "Failed to delete bookmark: {error}",
-  "@failedToDeleteBookmark": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToDeleteBookmark": "The bookmark could not be deleted. Please try again.",
   "notesAndHighlightsTitle": "Notes & Highlights ({count})",
   "@notesAndHighlightsTitle": {
     "placeholders": {
@@ -511,14 +497,7 @@
   "failedToLoadBookmarks": "Couldn't load bookmarks",
   "failedToLoadHighlights": "Couldn't load highlights",
   "failedToLoadHint": "Reading from storage failed. Please try again.",
-  "failedToSaveNote": "Failed to save note: {error}",
-  "@failedToSaveNote": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToSaveNote": "The note could not be saved. Please try again.",
   "longPressToCreateHighlight": "Long-press on text to create highlights",
   "highlightName": "Highlight #{index}",
   "@highlightName": {
@@ -650,14 +629,7 @@
     }
   },
   "exportSaved": "Export saved to device",
-  "exportFailed": "Export failed: {error}",
-  "@exportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "exportFailed": "Export failed. Please try again.",
   "searchHint": "Search title or author",
   "searchRecent": "Recent",
   "searchPrivateNotSaved": "Searches in the private shelf are not saved.",
@@ -698,14 +670,7 @@
       }
     }
   },
-  "undoFailed": "Undo failed: {error}",
-  "@undoFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "undoFailed": "Undo failed. Please try again.",
   "errorMovingBooks": "Error moving books: {error}",
   "@errorMovingBooks": {
     "placeholders": {
@@ -729,14 +694,7 @@
   "notesEmptyDescription": "Lines worth returning to will gather here.",
   "notesEmptyHint": "Long-press while reading to save a highlight or note.",
   "noteTagLabel": "Note",
-  "failedToDeleteHighlight": "Failed to delete highlight: {error}",
-  "@failedToDeleteHighlight": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToDeleteHighlight": "The highlight could not be deleted. Please try again.",
   "keepScreenOn": "Keep Screen On",
   "keepScreenOnSubtitle": "While reading; sleeps after 10 minutes without a touch",
   "openDocumentFailed": "Couldn't open this file",

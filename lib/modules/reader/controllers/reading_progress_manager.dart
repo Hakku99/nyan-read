@@ -122,7 +122,7 @@ class ReadingProgressManager {
         }
       }
     } catch (e) {
-      debugPrint('Error restoring position: $e');
+      debugPrint('Error restoring position: ${e.runtimeType}');
     } finally {
       // Also on failure: a broken restore must not block saving forever.
       _restoreResolved = true;
@@ -193,7 +193,7 @@ class ReadingProgressManager {
       snapshotPosition = engine.getCurrentPosition();
       snapshotProgress = engine.getProgress() ?? snapshotProgress;
     } catch (e) {
-      debugPrint('scheduleDisposeFallbackSave: engine snapshot failed: $e');
+      debugPrint('scheduleDisposeFallbackSave: engine snapshot failed: ${e.runtimeType}');
       return;
     }
     if (snapshotPosition == null) return;
@@ -212,7 +212,7 @@ class ReadingProgressManager {
           progress: capturedProgress,
         );
       } catch (e) {
-        debugPrint('Fallback dispose save failed: $e');
+        debugPrint('Fallback dispose save failed: ${e.runtimeType}');
       }
     }());
   }
@@ -233,7 +233,7 @@ class ReadingProgressManager {
         );
       }
     } catch (e) {
-      debugPrint('Error saving position: $e');
+      debugPrint('Error saving position: ${e.runtimeType}');
     }
   }
 

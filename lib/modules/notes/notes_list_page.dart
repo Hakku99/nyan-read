@@ -88,7 +88,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('[NotesListPage] Failed to load highlights: $e');
+      debugPrint('[NotesListPage] Failed to load highlights: ${e.runtimeType}');
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -121,7 +121,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
       });
       SnackBarUtils.show(
         context,
-        _loc.failedToDeleteHighlight(e.toString()),
+        _loc.failedToDeleteHighlight,
         tone: NyanSnackTone.error,
       );
     }
@@ -141,11 +141,11 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
                 colorCode: colorCode,
               );
         } catch (e) {
-          debugPrint('[NotesListPage] Failed to save note: $e');
+          debugPrint('[NotesListPage] Failed to save note: ${e.runtimeType}');
           if (mounted) {
             SnackBarUtils.show(
               context,
-              _loc.failedToSaveNote(e.toString()),
+              _loc.failedToSaveNote,
               tone: NyanSnackTone.error,
             );
           }
@@ -206,7 +206,7 @@ class _NotesListPageState extends ConsumerState<NotesListPage> {
     } catch (e) {
       debugPrint('[NotesListPage] Export failed: ${e.runtimeType}');
       if (!mounted) return;
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+      SnackBarUtils.show(context, loc.exportFailed,
           tone: NyanSnackTone.error);
     }
   }

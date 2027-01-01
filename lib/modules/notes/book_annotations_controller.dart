@@ -143,7 +143,7 @@ int _dayKey(Object? createdAt) {
     if (major == null) return null;
     return (major: major, minor: position.textOffset ?? 0);
   } catch (e) {
-    debugPrint('[BookAnnotationsController] Unparseable bookmark position: $e');
+    debugPrint('[BookAnnotationsController] Unparseable bookmark position: ${e.runtimeType}');
     return null;
   }
 }

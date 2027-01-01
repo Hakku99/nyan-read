@@ -65,7 +65,7 @@ Future<void> _run(BuildContext context, Future<void> Function() action) async {
     debugPrint('Export failed (${e.runtimeType})');
     if (!context.mounted) return;
     SnackBarUtils.show(
-        context, AppLocalizations.of(context)!.exportFailed(e.toString()),
+        context, AppLocalizations.of(context)!.exportFailed,
         tone: NyanSnackTone.error);
   }
 }

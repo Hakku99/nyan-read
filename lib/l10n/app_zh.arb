@@ -122,14 +122,7 @@
   "showTechnicalDetails": "显示技术细节",
   "hideTechnicalDetails": "隐藏技术细节",
   "couldNotLaunchEmail": "无法启动邮件客户端",
-  "failedToOpenEmail": "打开邮件失败: {error}",
-  "@failedToOpenEmail": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToOpenEmail": "无法打开邮件应用",
   "addNote": "添加笔记",
   "editNote": "编辑笔记",
   "addNoteHint": "写点什么…",
@@ -459,14 +452,7 @@
       }
     }
   },
-  "failedToDeleteBookmark": "删除书签失败：{error}",
-  "@failedToDeleteBookmark": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToDeleteBookmark": "删除书签失败，请重试",
   "notesAndHighlightsTitle": "笔记与高亮 ({count})",
   "@notesAndHighlightsTitle": {
     "placeholders": {
@@ -487,14 +473,7 @@
   "failedToLoadBookmarks": "无法加载书签",
   "failedToLoadHighlights": "无法加载高亮",
   "failedToLoadHint": "读取本地数据失败，请重试。",
-  "failedToSaveNote": "保存笔记失败：{error}",
-  "@failedToSaveNote": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToSaveNote": "保存笔记失败，请重试",
   "longPressToCreateHighlight": "长按文本创建高亮",
   "highlightName": "高亮 #{index}",
   "@highlightName": {
@@ -626,14 +605,7 @@
     }
   },
   "exportSaved": "导出已保存到设备",
-  "exportFailed": "导出失败：{error}",
-  "@exportFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "exportFailed": "导出失败，请重试",
   "searchHint": "搜索书名或作者",
   "searchRecent": "最近",
   "searchPrivateNotSaved": "私密书架中的搜索不会被保存。",
@@ -674,14 +646,7 @@
       }
     }
   },
-  "undoFailed": "撤销失败：{error}",
-  "@undoFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "undoFailed": "撤销失败，请重试",
   "errorMovingBooks": "移动书籍失败：{error}",
   "@errorMovingBooks": {
     "placeholders": {
@@ -705,14 +670,7 @@
   "notesEmptyDescription": "想回看的句子与批注，会收在这里。",
   "notesEmptyHint": "阅读时长按文字即可创建高亮",
   "noteTagLabel": "批注",
-  "failedToDeleteHighlight": "删除高亮失败：{error}",
-  "@failedToDeleteHighlight": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "failedToDeleteHighlight": "删除高亮失败，请重试",
   "keepScreenOn": "屏幕常亮",
   "keepScreenOnSubtitle": "阅读时保持亮屏，10 分钟无操作后恢复自动息屏",
   "openDocumentFailed": "无法打开这个文件",

@@ -74,7 +74,7 @@ class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
         _isLoading = false;
       });
     } catch (e) {
-      debugPrint('[BookmarkListPage] Failed to load bookmarks: $e');
+      debugPrint('[BookmarkListPage] Failed to load bookmarks: ${e.runtimeType}');
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -106,7 +106,7 @@ class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
       setState(() {
         _bookmarks.insert(index, removedItem);
       });
-      SnackBarUtils.show(context, loc.failedToDeleteBookmark(e.toString()));
+      SnackBarUtils.show(context, loc.failedToDeleteBookmark);
     }
   }
 

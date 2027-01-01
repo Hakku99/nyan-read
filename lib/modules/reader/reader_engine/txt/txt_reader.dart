@@ -1564,7 +1564,7 @@ class TxtReaderEngine
       _estimatedPaginationKey = paginationKey;
       _pageInfoNotifier.value++;
     } catch (e) {
-      debugPrint('Pagination error: $e');
+      debugPrint('Pagination error: ${e.runtimeType}');
     } finally {
       _inFlightPaginationKeys.remove(paginationKey);
     }

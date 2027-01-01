@@ -611,7 +611,7 @@ class PdfReaderEngine
 
       return chapters;
     } catch (e) {
-      debugPrint('Error extracting PDF chapters: $e');
+      debugPrint('Error extracting PDF chapters: ${e.runtimeType}');
       return const [];
     }
   }
