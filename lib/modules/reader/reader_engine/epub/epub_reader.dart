@@ -989,7 +989,9 @@ class EpubReaderEngine
         requested.clamp(scroll.minScrollExtent, scroll.maxScrollExtent);
     if ((target - start).abs() < .01) return;
     final serial = ++_navigationSerial;
-    if (_config.pageTurnMode == PageTurnMode.tap) {
+    // Scroll positions keep animating under "reduce motion" on their own.
+    if (_config.pageTurnMode == PageTurnMode.tap ||
+        WidgetsBinding.instance.disableAnimations) {
       scroll.jumpTo(target);
     } else {
       await scroll.animateTo(target,

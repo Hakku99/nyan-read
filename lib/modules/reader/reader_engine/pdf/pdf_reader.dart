@@ -632,7 +632,9 @@ class PdfReaderEngine
       await _stepPendingNavigation(1);
       return;
     }
-    if (_config.pageTurnMode == PageTurnMode.tap) {
+    // Scroll positions keep animating under "reduce motion" on their own.
+    if (_config.pageTurnMode == PageTurnMode.tap ||
+        WidgetsBinding.instance.disableAnimations) {
       final pageCount = _pdfController.pagesCount;
       if (pageCount == null || pageCount == 0) return;
       final target = (_pdfController.page + 1).clamp(1, pageCount);
@@ -652,7 +654,9 @@ class PdfReaderEngine
       await _stepPendingNavigation(-1);
       return;
     }
-    if (_config.pageTurnMode == PageTurnMode.tap) {
+    // Scroll positions keep animating under "reduce motion" on their own.
+    if (_config.pageTurnMode == PageTurnMode.tap ||
+        WidgetsBinding.instance.disableAnimations) {
       final pageCount = _pdfController.pagesCount;
       if (pageCount == null || pageCount == 0) return;
       final target = (_pdfController.page - 1).clamp(1, pageCount);

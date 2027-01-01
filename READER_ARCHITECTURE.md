@@ -373,6 +373,8 @@ Navigation and restore (01A/02, 2026-10-19):
   pixel motion. It does not pass negative alignment to `ItemScrollController`
   or import dependency internals. Adjacent turns avoid the positioned list's
   two-list `scrollTo` transition.
+- While the system disables animations, every engine jumps to the same target in
+  swipe mode too: scroll positions ignore that setting on their own.
 - Restore synchronously establishes an index anchor and applies its saved
   leading-edge pixel offset before the next paint. Pre-attachment targets stay
   in the engine and are applied once metrics become available; the initial
