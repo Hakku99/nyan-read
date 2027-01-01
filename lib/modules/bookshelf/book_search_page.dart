@@ -291,6 +291,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                   itemCount: _results.length,
                   itemBuilder: (_, index) => NyanBookGridCard(
                     book: _results[index],
+                    isSourceMissing: _shelf.isSourceMissing(_results[index]),
+                    missingLabel: loc.fileNotFound,
                     onTap: () => open(_results[index]),
                   ),
                 )
@@ -300,6 +302,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                     itemCount: _results.length,
                     itemBuilder: (_, index) => BookListRow(
                       book: _results[index],
+                      isSourceMissing: _shelf.isSourceMissing(_results[index]),
                       showDivider: index > 0,
                       onTap: () => open(_results[index]),
                     ),
