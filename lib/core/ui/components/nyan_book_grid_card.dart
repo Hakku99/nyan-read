@@ -70,6 +70,7 @@ class NyanBookGridCard extends StatelessWidget {
       selected: isSelectionMode ? isSelected : null,
       label: [
         book.title,
+        book.format.toUpperCase(),
         if (progress > 0) NyanReadingProgress.percent(progress),
         if (isSourceMissing) missingLabel,
       ].join(', '),
@@ -88,6 +89,7 @@ class NyanBookGridCard extends StatelessWidget {
               isSelected: isSelected,
               isSelectionMode: isSelectionMode,
               isSourceMissing: isSourceMissing,
+              showFormat: true,
             ),
             const SizedBox(height: NyanSpacing.space8),
             // Kept free on an unread book, so the titles of a row line up.
@@ -126,12 +128,16 @@ class NyanSelectableCover extends StatelessWidget {
     required this.isSelected,
     required this.isSelectionMode,
     this.isSourceMissing = false,
+    this.showFormat = false,
   });
 
   final Book book;
   final bool isSelected;
   final bool isSelectionMode;
   final bool isSourceMissing;
+
+  /// Puts the file type in the upper corner.
+  final bool showFormat;
 
   static const double _ringGap = 2.5;
   static const double _ringWidth = 2.5;
@@ -143,6 +149,15 @@ class NyanSelectableCover extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         NyanBookCover(book: book),
+        if (showFormat)
+          Positioned(
+            top: 6,
+            right: 6,
+            child: NyanFormatBadge(
+              format: book.format,
+              color: nyan.surface.withValues(alpha: 0.88),
+            ),
+          ),
         if (isSelectionMode && isSelected)
           Positioned.fill(
             left: -_ringGap - _ringWidth,
@@ -152,7 +167,7 @@ class NyanSelectableCover extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
-                    NyanRadius.paperCover + _ringGap + _ringWidth),
+                    NyanRadius.chip + _ringGap + _ringWidth),
                 // Off the cover: no picture can swallow it.
                 border: Border.all(color: nyan.primary, width: _ringWidth),
               ),
@@ -171,8 +186,9 @@ class NyanSelectableCover extends StatelessWidget {
           ),
         if (isSelectionMode)
           Positioned(
-            right: NyanSpacing.space4,
-            bottom: NyanSpacing.space4,
+            // Over the corner of a thumbnail: inside, it would hide the cover.
+            right: showFormat ? NyanSpacing.space4 : -NyanSpacing.space4,
+            bottom: showFormat ? NyanSpacing.space4 : -NyanSpacing.space4,
             child: isSelected
                 ? _CoverBadge(
                     color: nyan.primary,
@@ -183,6 +199,39 @@ class NyanSelectableCover extends StatelessWidget {
                 : _CoverBadge(color: nyan.surface, edge: nyan.textSecondary),
           ),
       ],
+    );
+  }
+}
+
+/// The file type of a book, as a small label. Read out with the book.
+class NyanFormatBadge extends StatelessWidget {
+  const NyanFormatBadge({super.key, required this.format, required this.color});
+
+  final String format;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final nyan = context.nyanTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+          horizontal: 6, vertical: NyanSpacing.space4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(NyanRadius.chip),
+        border: Border.all(
+            color: nyan.divider.withValues(alpha: 0.44), width: 0.5),
+      ),
+      child: Text(
+        format.toUpperCase(),
+        style: TextStyle(
+          fontFamily: NyanTypography.uiFontFamily,
+          fontSize: NyanTypography.formatBadge,
+          fontWeight: FontWeight.w600,
+          height: 1,
+          color: nyan.primaryDeep,
+        ),
+      ),
     );
   }
 }

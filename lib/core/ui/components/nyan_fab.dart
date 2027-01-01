@@ -7,7 +7,7 @@ import '../nyan_theme_context.dart';
 /// Themed [FloatingActionButton] aligned to Nyan tokens.
 ///
 /// Background/foreground use `nyan.fabBackground` / `nyan.fabForeground`;
-/// it is a control, so its corners are [NyanRadius.paperControl];
+/// corner radius is [NyanRadius.dock] (24pt) per the empty-shelf design-system parity pass;
 /// the soft lift comes from [NyanShadows.subtle] applied via an outer
 /// [DecoratedBox] so Material's own elevation shadow is suppressed.
 class NyanFAB extends StatelessWidget {
@@ -28,12 +28,12 @@ class NyanFAB extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+      borderRadius: BorderRadius.circular(NyanRadius.dock),
     );
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+        borderRadius: BorderRadius.circular(NyanRadius.dock),
         boxShadow: NyanShadows.subtle(nyan),
       ),
       child: FloatingActionButton(

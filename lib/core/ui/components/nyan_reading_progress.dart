@@ -28,7 +28,7 @@ class NyanReadingProgress extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value.clamp(0.0, 1.0),
         minHeight: thickness,
-        backgroundColor: nyan.surfaceMuted,
+        backgroundColor: nyan.primary.withValues(alpha: 0.16),
         color: nyan.primary,
       ),
     );

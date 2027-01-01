@@ -12,7 +12,6 @@ import '../../core/theme/nyan_typography.dart';
 import 'widgets/book_list_row.dart';
 import '../../core/ui/components/nyan_book_grid_card.dart';
 import '../../core/ui/components/nyan_empty_state.dart';
-import '../../core/ui/components/nyan_floating.dart';
 import '../../core/ui/components/nyan_search_field.dart';
 import '../../core/ui/components/nyan_square_action_button.dart';
 import '../../core/ui/nyan_icons.dart';
@@ -112,11 +111,9 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
   }
 
   @override
-  Widget build(BuildContext context) => NyanPaperPage(
-        child: PrivateContentScope(
-          isPrivate: widget.isPrivate,
-          child: Builder(builder: _buildPage),
-        ),
+  Widget build(BuildContext context) => PrivateContentScope(
+        isPrivate: widget.isPrivate,
+        child: Builder(builder: _buildPage),
       );
 
   Widget _buildPage(BuildContext context) {
@@ -217,7 +214,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
       for (final term in recents)
         InkWell(
           onTap: () => _fillRecent(term),
-          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+          borderRadius: BorderRadius.circular(NyanRadius.control),
           child: ConstrainedBox(
             constraints:
                 const BoxConstraints(minHeight: NyanSpacing.minTapTarget),

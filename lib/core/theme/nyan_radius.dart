@@ -4,7 +4,6 @@ class NyanRadius {
   // ── AGENTS.md §4.2.2, for pages on the new look ──────────────────────────
   static const double paperControl = 10;
   static const double paperDialog = 20;
-  static const double paperCover = 6;
 
   // ── One Paper concentric family (from innermost to outermost) ────────────
   /// Option chips / pill buttons — nested deepest inside tracks/cards.

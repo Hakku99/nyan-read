@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/models/book.dart';
-import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_book_cover.dart';
 import 'package:nyan_read/core/ui/components/nyan_book_grid_card.dart';
@@ -17,49 +16,34 @@ Book _book({String title = '长夜行舟', double progress = 0}) => Book(
     );
 
 Future<void> _pump(WidgetTester tester, Widget child,
-    {double width = 112, double scale = 1}) =>
+    {double width = 112, ThemeData? theme}) =>
     tester.pumpWidget(MaterialApp(
-      theme: readerThemeData(NyanColors.paperLight),
-      home: MediaQuery(
-        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-        child: Scaffold(
-            body: Center(child: SizedBox(width: width, child: child))),
-      ),
+      theme: theme ?? themePresets[ThemePreset.creamLight]!.themeData,
+      home:
+          Scaffold(body: Center(child: SizedBox(width: width, child: child))),
     ));
 
 void main() {
-  group('paper cover', () {
-    test('a book always has the same spine, and all six are used', () {
-      final used = {
-        for (var i = 0; i < 200; i++) NyanPaperCover.spineFor('signature $i')
-      };
-      expect(used, NyanColors.spines.toSet());
-      // Pinned: another hash would repaint every shelf.
-      expect(NyanColors.spines.indexOf(NyanPaperCover.spineFor('sig')), 5);
-    });
+  group('cover of a book without a picture', () {
+    Color tint(WidgetTester tester) => tester
+        .widgetList<ColoredBox>(find.descendant(
+            of: find.byType(NyanBookCover), matching: find.byType(ColoredBox)))
+        .last
+        .color;
 
-    testWidgets('has the title on it, upright in columns',
-        (tester) async {
-      await _pump(tester, NyanBookCover(book: _book(title: '北境守望者与无名之城')));
-      final right = tester.getRect(find.text('北\n境\n守\n望\n者'));
-      final left = tester.getRect(find.text('与\n无\n名\n之\n城'));
-      expect(left.right, lessThanOrEqualTo(right.left));
-      final cover = tester.getRect(find.byType(NyanBookCover));
-      expect(cover.contains(right.bottomRight), isTrue);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('does not grow its title with the system font',
+    testWidgets('a soft tint with the book glyph, and no writing',
         (tester) async {
       await _pump(tester, NyanBookCover(book: _book()));
-      final before = tester.getSize(find.text('长\n夜\n行\n舟'));
-      await _pump(tester, NyanBookCover(book: _book()), scale: 1.3);
-      expect(tester.getSize(find.text('长\n夜\n行\n舟')), before);
+      expect(find.byIcon(NyanIcons.book), findsOneWidget);
+      expect(find.byType(Text), findsNothing);
     });
 
-    testWidgets('a thumbnail has no writing', (tester) async {
-      await _pump(tester, NyanBookCover(book: _book()), width: 44);
-      expect(find.byType(Text), findsNothing);
+    testWidgets('is plain grey in the dark', (tester) async {
+      await _pump(tester, NyanBookCover(book: _book()),
+          theme: themePresets[ThemePreset.sumiDark]!.themeData);
+      final color = tint(tester);
+      expect(color.r, closeTo(color.g, 0.001));
+      expect(color.g, closeTo(color.b, 0.001));
     });
   });
 
@@ -82,6 +66,14 @@ void main() {
       expect(tester.getTopLeft(find.text('长夜行舟')).dy, y);
     });
 
+    testWidgets('the file type is on the cover', (tester) async {
+      await _pump(tester, card());
+      final badge = tester.getRect(find.text('TXT'));
+      final cover = tester.getRect(find.byType(NyanBookCover));
+      expect(cover.contains(badge.topLeft), isTrue);
+      expect(cover.contains(badge.bottomRight), isTrue);
+    });
+
     testWidgets('multi-select shows a tick, not only a colour',
         (tester) async {
       await _pump(tester, card(selecting: true));
@@ -94,9 +86,9 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, card(progress: 0.42, selecting: true, on: true));
       expect(
-        tester.getSemantics(find.bySemanticsLabel('长夜行舟, 42%')),
+        tester.getSemantics(find.bySemanticsLabel('长夜行舟, TXT, 42%')),
         matchesSemantics(
-          label: '长夜行舟, 42%',
+          label: '长夜行舟, TXT, 42%',
           isButton: true,
           hasSelectedState: true,
           isSelected: true,
@@ -112,7 +104,7 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         await tester.pumpWidget(MaterialApp(
-          theme: readerThemeData(NyanColors.paperDark),
+          theme: themePresets[ThemePreset.sumiDark]!.themeData,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: TextScaler.linear(scale)),

@@ -138,8 +138,7 @@ class NyanEmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: nyan.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(
-            nyan.paper ? NyanRadius.paperControl : NyanRadius.cardNested),
+        borderRadius: BorderRadius.circular(NyanRadius.cardNested),
       ),
       child: Icon(
         iconData,

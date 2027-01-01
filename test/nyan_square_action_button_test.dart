@@ -8,7 +8,7 @@ void main() {
   Future<void> pump(WidgetTester tester,
           {bool isActive = false, VoidCallback? onPressed}) =>
       tester.pumpWidget(MaterialApp(
-        theme: readerThemeData(NyanColors.paperLight),
+        theme: themePresets[ThemePreset.creamLight]!.themeData,
         home: Scaffold(
           body: Center(
             child: NyanSquareActionButton(
@@ -32,7 +32,7 @@ void main() {
     expect(edge(tester), BorderSide.none);
     await pump(tester, isActive: true);
     await tester.pumpAndSettle();
-    expect(edge(tester).color, NyanColors.paperLightPrimary);
+    expect(edge(tester).color, NyanColors.creamPrimaryDeep);
     expect(edge(tester).width, 1.5);
   });
 

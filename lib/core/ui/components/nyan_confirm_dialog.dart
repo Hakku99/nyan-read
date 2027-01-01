@@ -23,11 +23,15 @@ Future<bool?> showNyanConfirmDialog(
   NyanConfirmTone tone = NyanConfirmTone.neutral,
   IconData? icon,
   bool barrierDismissible = true,
+  bool plain = false,
 }) {
   return showDialog<bool>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierColor: NyanOverlayStyle.modalBarrierColor(context),
+    // The old tint is light and would brighten a dark page.
+    barrierColor: plain && context.nyanTheme.brightness == Brightness.dark
+        ? NyanColors.readerScrim
+        : NyanOverlayStyle.modalBarrierColor(context),
     // The route fades it in.
     builder: (_) => NyanFloating(
       builder: (_) => NyanConfirmDialog(
@@ -38,6 +42,7 @@ Future<bool?> showNyanConfirmDialog(
         extraContent: extraContent,
         tone: tone,
         icon: icon,
+        plain: plain,
       ),
     ),
   );
@@ -53,6 +58,7 @@ class NyanConfirmDialog extends StatelessWidget {
     this.extraContent,
     this.tone = NyanConfirmTone.neutral,
     this.icon,
+    this.plain = false,
   });
 
   final String title;
@@ -63,9 +69,13 @@ class NyanConfirmDialog extends StatelessWidget {
   final NyanConfirmTone tone;
   final IconData? icon;
 
+  /// The layout of AGENTS.md §4 on the app's own themes, for the pages that have
+  /// moved over: no badge, and what loses something does not stand out.
+  final bool plain;
+
   @override
   Widget build(BuildContext context) {
-    if (context.nyanTheme.paper) return _buildPaper(context);
+    if (plain || context.nyanTheme.paper) return _buildPaper(context);
     final theme = Theme.of(context);
     final primaryText = context.nyanTheme.textPrimary.withValues(alpha: 0.94);
     final secondaryText =
@@ -189,8 +199,9 @@ class NyanConfirmDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 280),
         padding: const EdgeInsets.all(NyanSpacing.space20),
         decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
+          color: nyan.paper ? nyan.surface : nyan.surfaceRaised,
+          borderRadius: BorderRadius.circular(
+              nyan.paper ? NyanRadius.paperDialog : NyanRadius.dock),
           border: Border.all(color: nyan.floatingEdge),
           boxShadow: NyanShadows.lightCard(nyan),
         ),

@@ -14,6 +14,9 @@ class NyanTypography {
   static const double small = 12;
   static const double label = 14;
 
+  /// TXT / EPUB / PDF on a book, nothing else (AGENTS.md §4.2.5).
+  static const double formatBadge = 9;
+
   static const double display = 32;
   static const double title = 24;
   static const double section = 20;

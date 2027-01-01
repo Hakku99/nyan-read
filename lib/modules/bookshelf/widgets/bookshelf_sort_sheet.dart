@@ -84,6 +84,7 @@ class _BookshelfSortSheetState extends State<_BookshelfSortSheet> {
             ),
             const SizedBox(height: NyanSpacing.space12),
             SegmentedTabControl(
+              style: SegmentedTabStyle.subtle,
               selectedIndex: _isAscending ? 0 : 1,
               onTabChanged: (index) => _change(ascending: index == 0),
               tabs: [
@@ -129,8 +130,10 @@ class _FieldRow extends StatelessWidget {
         button: true,
         selected: isSelected,
         child: Material(
-          color: isSelected ? nyan.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+          color: isSelected
+              ? nyan.primary.withValues(alpha: 0.1)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
@@ -147,10 +150,11 @@ class _FieldRow extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
                             fontSize: NyanTypography.body,
-                            fontWeight: FontWeight.w500,
+                            fontWeight:
+                                isSelected ? FontWeight.w600 : FontWeight.w500,
                             height: 1.4,
                             color: isSelected
-                                ? nyan.onPrimary
+                                ? nyan.primaryDeep
                                 : nyan.textPrimary,
                           ),
                         ),
@@ -160,16 +164,14 @@ class _FieldRow extends StatelessWidget {
                             fontFamily: NyanTypography.uiFontFamily,
                             fontSize: NyanTypography.small,
                             height: 1.4,
-                            color: isSelected
-                                ? nyan.onPrimary
-                                : nyan.textSecondary,
+                            color: nyan.textSecondary,
                           ),
                         ),
                       ],
                     ),
                   ),
                   if (isSelected)
-                    Icon(NyanIcons.check, size: 20, color: nyan.onPrimary),
+                    Icon(NyanIcons.check, size: 20, color: nyan.primaryDeep),
                 ],
               ),
             ),

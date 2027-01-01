@@ -13,7 +13,7 @@ import '../../../l10n/app_localizations.dart';
 /// rows stay lazy.
 BoxDecoration bookListDecoration(BuildContext context) => BoxDecoration(
       color: context.nyanTheme.surface,
-      borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+      borderRadius: BorderRadius.circular(NyanRadius.cardNested),
     );
 
 /// A book in the list view of the shelf and of the search page.
@@ -46,7 +46,6 @@ class BookListRow extends StatelessWidget {
     final progress = book.currentProgress;
     final details = [
       book.knownAuthor ?? loc.unknownAuthor,
-      book.format.toUpperCase(),
       if (isSourceMissing) loc.fileNotFound,
     ];
     return Semantics(
@@ -56,6 +55,7 @@ class BookListRow extends StatelessWidget {
       label: [
         book.title,
         ...details,
+        book.format.toUpperCase(),
         if (progress > 0) NyanReadingProgress.percent(progress),
       ].join(', '),
       onTap: onTap,
@@ -120,6 +120,8 @@ class BookListRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                  NyanFormatBadge(
+                      format: book.format, color: nyan.surfaceMuted),
                 ],
               ),
             ),

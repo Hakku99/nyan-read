@@ -4,7 +4,6 @@ import '../../../core/theme/nyan_radius.dart';
 import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
-import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -38,9 +37,7 @@ class SelectActionBar extends StatelessWidget {
   final VoidCallback? onDetails;
 
   @override
-  Widget build(BuildContext context) => NyanFloating(builder: _build);
-
-  Widget _build(BuildContext context) {
+  Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
     final actions = [
@@ -61,8 +58,8 @@ class SelectActionBar extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: nyan.surface,
-        borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
+        color: nyan.surfaceRaised,
+        borderRadius: BorderRadius.circular(NyanRadius.dock),
         border: Border.all(color: nyan.floatingEdge),
         boxShadow: NyanShadows.lightCard(nyan),
       ),
@@ -81,7 +78,7 @@ class SelectActionBar extends StatelessWidget {
                       child: InkWell(
                         onTap: onTap,
                         borderRadius:
-                            BorderRadius.circular(NyanRadius.paperControl),
+                            BorderRadius.circular(NyanRadius.control),
                         child: _action(
                           icon,
                           label,

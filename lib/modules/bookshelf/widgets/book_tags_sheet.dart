@@ -78,8 +78,8 @@ class _BookTagsSheetState extends State<_BookTagsSheet> {
                 loc.bookTags,
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  // The details page still shows this sheet on the old look.
-                  fontSize: nyan.paper ? NyanTypography.section : 18,
+                  // One Paper sheet title.
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
                   height: 1.2,
                   letterSpacing: -0.1,
@@ -126,20 +126,9 @@ class _BookTagsSheetState extends State<_BookTagsSheet> {
                   filled: true,
                   fillColor: nyan.surfaceMuted,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(nyan.paper
-                        ? NyanRadius.paperControl
-                        : NyanRadius.cardNested),
-                    borderSide: nyan.paper
-                        ? BorderSide(color: nyan.borderColor)
-                        : BorderSide.none,
+                    borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+                    borderSide: BorderSide.none,
                   ),
-                  enabledBorder: nyan.paper
-                      ? OutlineInputBorder(
-                          borderRadius:
-                              BorderRadius.circular(NyanRadius.paperControl),
-                          borderSide: BorderSide(color: nyan.borderColor),
-                        )
-                      : null,
                 ),
               ),
               const SizedBox(height: NyanSpacing.space16),

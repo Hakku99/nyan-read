@@ -81,8 +81,8 @@ class ImportBookSheet extends StatelessWidget {
             ),
             const SizedBox(height: NyanSpacing.space12),
             Material(
-              color: nyan.surfaceMuted,
-              borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+              color: nyan.overlayField,
+              borderRadius: BorderRadius.circular(NyanRadius.cardNested),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [

@@ -18,7 +18,6 @@ import '../../core/models/book.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
-import '../../core/ui/components/nyan_floating.dart';
 import '../../core/utils/own_book_covers.dart';
 import 'widgets/book_list_row.dart';
 import 'widgets/delete_books_sheet.dart';
@@ -63,15 +62,11 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      NyanPaperPage(child: _HomeScreenContent(appContext: context));
+      const _HomeScreenContent();
 }
 
 class _HomeScreenContent extends ConsumerStatefulWidget {
-  const _HomeScreenContent({required this.appContext});
-
-  /// Above the look of this page, for the PIN pages and sheets, which have not
-  /// moved over to it yet.
-  final BuildContext appContext;
+  const _HomeScreenContent();
 
   @override
   ConsumerState<_HomeScreenContent> createState() => _HomeScreenContentState();
@@ -388,6 +383,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           confirmLabel: loc.importGrantWarningUseFolder,
           cancelLabel: loc.importGrantWarningContinue,
           tone: NyanConfirmTone.warning,
+          plain: true,
         );
         // null = dismissed outside the dialog: abort rather than guess.
         if (useFolder == null || !context.mounted) return;
@@ -970,12 +966,12 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     } else {
       // Unlock flow
       final hasPass = await privacyService.hasPassword();
-      if (!mounted || !widget.appContext.mounted) return;
+      if (!mounted) return;
 
       if (!hasPass) {
-        await _showSetPasswordDialog(widget.appContext);
+        await _showSetPasswordDialog(this.context);
       } else {
-        await _showEnterPasswordDialog(widget.appContext);
+        await _showEnterPasswordDialog(this.context);
       }
     }
   }
@@ -1092,7 +1088,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         TextButton.icon(
           onPressed: () => _vm.selectAll(isPrivate),
           style: TextButton.styleFrom(
-            foregroundColor: nyan.primary,
+            foregroundColor: nyan.primaryDeep,
             minimumSize: const Size(0, NyanSpacing.minTapTarget),
             padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
             textStyle: const TextStyle(
@@ -1112,6 +1108,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
   Widget _buildShelfSwitch(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
     return SegmentedTabControl(
+      style: SegmentedTabStyle.shelf,
       tabs: [
         SegmentedTab(label: loc.publicShelf),
         SegmentedTab(label: loc.privateShelf),
@@ -1488,7 +1485,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final loc = AppLocalizations.of(context)!;
     final finished = await showNyanConfirmDialog(
       context,
-      icon: NyanIcons.checkCircle,
+      plain: true,
       title: loc.finishedPromptTitle,
       description: loc.finishedPromptBody(book.title),
       confirmLabel: loc.markFinished,
@@ -1560,7 +1557,7 @@ class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
         position: DecorationPosition.foreground,
         decoration: BoxDecoration(
           border: overlapsContent
-              ? Border(bottom: BorderSide(color: nyan.floatingEdge))
+              ? Border(bottom: BorderSide(color: nyan.divider))
               : null,
         ),
         child: SizedBox(

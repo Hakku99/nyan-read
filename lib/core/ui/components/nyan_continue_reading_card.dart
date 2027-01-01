@@ -118,7 +118,7 @@ class NyanContinueReadingCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
         ),
         child: Row(
           crossAxisAlignment: collapsed

@@ -118,17 +118,10 @@ class NyanPrimaryButton extends StatelessWidget {
     );
 
     // §4.4: the words of an action are never cut; a long one gets smaller.
-    final labelWidget = nyan.paper
-        ? FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(label, maxLines: 1, style: textStyle),
-          )
-        : Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle,
-          );
+    final labelWidget = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(label, maxLines: 1, style: textStyle),
+    );
 
     final Widget content = icon == null
         ? labelWidget

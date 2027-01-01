@@ -57,8 +57,8 @@ class _DeleteBooksSheetContentState extends State<DeleteBooksSheetContent> {
         );
 
     Widget inset(Widget child) => Material(
-          color: nyan.surfaceMuted,
-          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+          color: nyan.overlayField,
+          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
           clipBehavior: Clip.antiAlias,
           child: child,
         );
@@ -218,8 +218,8 @@ class _Tick extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(
         color: isOn ? danger : nyan.surface,
-        borderRadius: BorderRadius.circular(NyanRadius.paperCover),
-        border: Border.all(color: isOn ? danger : nyan.borderColor, width: 1.5),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: isOn ? danger : nyan.textMuted, width: 1.5),
       ),
       child:
           isOn ? Icon(NyanIcons.check, size: 14, color: nyan.surface) : null,

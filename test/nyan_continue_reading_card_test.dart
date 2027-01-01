@@ -5,7 +5,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/models/book.dart';
-import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_book_cover.dart';
 import 'package:nyan_read/core/ui/components/nyan_continue_reading_card.dart';
@@ -21,7 +20,7 @@ void main() {
     VoidCallback? onToggle,
   }) =>
       tester.pumpWidget(MaterialApp(
-        theme: readerThemeData(NyanColors.paperLight),
+        theme: themePresets[ThemePreset.creamLight]!.themeData,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('zh'),
