@@ -503,7 +503,7 @@ class _HighlightsNotesRowState extends ConsumerState<_HighlightsNotesRow> {
           .loadHighlights(widget.book.id);
       return highlights.length;
     } catch (e) {
-      debugPrint('[BookDetailsPage] Failed to count highlights: $e');
+      debugPrint('[BookDetailsPage] Failed to count highlights: ${e.runtimeType}');
       rethrow; // FutureBuilder shows the failure instead of "No highlights".
     }
   }
@@ -687,7 +687,7 @@ class _BookHeroCoverState extends State<_BookHeroCover> {
         }
       }
     } catch (e) {
-      debugPrint('Book details cover load failed: $e');
+      debugPrint('Book details cover load failed: ${e.runtimeType}');
       return null;
     }
   }
@@ -814,7 +814,7 @@ class _BookCoverMemoryImage extends StatelessWidget {
             gaplessPlayback: true,
             filterQuality: FilterQuality.medium,
             errorBuilder: (context, error, stackTrace) {
-              debugPrint('Book cover decode error: $error');
+              debugPrint('Book cover decode error: ${error.runtimeType}');
               return _BookCoverPlaceholder(title: title);
             },
           ),

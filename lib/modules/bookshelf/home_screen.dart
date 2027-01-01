@@ -316,9 +316,10 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         onActionTap: () => _undoDelete(context),
       );
     } catch (e) {
+      debugPrint('Deleting books failed: ${e.runtimeType}');
       SnackBarUtils.show(
         context,
-        loc.errorDeletingBooks(e.toString()),
+        loc.errorDeletingBooks,
         tone: NyanSnackTone.error,
       );
     }
@@ -381,10 +382,11 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     try {
       await vm.moveSelectedBooks(toPrivate);
     } catch (e) {
+      debugPrint('Moving books failed: ${e.runtimeType}');
       if (!context.mounted) return;
       SnackBarUtils.show(
         context,
-        AppLocalizations.of(context)!.errorMovingBooks(e.toString()),
+        AppLocalizations.of(context)!.errorMovingBooks,
         tone: NyanSnackTone.error,
       );
     }
@@ -502,13 +504,14 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         isPrivate: isPrivate,
       );
     } catch (e) {
+      debugPrint('Import failed: ${e.runtimeType}');
       if (context.mounted && loadingShownAt != null) {
         await _awaitMinLoadingDisplay(loadingShownAt);
       }
       if (context.mounted) {
         SnackBarUtils.show(
           context,
-          loc.importFailed(e.toString()),
+          loc.importFailed,
           tone: NyanSnackTone.error,
         );
       }
@@ -681,7 +684,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       }
       return ImportOutcome.imported;
     } catch (e) {
-      debugPrint('Error importing a book: $e');
+      debugPrint('Error importing a book: ${e.runtimeType}');
       return ImportOutcome.failed;
     }
   }
@@ -696,9 +699,9 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     try {
       picked = await BookSourcePlatform.pickLibraryFolder();
     } catch (e) {
-      debugPrint('Library folder pick failed: $e');
+      debugPrint('Library folder pick failed: ${e.runtimeType}');
       if (context.mounted) {
-        SnackBarUtils.show(context, loc.importFailed(e.toString()),
+        SnackBarUtils.show(context, loc.importFailed,
             tone: NyanSnackTone.error);
       }
       return;
@@ -831,13 +834,14 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           folderMissing: unreadable > 0,
           isRescan: isRescan);
     } catch (e) {
+      debugPrint('Import failed: ${e.runtimeType}');
       if (context.mounted && loadingShownAt != null) {
         await _awaitMinLoadingDisplay(loadingShownAt);
       }
       if (context.mounted) {
         SnackBarUtils.show(
           context,
-          loc.importFailed(e.toString()),
+          loc.importFailed,
           tone: NyanSnackTone.error,
         );
       }
@@ -891,7 +895,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           // Fall back to the picked path: the import still succeeds, the
           // book just keeps the legacy at-risk lifetime.
           debugPrint('Sandbox copy failed, '
-              'falling back to external path: $e');
+              'falling back to external path: ${e.runtimeType}');
         }
       }
       return _ImportedBookSource(
@@ -913,7 +917,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     try {
       await FilePicker.platform.clearTemporaryFiles();
     } catch (e) {
-      debugPrint('Failed to clear file picker temporary files: $e');
+      debugPrint('Failed to clear file picker temporary files: ${e.runtimeType}');
     }
   }
 

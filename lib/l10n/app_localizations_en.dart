@@ -164,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeToPro => 'Upgrade to Pro';
 
   @override
-  String get upgradeToProSubtitle => 'Unlock Privacy Shelf and more';
+  String get upgradeToProSubtitle => 'Unlock Private Shelf and more';
 
   @override
   String get pro => 'Pro';
@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlocks all Pro features in this session.';
 
   @override
-  String get adminForceUnlockPrivacyShelf => 'Force Unlock Privacy Shelf';
+  String get adminForceUnlockPrivacyShelf => 'Force Unlock Private Shelf';
 
   @override
   String get adminForceUnlockPrivacyShelfSubtitle =>
@@ -489,10 +489,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAddedDescSub => 'Newest first';
 
   @override
-  String get lockPrivacyShelf => 'Lock Privacy Shelf';
+  String get lockPrivacyShelf => 'Lock Private Shelf';
 
   @override
-  String get unlockPrivacyShelf => 'Unlock Privacy Shelf';
+  String get unlockPrivacyShelf => 'Unlock Private Shelf';
 
   @override
   String deleteBooksTitle(int count) {
@@ -634,7 +634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyShelfMessage => 'It\'s empty here. Import a book?';
 
   @override
-  String get privacyShelfLocked => 'Privacy Shelf Locked';
+  String get privacyShelfLocked => 'Private Shelf Locked';
 
   @override
   String get setPrivacyPassword => 'Set Privacy Password';
@@ -649,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'Passwords do not match';
 
   @override
-  String get unlockPrivacyShelfTitle => 'Unlock Privacy Shelf';
+  String get unlockPrivacyShelfTitle => 'Unlock Private Shelf';
 
   @override
   String get invalidPassword => 'Invalid Password';
@@ -658,7 +658,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock';
 
   @override
-  String get pinEyebrow => 'Privacy Shelf';
+  String get pinEyebrow => 'Private Shelf';
 
   @override
   String get pinEnter => 'Enter your PIN';
@@ -1062,7 +1062,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get themeCreamLight => 'Cream Light';
+  String get themeCreamLight => 'Off-white';
 
   @override
   String get themeCreamLightHint => 'Warm paper — the default';
@@ -1215,9 +1215,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing to restore: no matching books, or your local progress is newer.';
 
   @override
-  String importFailed(String error) {
-    return 'Import failed: $error';
-  }
+  String get importFailed => 'Import failed. Check the file and try again.';
 
   @override
   String importNothingSucceeded(int count) {
@@ -1306,17 +1304,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return 'Error deleting books: $error';
-  }
+  String get errorDeletingBooks =>
+      'Could not delete the books. Please try again.';
 
   @override
   String get undoFailed => 'Undo failed. Please try again.';
 
   @override
-  String errorMovingBooks(String error) {
-    return 'Error moving books: $error';
-  }
+  String get errorMovingBooks => 'Could not move the books. Please try again.';
 
   @override
   String get timeEarlier => 'Earlier';

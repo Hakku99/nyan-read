@@ -49,7 +49,7 @@ Uint8List? _extractEpubCoverJpegInIsolate(String path) {
 
     return Uint8List.fromList(img.encodeJpg(cover, quality: 88));
   } catch (e) {
-    debugPrint('Epub cover extract: $e');
+    debugPrint('Epub cover extract: ${e.runtimeType}');
     return null;
   } finally {
     input?.close();

@@ -572,7 +572,7 @@ class BookshelfViewModel extends ChangeNotifier {
       try {
         await BookSourcePlatform.releasePersistedPermission(uri);
       } catch (e) {
-        debugPrint('Failed to release persisted permission: $e');
+        debugPrint('Failed to release persisted permission: ${e.runtimeType}');
       }
     }
   }
@@ -593,7 +593,7 @@ class BookshelfViewModel extends ChangeNotifier {
     try {
       await _prefs.setPendingFileDeletions(locators);
     } catch (e) {
-      debugPrint('Failed to persist pending file deletions: $e');
+      debugPrint('Failed to persist pending file deletions: ${e.runtimeType}');
     }
   }
 
@@ -626,7 +626,7 @@ class BookshelfViewModel extends ChangeNotifier {
       }
     } catch (e) {
       // Keep the list for the next launch rather than risk a wrong release.
-      debugPrint('Skipping grant recovery, shelf unreadable: $e');
+      debugPrint('Skipping grant recovery, shelf unreadable: ${e.runtimeType}');
       return;
     }
     await _releaseGrants([
@@ -647,7 +647,7 @@ class BookshelfViewModel extends ChangeNotifier {
     try {
       await _prefs.setPendingGrantReleases(uris);
     } catch (e) {
-      debugPrint('Failed to persist pending grant releases: $e');
+      debugPrint('Failed to persist pending grant releases: ${e.runtimeType}');
     }
   }
 
