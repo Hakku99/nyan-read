@@ -44,7 +44,9 @@ class _ReaderTopOverlay extends StatelessWidget {
   final VoidCallback onOpenSettings;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NyanFloating(builder: _buildBar);
+
+  Widget _buildBar(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
 
@@ -64,10 +66,9 @@ class _ReaderTopOverlay extends StatelessWidget {
             onTap: () {},
             child: DecoratedBox(
               decoration: BoxDecoration(
-                // The page's own paper with a hairline, like the dock.
                 color: nyan.surface,
-                border: Border.all(color: nyan.divider),
-                boxShadow: NyanShadows.readerBar(nyan),
+                border: Border.all(color: nyan.floatingEdge),
+                boxShadow: NyanShadows.lightCard(nyan),
                 borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
               ),
               child: Padding(

@@ -54,6 +54,7 @@ import 'widgets/reader_text_gestures.dart';
 import '../../core/services/reading_reminder_service.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/theme/nyan_shadows.dart';
+import '../../core/ui/components/nyan_floating.dart';
 import '../../core/utils/snackbar_utils.dart';
 import 'widgets/rest_reminder_overlay.dart';
 import '../settings/settings_page.dart';

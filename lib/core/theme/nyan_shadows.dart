@@ -49,15 +49,6 @@ class NyanShadows {
     ];
   }
 
-  /// The reader's bars: just enough to show that the text runs under them.
-  static List<BoxShadow> readerBar(NyanTheme nyan) => [
-        BoxShadow(
-          color: Colors.black.withValues(
-              alpha: nyan.brightness == Brightness.dark ? 0.35 : 0.08),
-          blurRadius: 12,
-        ),
-      ];
-
   /// Standard floating-chrome lift: cards, top bar, sheets, dialogs, popovers.
   static List<BoxShadow> lightCard(NyanTheme nyan) {
     if (nyan.paper) return _floating(nyan);

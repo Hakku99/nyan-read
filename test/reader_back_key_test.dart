@@ -283,6 +283,13 @@ void main() {
     await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
     await tester.pumpAndSettle();
     final topBar = tester.getRect(find.byTooltip('Brightness'));
+    // Bars and cards are one kind of layer (AGENTS.md §4.3).
+    Color paperAround(Finder inside) =>
+        Theme.of(tester.element(inside)).colorScheme.surface;
+    final page = Theme.of(tester.element(find.byType(OnePaperDock)));
+    final bar = paperAround(find.byTooltip('Brightness'));
+    expect(bar, isNot(page.colorScheme.surface));
+    expect(paperAround(find.byType(DockFooter)), bar);
 
     await tester.tap(find.byIcon(NyanIcons.sun));
     await tester.pumpAndSettle();
@@ -292,6 +299,11 @@ void main() {
         matching: find.byType(Slider)));
     expect(tester.getRect(find.text('Brightness')).top,
         greaterThan(topBar.bottom));
+    expect(
+        paperAround(find.descendant(
+            of: find.byType(ReaderBrightnessPopover),
+            matching: find.byType(Slider))),
+        bar);
     expect(slider.bottom, lessThan(1200 * .3));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

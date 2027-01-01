@@ -8,19 +8,15 @@ import '../nyan_theme_context.dart';
 ///
 /// The old look has no such layer and is left alone.
 class NyanFloating extends StatelessWidget {
-  const NyanFloating({super.key, this.raised = true, required this.builder});
+  const NyanFloating({super.key, required this.builder});
 
-  /// False while the same widget lies on the page, like a closed dock.
-  final bool raised;
   final WidgetBuilder builder;
 
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     return Theme(
-      data: raised && nyan.paper
-          ? floatingThemeData(nyan)
-          : Theme.of(context),
+      data: nyan.paper ? floatingThemeData(nyan) : Theme.of(context),
       child: Builder(builder: builder),
     );
   }

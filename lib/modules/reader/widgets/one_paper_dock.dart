@@ -73,7 +73,7 @@ class OnePaperDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      NyanFloating(raised: sheetOpen, builder: _buildDock);
+      NyanFloating(builder: _buildDock);
 
   Widget _buildDock(BuildContext context) {
     final nyan = context.nyanTheme;
@@ -169,13 +169,9 @@ class OnePaperDock extends StatelessWidget {
         curve: _kEasePaper,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          // At rest the page's own paper, like the top bar.
           color: nyan.surface,
-          border: Border.all(
-              color: sheetOpen ? nyan.floatingEdge : nyan.divider),
-          boxShadow: sheetOpen
-              ? NyanShadows.lightCard(nyan)
-              : NyanShadows.readerBar(nyan),
+          border: Border.all(color: nyan.floatingEdge),
+          boxShadow: NyanShadows.lightCard(nyan),
           borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
         ),
         child: Column(
