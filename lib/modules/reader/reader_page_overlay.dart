@@ -219,14 +219,16 @@ class _TopOverlayIconButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: active ? nyan.primary : Colors.transparent,
+                border: Border.all(
+                    color: active ? nyan.primary : Colors.transparent,
+                    width: 1.5),
                 borderRadius: BorderRadius.circular(NyanRadius.paperControl),
               ),
               child: Center(
                 child: Icon(
                   icon,
                   size: iconSize,
-                  color: active ? nyan.onPrimary : color,
+                  color: active ? nyan.textPrimary : color,
                 ),
               ),
             ),

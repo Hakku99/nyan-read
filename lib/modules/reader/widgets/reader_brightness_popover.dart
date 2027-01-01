@@ -61,7 +61,7 @@ class ReaderBrightnessPopover extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: nyan.surface,
                     borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
-                    border: Border.all(color: nyan.divider),
+                    border: Border.all(color: nyan.floatingEdge),
                     boxShadow: NyanShadows.lightCard(nyan),
                   ),
                   child: Column(
@@ -98,32 +98,15 @@ class ReaderBrightnessPopover extends StatelessWidget {
         ),
         const SizedBox(width: NyanSpacing.space12),
         Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                loc.readerBrightness,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.body,
-                  fontWeight: FontWeight.w600,
-                  height: 1.15,
-                  color: nyan.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                loc.readerBrightnessHint,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.small,
-                  fontWeight: FontWeight.w400,
-                  height: 1.2,
-                  color: nyan.textSecondary,
-                ),
-              ),
-            ],
+          child: Text(
+            loc.readerBrightness,
+            style: TextStyle(
+              fontFamily: NyanTypography.uiFontFamily,
+              fontSize: NyanTypography.body,
+              fontWeight: FontWeight.w600,
+              height: 1.15,
+              color: nyan.textPrimary,
+            ),
           ),
         ),
         const SizedBox(width: NyanSpacing.space8),
@@ -155,6 +138,7 @@ class ReaderBrightnessPopover extends StatelessWidget {
             builder: (context, v, _) => ReaderSettingsSlider(
               value: v.clamp(0.0, 1.0),
               onChanged: controller.setFromSlider,
+              onChangeEnd: controller.commitFromSlider,
             ),
           ),
         ),

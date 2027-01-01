@@ -164,9 +164,11 @@ class OnePaperDock extends StatelessWidget {
         curve: _kEasePaper,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          // The page's own paper with a hairline, like the top bar.
+          // The page's own paper with a hairline, like the top bar. A sheet
+          // lies over the text, so its edge has to be seen.
           color: nyan.surface,
-          border: Border.all(color: nyan.divider),
+          border: Border.all(
+              color: sheetOpen ? nyan.borderColor : nyan.divider),
           borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
         ),
         child: Column(
@@ -592,7 +594,7 @@ class _StepCaret extends StatelessWidget {
   }
 }
 
-/// One of the dock actions: icon over label, a solid accent fill when active.
+/// One of the dock actions: icon over label, an accent edge when active.
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
     required this.action,
@@ -611,7 +613,7 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final color = selected ? nyan.onPrimary : nyan.textSecondary;
+    final color = selected ? nyan.textPrimary : nyan.textSecondary;
     final radius = BorderRadius.circular(NyanRadius.paperControl);
 
     return Expanded(
@@ -628,8 +630,11 @@ class _ActionTile extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 curve: _kEasePaper,
-                decoration: BoxDecoration(
-                  color: selected ? nyan.primary : Colors.transparent,
+                // In front: behind, the edge would make the dock taller.
+                foregroundDecoration: BoxDecoration(
+                  border: Border.all(
+                      color: selected ? nyan.primary : Colors.transparent,
+                      width: 1.5),
                   borderRadius: radius,
                 ),
                 padding: const EdgeInsets.symmetric(

@@ -103,6 +103,11 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       ? NyanColors.white.withValues(alpha: 0.08)
       : divider;
 
+  /// Edge of what floats over the page (dialogs, sheets, popovers). Dark paper
+  /// swallows a shadow, so there the edge alone has to separate the layers.
+  Color get floatingEdge =>
+      paper && brightness == Brightness.dark ? borderColor : divider;
+
   ThemeData get themeData {
     final transparentSurface = surface.withValues(alpha: 0);
     final inputRadius = paper ? NyanRadius.paperControl : NyanRadius.input;
@@ -261,6 +266,16 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
         meta: paper ? NyanTypography.small : NyanTypography.meta,
       ),
       iconTheme: IconThemeData(color: textPrimary),
+      // Left out, a selection keeps the colour of the app's own theme, which
+      // can be a light one around a dark page.
+      textSelectionTheme: paper
+          ? TextSelectionThemeData(
+              cursorColor: primary,
+              selectionHandleColor: primary,
+              selectionColor: primary.withValues(
+                  alpha: brightness == Brightness.dark ? 0.4 : 0.5),
+            )
+          : null,
       shadowColor: textPrimary,
     );
   }

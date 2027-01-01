@@ -40,7 +40,6 @@ class ReaderSettingsDisplayPanel extends StatelessWidget {
             final follow = brightnessController.followSystem;
             return ReaderSettingsKnob(
               label: loc.readerBrightness,
-              hint: loc.readerBrightnessHint,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

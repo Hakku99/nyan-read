@@ -379,7 +379,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNoteHint => 'Add a note...';
 
   @override
-  String get deleteNote => 'Delete Note';
+  String get deleteHighlight => 'Delete highlight';
+
+  @override
+  String get deleteHighlightTitle => 'Delete this highlight?';
+
+  @override
+  String get deleteHighlightBody =>
+      'The note on it goes too, and neither can be brought back.';
 
   @override
   String get delete => 'Delete';
@@ -793,9 +800,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSoftwareDimModeActive => 'Screen dim active';
 
   @override
-  String get readerBrightnessHint => 'Adjust the reading light';
-
-  @override
   String get readerWarmth => 'Warmth';
 
   @override
@@ -815,12 +819,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerTypographyFineTuneSubtitle => 'Font size and line height';
-
-  @override
-  String get readerFontSizeHint => 'Larger or smaller';
-
-  @override
-  String get readerLineHeightHint => 'Line spacing rhythm';
 
   @override
   String get readerBrightnessDim => 'Dim';

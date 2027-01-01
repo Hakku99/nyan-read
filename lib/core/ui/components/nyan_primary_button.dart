@@ -37,6 +37,9 @@ class NyanPrimaryButton extends StatelessWidget {
   final NyanPrimaryButtonSize size;
   final NyanPrimaryButtonVariant variant;
 
+  /// Replaces the label colour of the variant.
+  final Color? labelColor;
+
   const NyanPrimaryButton({
     super.key,
     required this.label,
@@ -45,6 +48,7 @@ class NyanPrimaryButton extends StatelessWidget {
     this.expanded = false,
     this.size = NyanPrimaryButtonSize.standard,
     this.variant = NyanPrimaryButtonVariant.primary,
+    this.labelColor,
   });
 
   @override
@@ -78,7 +82,7 @@ class NyanPrimaryButton extends StatelessWidget {
     };
 
     // ── Per-variant colors ──────────────────────────────────────────────
-    final (Color bg, Color fg, FontWeight weight) = switch (variant) {
+    final (Color bg, Color variantFg, FontWeight weight) = switch (variant) {
       NyanPrimaryButtonVariant.primary => (
           nyan.primary,
           nyan.paper ? nyan.onPrimary : nyan.surface,
@@ -95,6 +99,8 @@ class NyanPrimaryButton extends StatelessWidget {
           FontWeight.w600,
         ),
     };
+
+    final fg = labelColor ?? variantFg;
 
     // Disabled state: dim fill to ~40% (ghost stays transparent) and
     // dim foreground to ~50% per Material convention.

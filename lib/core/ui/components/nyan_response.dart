@@ -215,7 +215,6 @@ class NyanResponse extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
     final visual = _statusVisual(status, nyan);
     final hasDescription = description != null && description!.isNotEmpty;
 
@@ -224,16 +223,7 @@ class NyanResponse extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _kMinHeight),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: nyan.surface,
-            borderRadius: BorderRadius.circular(
-                nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
-            border: Border.all(
-              color: isDark || nyan.paper ? nyan.divider : Colors.transparent,
-              width: 1,
-            ),
-            boxShadow: NyanShadows.subtle(nyan),
-          ),
+          decoration: _cardDecoration(nyan),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: NyanSpacing.space12,
@@ -440,6 +430,21 @@ class _ActionButton extends StatelessWidget {
     );
   }
 }
+
+BoxDecoration _cardDecoration(NyanTheme nyan) => BoxDecoration(
+      color: nyan.surface,
+      borderRadius: BorderRadius.circular(
+          nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
+      border: Border.all(
+        // In the reader it lies right above the dock, on the same paper.
+        color: nyan.paper
+            ? nyan.borderColor
+            : nyan.brightness == Brightness.dark
+                ? nyan.divider
+                : Colors.transparent,
+      ),
+      boxShadow: NyanShadows.subtle(nyan),
+    );
 
 // ── Overlay host ──────────────────────────────────────────────────────────────
 
@@ -676,20 +681,11 @@ class _CardShellState extends State<_CardShell>
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
 
     return Material(
       color: Colors.transparent,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-          border: Border.all(
-            color: isDark ? nyan.divider : Colors.transparent,
-            width: 1,
-          ),
-          boxShadow: NyanShadows.subtle(nyan),
-        ),
+        decoration: _cardDecoration(nyan),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: NyanSpacing.space12,

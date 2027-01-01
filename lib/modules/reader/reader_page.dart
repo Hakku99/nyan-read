@@ -296,6 +296,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
 
   @override
   Widget build(BuildContext context) {
+    final onTop = ModalRoute.isCurrentOf(context) ?? true;
     // Wrapper kept separate so the (large) reader tree below is untouched.
     return PrivateContentScope(
       isPrivate: _isPrivateBook,
@@ -304,13 +305,14 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         onPointerDown: (_) => _wakeLock.poke(),
         child: ReaderSystemBars(
           immersive: ref.read(readerPreferencesRpProvider).immersive,
+          // Pages, sheets and dialogs above the book bring the bars back.
           hidden: ref.read(readerPreferencesRpProvider).immersive &&
               !_showControls &&
               !_exiting &&
-              // Pages, sheets and dialogs above the book bring the bars back.
-              (ModalRoute.isCurrentOf(context) ?? true),
+              onTop,
           child: ReaderFooterVisibility(
-            visible: !_showControls,
+            // The navigation bar comes back right over the footer.
+            visible: !_showControls && onTop,
             child: Builder(builder: _buildReader),
           ),
         ),
@@ -754,7 +756,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                               : 16,
                                           child: Opacity(
                                             opacity:
-                                                (_showControls || hasBottomBar)
+                                                (!ReaderFooterVisibility.of(context) ||
+                                                        hasBottomBar)
                                                     ? 0
                                                     : 1,
                                             child: ConstrainedBox(
@@ -812,7 +815,8 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                                               : 16,
                                           child: Opacity(
                                             opacity:
-                                                (_showControls || hasBottomBar)
+                                                (!ReaderFooterVisibility.of(context) ||
+                                                        hasBottomBar)
                                                     ? 0
                                                     : 1,
                                             child:
@@ -1581,7 +1585,20 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
           );
         }
       },
-      onDelete: () => controller.deleteHighlight(highlight.id),
+      onDelete: () async {
+        // Not awaited by the dialog either.
+        try {
+          await controller.deleteHighlight(highlight.id);
+        } catch (e) {
+          debugPrint('[ReaderPage] Failed to delete: ${e.runtimeType}');
+          if (!mounted || !context.mounted) return;
+          SnackBarUtils.show(
+            context,
+            AppLocalizations.of(context)!.failedToDeleteHighlight(e.toString()),
+            tone: NyanSnackTone.error,
+          );
+        }
+      },
     );
   }
 

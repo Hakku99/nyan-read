@@ -813,11 +813,23 @@ abstract class AppLocalizations {
   /// **'Add a note...'**
   String get addNoteHint;
 
-  /// No description provided for @deleteNote.
+  /// No description provided for @deleteHighlight.
   ///
   /// In en, this message translates to:
-  /// **'Delete Note'**
-  String get deleteNote;
+  /// **'Delete highlight'**
+  String get deleteHighlight;
+
+  /// No description provided for @deleteHighlightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this highlight?'**
+  String get deleteHighlightTitle;
+
+  /// No description provided for @deleteHighlightBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The note on it goes too, and neither can be brought back.'**
+  String get deleteHighlightBody;
 
   /// No description provided for @delete.
   ///
@@ -1527,12 +1539,6 @@ abstract class AppLocalizations {
   /// **'Screen dim active'**
   String get readerSoftwareDimModeActive;
 
-  /// No description provided for @readerBrightnessHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust the reading light'**
-  String get readerBrightnessHint;
-
   /// No description provided for @readerWarmth.
   ///
   /// In en, this message translates to:
@@ -1574,18 +1580,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Font size and line height'**
   String get readerTypographyFineTuneSubtitle;
-
-  /// No description provided for @readerFontSizeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Larger or smaller'**
-  String get readerFontSizeHint;
-
-  /// No description provided for @readerLineHeightHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Line spacing rhythm'**
-  String get readerLineHeightHint;
 
   /// No description provided for @readerBrightnessDim.
   ///

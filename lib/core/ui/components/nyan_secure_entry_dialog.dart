@@ -142,7 +142,7 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
             decoration: BoxDecoration(
               color: nyan.surface,
               borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
-              border: Border.all(color: nyan.divider),
+              border: Border.all(color: nyan.floatingEdge),
               boxShadow: NyanShadows.lightCard(nyan),
             ),
             child: Column(

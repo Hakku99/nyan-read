@@ -114,7 +114,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(
               nyan.paper ? NyanRadius.paperDialog : NyanRadius.sheet),
           border: nyan.brightness == Brightness.dark || nyan.paper
-              ? Border.all(color: nyan.divider, width: 1)
+              ? Border.all(color: nyan.floatingEdge, width: 1)
               : null,
         ),
         child: Column(

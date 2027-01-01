@@ -51,45 +51,31 @@ class TextSelectionMenu extends StatelessWidget {
           side: BorderSide(color: nyan.borderColor),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(NyanSpacing.space8),
-          child: SizedBox(
-            width: HighlightColors.all.length * NyanSpacing.minTapTarget,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    for (final code in HighlightColors.all)
-                      HighlightSwatch(
-                        colorCode: code,
-                        onTap: () => onHighlight(code),
-                      ),
-                  ],
+          padding: const EdgeInsets.symmetric(
+              horizontal: NyanSpacing.space8, vertical: NyanSpacing.space4),
+          // One row, to cover as little of the text as it can; a narrow screen
+          // or large print takes a second one.
+          child: Wrap(
+            children: [
+              for (final code in HighlightColors.all)
+                HighlightSwatch(
+                  colorCode: code,
+                  onTap: () => onHighlight(code),
                 ),
-                Divider(height: NyanSpacing.space8, color: nyan.divider),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ActionButton(
-                        icon: NyanIcons.copy,
-                        label: loc.selectionCopy,
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: selectedText));
-                          onCopy();
-                        },
-                      ),
-                    ),
-                    Expanded(
-                      child: _ActionButton(
-                        icon: NyanIcons.search,
-                        label: loc.selectionSearch,
-                        onTap: onSearch,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              _ActionButton(
+                icon: NyanIcons.copy,
+                label: loc.selectionCopy,
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: selectedText));
+                  onCopy();
+                },
+              ),
+              _ActionButton(
+                icon: NyanIcons.search,
+                label: loc.selectionSearch,
+                onTap: onSearch,
+              ),
+            ],
           ),
         ),
       ),
@@ -117,28 +103,32 @@ class _ActionButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(NyanRadius.paperControl),
-          child: SizedBox(
-            height: NyanSpacing.minTapTarget,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(width: NyanSpacing.space8),
-                Flexible(
-                  child: Text(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: NyanSpacing.minTapTarget,
+              minHeight: NyanSpacing.minTapTarget,
+            ),
+            child: Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: NyanSpacing.space4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(height: NyanSpacing.space4),
+                  Text(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.label,
+                      fontSize: NyanTypography.small,
                       fontWeight: FontWeight.w500,
-                      height: 1.2,
+                      height: 1.0,
                       color: color,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -215,6 +205,11 @@ Color parseHighlightColor(String colorCode) {
       ? NyanColors.highlightYellow
       : Color(value).withValues(alpha: 1);
 }
+
+/// A pen's mark on the page. Light ink on dark paper loses too much contrast
+/// under the full mark (4.5:1, AGENTS.md §4.2.1).
+Color highlightFill(String colorCode, {required bool onDark}) =>
+    parseHighlightColor(colorCode).withValues(alpha: onDark ? 0.3 : 0.4);
 
 /// Looks the selection up in the browser.
 Future<void> searchSelectionInBrowser(

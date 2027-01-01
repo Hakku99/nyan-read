@@ -191,17 +191,20 @@ class NyanConfirmDialog extends StatelessWidget {
   /// The look of AGENTS.md §4.
   Widget _buildPaper(BuildContext context) {
     final nyan = context.nyanTheme;
+    // What loses something must not be the button that stands out.
+    final danger = tone == NyanConfirmTone.danger;
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space24),
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 480),
+        // Narrower than the dialog it may lie on, so both can be seen.
+        constraints: const BoxConstraints(maxWidth: 280),
         padding: const EdgeInsets.all(NyanSpacing.space20),
         decoration: BoxDecoration(
           color: nyan.surface,
           borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
-          border: Border.all(color: nyan.divider),
+          border: Border.all(color: nyan.floatingEdge),
           boxShadow: NyanShadows.lightCard(nyan),
         ),
         child: SingleChildScrollView(
@@ -242,7 +245,9 @@ class NyanConfirmDialog extends StatelessWidget {
                   Expanded(
                     child: NyanPrimaryButton(
                       label: cancelLabel,
-                      variant: NyanPrimaryButtonVariant.ghost,
+                      variant: danger
+                          ? NyanPrimaryButtonVariant.primary
+                          : NyanPrimaryButtonVariant.ghost,
                       onPressed: () => Navigator.of(context).pop(false),
                     ),
                   ),
@@ -250,6 +255,10 @@ class NyanConfirmDialog extends StatelessWidget {
                   Expanded(
                     child: NyanPrimaryButton(
                       label: confirmLabel,
+                      variant: danger
+                          ? NyanPrimaryButtonVariant.ghost
+                          : NyanPrimaryButtonVariant.primary,
+                      labelColor: danger ? nyan.errorPrimaryTextColor : null,
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
                   ),

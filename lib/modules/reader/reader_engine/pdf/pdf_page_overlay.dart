@@ -336,8 +336,8 @@ class _PdfPageOverlayState extends State<PdfPageOverlay> {
                       : null,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: parseHighlightColor(highlight.colorCode)
-                          .withValues(alpha: 0.4),
+                      color: highlightFill(highlight.colorCode,
+                          onDark: widget.markBlendMode == BlendMode.screen),
                       backgroundBlendMode: widget.markBlendMode,
                     ),
                   ),

@@ -110,7 +110,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
         // ── Font Size ─────────────────────────────────────────────────────
         ReaderSettingsKnob(
           label: loc.fontSize,
-          hint: loc.readerFontSizeHint,
           child: _FontSizeRow(
             fontSize: fs,
             onSetFontSize: onSetFontSize,
@@ -121,7 +120,6 @@ class ReaderSettingsTextPanel extends StatelessWidget {
         // ── Line Height ───────────────────────────────────────────────────
         ReaderSettingsKnob(
           label: loc.lineHeight,
-          hint: loc.readerLineHeightHint,
           child: _pills([
             for (final (i, label) in lhLabels.indexed)
               (

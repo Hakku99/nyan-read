@@ -371,7 +371,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addNoteHint => '写点什么…';
 
   @override
-  String get deleteNote => '删除笔记';
+  String get deleteHighlight => '删除高亮';
+
+  @override
+  String get deleteHighlightTitle => '删除这条高亮？';
+
+  @override
+  String get deleteHighlightBody => '写在上面的笔记也会一起删除，无法恢复。';
 
   @override
   String get delete => '删除';
@@ -755,9 +761,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSoftwareDimModeActive => '已进入屏幕调暗模式';
 
   @override
-  String get readerBrightnessHint => '调整阅读光线';
-
-  @override
   String get readerWarmth => '暖色温';
 
   @override
@@ -777,12 +780,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerTypographyFineTuneSubtitle => '字体大小与行高';
-
-  @override
-  String get readerFontSizeHint => '调大或调小';
-
-  @override
-  String get readerLineHeightHint => '调整阅读节奏';
 
   @override
   String get readerBrightnessDim => '暗';
@@ -1983,7 +1980,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get addNoteHint => '寫點什麼…';
 
   @override
-  String get deleteNote => '刪除筆記';
+  String get deleteHighlight => '刪除高亮';
+
+  @override
+  String get deleteHighlightTitle => '刪除這條高亮？';
+
+  @override
+  String get deleteHighlightBody => '寫在上面的筆記也會一起刪除，無法復原。';
 
   @override
   String get delete => '刪除';
@@ -2367,9 +2370,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerSoftwareDimModeActive => '已進入螢幕調暗模式';
 
   @override
-  String get readerBrightnessHint => '調整閱讀光線';
-
-  @override
   String get readerWarmth => '暖色溫';
 
   @override
@@ -2389,12 +2389,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get readerTypographyFineTuneSubtitle => '字型大小與行高';
-
-  @override
-  String get readerFontSizeHint => '調大或調小';
-
-  @override
-  String get readerLineHeightHint => '調整閱讀節奏';
 
   @override
   String get readerBrightnessDim => '暗';

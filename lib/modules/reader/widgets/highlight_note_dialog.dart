@@ -57,7 +57,17 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
     Navigator.of(context).pop();
   }
 
-  void _handleDelete() {
+  Future<void> _handleDelete() async {
+    final loc = AppLocalizations.of(context)!;
+    final delete = await showNyanConfirmDialog(
+      context,
+      title: loc.deleteHighlightTitle,
+      description: loc.deleteHighlightBody,
+      confirmLabel: loc.delete,
+      cancelLabel: loc.cancel,
+      tone: NyanConfirmTone.danger,
+    );
+    if (delete != true || !mounted) return;
     widget.onDelete?.call();
     Navigator.of(context).pop();
   }
@@ -71,6 +81,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
       description: loc.discardChangesBody,
       confirmLabel: loc.discardChanges,
       cancelLabel: loc.keepEditing,
+      tone: NyanConfirmTone.danger,
     );
     if (discard == true && mounted) Navigator.of(context).pop();
   }
@@ -90,7 +101,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
         decoration: BoxDecoration(
           color: nyan.surface,
           borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
-          border: Border.all(color: nyan.divider),
+          border: Border.all(color: nyan.floatingEdge),
           boxShadow: NyanShadows.lightCard(nyan),
         ),
         child: SingleChildScrollView(
@@ -118,7 +129,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
                     ),
                     if (widget.onDelete != null)
                       IconButton(
-                        tooltip: loc.deleteNote,
+                        tooltip: loc.deleteHighlight,
                         onPressed: _handleDelete,
                         constraints: const BoxConstraints.tightFor(
                           width: NyanSpacing.minTapTarget,

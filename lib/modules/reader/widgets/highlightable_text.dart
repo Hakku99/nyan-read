@@ -264,6 +264,7 @@ class _HighlightableTextState extends State<HighlightableText> {
     // boundary and style each piece by what covers it. A recognizer belongs to
     // the highlight or link, not the piece.
     final text = widget.text;
+    final onDark = widget.backgroundColor.computeLuminance() < 0.5;
     final placed = <Highlight>[];
     var highlightedTo = 0;
     for (final highlight in paragraphHighlights) {
@@ -318,7 +319,7 @@ class _HighlightableTextState extends State<HighlightableText> {
           }
           style = style.copyWith(
             backgroundColor:
-                parseHighlightColor(highlight.colorCode).withValues(alpha: 0.4),
+                highlightFill(highlight.colorCode, onDark: onDark),
           );
           // A link inside a highlight stays a link.
           recognizer ??= _acquireRecognizer(
@@ -415,6 +416,8 @@ class _HighlightableTextState extends State<HighlightableText> {
             );
           }
           editableTextState.hideToolbar();
+          // Done with it: the handles would stay over the text.
+          editableTextState.widget.focusNode.unfocus();
         },
         onCopy: () {
           if (selectedText.isNotEmpty) {
