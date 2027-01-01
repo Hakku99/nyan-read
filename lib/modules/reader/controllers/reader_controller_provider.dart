@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/book.dart';
@@ -31,10 +33,14 @@ class ReaderControllerProviderArgs {
 /// while the creation/disposal path is moved under Riverpod control.
 final readerControllerRpProvider = Provider.autoDispose
     .family<ReaderController, ReaderControllerProviderArgs>((ref, args) {
+  final shelf = ref.read(bookshelfPreferencesRpProvider);
   final controller = ReaderController(
     args.book,
     readerPreferencesService: ref.read(readerPreferencesRpProvider),
     databaseService: ref.read(databaseServiceRpProvider),
+    // Not waited for: the shelf can do without the name.
+    onChapterSaved: (name) =>
+        unawaited(shelf.setChapterName(args.book.id, name)),
     // Seeded here (no BuildContext) so the first frame already has the right
     // canvas; live flips arrive via ReaderPage.didChangePlatformBrightness.
     appBrightness: ref.read(themeManagerRpProvider).effectiveBrightness,

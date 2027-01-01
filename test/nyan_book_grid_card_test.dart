@@ -1,156 +1,140 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/models/book.dart';
-import 'package:nyan_read/core/theme/nyan_shelf_ui.dart';
+import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
+import 'package:nyan_read/core/ui/components/nyan_book_cover.dart';
 import 'package:nyan_read/core/ui/components/nyan_book_grid_card.dart';
+import 'package:nyan_read/core/ui/nyan_icons.dart';
 
-/// Tracks the bundle3.jsx BookCard rewrite: portrait cover (120:156) with a
-/// format badge overlay, a 3pt progress bar (only once progress > 0), then the title below — no
-/// outer padded card box.
-void main() {
-  Book makeBook({
-    String title = 'Test Book',
-    String author = 'Author',
-    String format = 'txt',
-    double progress = 0.5,
-  }) {
-    return Book(
+Book _book({String title = '长夜行舟', double progress = 0}) => Book(
       id: '1',
       title: title,
-      author: author,
-      filePath: '/test.txt',
-      format: format,
+      author: '作者',
+      format: 'txt',
       currentProgress: progress,
+      contentSignature: 'sig',
     );
-  }
 
-  Future<void> pumpCard(
-    WidgetTester tester, {
-    required Book book,
-    bool isSelected = false,
-    bool isSelectionMode = false,
-  }) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: themePresets[ThemePreset.creamLight]!.themeData,
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 113,
-              child: NyanBookGridCard(
-                book: book,
-                isSelected: isSelected,
-                isSelectionMode: isSelectionMode,
-                onTap: () {},
-                onLongPress: () {},
+Future<void> _pump(WidgetTester tester, Widget child,
+    {double width = 112, double scale = 1}) =>
+    tester.pumpWidget(MaterialApp(
+      theme: readerThemeData(NyanColors.paperLight),
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: Scaffold(
+            body: Center(child: SizedBox(width: width, child: child))),
+      ),
+    ));
+
+void main() {
+  group('cloth cover', () {
+    test('a book always has the same colour, and all six are used', () {
+      final used = {
+        for (var i = 0; i < 200; i++) NyanClothCover.colorFor('signature $i')
+      };
+      expect(used, NyanColors.cloth.toSet());
+      // Pinned: another hash would repaint every shelf.
+      expect(NyanColors.cloth.indexOf(NyanClothCover.colorFor('sig')), 5);
+    });
+
+    testWidgets('has the title on its label, upright in columns',
+        (tester) async {
+      await _pump(tester, NyanBookCover(book: _book(title: '北境守望者与无名之城')));
+      final right = tester.getRect(find.text('北\n境\n守\n望\n者'));
+      final left = tester.getRect(find.text('与\n无\n名\n之\n城'));
+      expect(left.right, lessThanOrEqualTo(right.left));
+      final cover = tester.getRect(find.byType(NyanBookCover));
+      expect(cover.contains(right.bottomRight), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('does not grow its label with the system font',
+        (tester) async {
+      await _pump(tester, NyanBookCover(book: _book()));
+      final before = tester.getSize(find.text('长\n夜\n行\n舟'));
+      await _pump(tester, NyanBookCover(book: _book()), scale: 1.3);
+      expect(tester.getSize(find.text('长\n夜\n行\n舟')), before);
+    });
+
+    testWidgets('a thumbnail has no writing', (tester) async {
+      await _pump(tester, NyanBookCover(book: _book()), width: 44);
+      expect(find.byType(Text), findsNothing);
+    });
+  });
+
+  group('grid card', () {
+    NyanBookGridCard card(
+            {double progress = 0, bool selecting = false, bool on = false}) =>
+        NyanBookGridCard(
+          book: _book(progress: progress),
+          isSelectionMode: selecting,
+          isSelected: on,
+          onTap: () {},
+        );
+
+    testWidgets('titles line up with and without progress', (tester) async {
+      await _pump(tester, card());
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      final y = tester.getTopLeft(find.text('长夜行舟')).dy;
+      await _pump(tester, card(progress: 0.4));
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(tester.getTopLeft(find.text('长夜行舟')).dy, y);
+    });
+
+    testWidgets('multi-select shows a tick, not only a colour',
+        (tester) async {
+      await _pump(tester, card(selecting: true));
+      expect(find.byIcon(NyanIcons.check), findsNothing);
+      await _pump(tester, card(selecting: true, on: true));
+      expect(find.byIcon(NyanIcons.check), findsOneWidget);
+    });
+
+    testWidgets('reads out title, progress and selection', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, card(progress: 0.42, selecting: true, on: true));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('长夜行舟, 42%')),
+        matchesSemantics(
+          label: '长夜行舟, 42%',
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    for (final scale in [1.0, 1.3]) {
+      testWidgets('fits its grid cell at $scale x text', (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          theme: readerThemeData(NyanColors.paperDark),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => GridView(
+                padding: const EdgeInsets.all(16),
+                gridDelegate: NyanBookGridCard.gridDelegate(context),
+                children: [
+                  NyanBookGridCard(
+                    book: _book(title: '很长的书名' * 8, progress: 0.5),
+                    onTap: () {},
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-      ),
-    );
-    await tester.pump();
-  }
-
-  // ── Cover ──────────────────────────────────────────────────────────────────
-  group('NyanBookGridCard cover', () {
-    testWidgets('cover uses the 120:156 portrait ratio', (tester) async {
-      await pumpCard(tester, book: makeBook());
-      final aspect = tester.widget<AspectRatio>(find.byType(AspectRatio));
-      expect(aspect.aspectRatio, NyanShelfUi.gridCoverAspectRatio);
-    });
-  });
-
-  // ── Format badge ───────────────────────────────────────────────────────────
-  group('NyanBookGridCard format badge', () {
-    testWidgets('renders the uppercased format', (tester) async {
-      await pumpCard(tester, book: makeBook(format: 'epub'));
-      expect(find.text('EPUB'), findsOneWidget);
-    });
-
-    testWidgets('badge stays visible in selection mode', (tester) async {
-      await pumpCard(
-        tester,
-        book: makeBook(format: 'epub'),
-        isSelectionMode: true,
-      );
-      expect(find.text('EPUB'), findsOneWidget);
-    });
-  });
-
-  // ── Title + author ─────────────────────────────────────────────────────────
-  group('NyanBookGridCard text', () {
-    // Grid card shows the title only; the author lives in list rows.
-    testWidgets('renders title but not the author', (tester) async {
-      await pumpCard(tester, book: makeBook(title: 'Genji', author: 'Murasaki'));
-      expect(find.text('Genji'), findsOneWidget);
-      expect(find.text('Murasaki'), findsNothing);
-    });
-
-    testWidgets('title reserves 32pt 2-line slot', (tester) async {
-      await pumpCard(tester, book: makeBook(title: 'Short'));
-      final box = tester.widget<ConstrainedBox>(
-        find
-            .ancestor(
-              of: find.text('Short'),
-              matching: find.byType(ConstrainedBox),
-            )
-            .first,
-      );
-      expect(box.constraints.minHeight, NyanShelfUi.gridCardTitleMinHeight);
-      expect(box.constraints.minHeight, 32.0);
-    });
-
-    testWidgets('long title truncates at 2 lines', (tester) async {
-      await pumpCard(
-        tester,
-        book: makeBook(
-          title: 'A Very Long Book Title That Should Never Grow the Card',
-        ),
-      );
-      final text = tester.widget<Text>(
-        find.textContaining('A Very Long Book Title'),
-      );
-      expect(text.maxLines, 2);
-      expect(text.overflow, TextOverflow.ellipsis);
-    });
-  });
-
-  // ── Progress bar ───────────────────────────────────────────────────────────
-  group('NyanBookGridCard progress bar', () {
-    testWidgets('3pt tall, value matches progress when started',
-        (tester) async {
-      await pumpCard(tester, book: makeBook(progress: 0.5));
-      final bar = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
-      );
-      expect(bar.minHeight, NyanShelfUi.progressBarHeight);
-      expect(bar.minHeight, 3.0);
-      expect(bar.value, closeTo(0.5, 0.001));
-    });
-
-    testWidgets('hidden at 0% (spec: only once reading has started)',
-        (tester) async {
-      await pumpCard(tester, book: makeBook(progress: 0.0));
-      expect(find.byType(LinearProgressIndicator), findsNothing);
-    });
-  });
-
-  // ── Token constants ────────────────────────────────────────────────────────
-  group('NyanShelfUi token values', () {
-    test('progressBarHeight is 3', () {
-      expect(NyanShelfUi.progressBarHeight, 3.0);
-    });
-    test('gridCoverAspectRatio is 120/156', () {
-      expect(NyanShelfUi.gridCoverAspectRatio, 120.0 / 156.0);
-    });
-    test('gridCardTitleMinHeight is 32', () {
-      expect(NyanShelfUi.gridCardTitleMinHeight, 32.0);
-    });
-    test('grid gutters are 12 / 16', () {
-      expect(NyanShelfUi.gridCrossAxisSpacing, 12.0);
-      expect(NyanShelfUi.gridMainAxisSpacing, 16.0);
-    });
+        ));
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

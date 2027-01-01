@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +37,7 @@ class BookshelfPreferencesService {
       'bookshelf_pending_file_deletions';
   static const String _keyPendingGrantReleases =
       'bookshelf_pending_grant_releases';
+  static const String _keyChapterNames = 'bookshelf_chapter_names';
   static const int _maxRecentSearches = 5;
 
   // Default values
@@ -55,6 +57,45 @@ class BookshelfPreferencesService {
   Future<void> setHeroCollapsed(bool value) async {
     _heroCollapsed = value;
     await _prefs?.setBool(_keyHeroCollapsed, value);
+  }
+
+  Map<String, String> _chapterNames = {};
+
+  /// The chapter a book was last left in, as the reader named it; for the
+  /// shelf only, where no book is open. The reader never reads it back.
+  String? chapterNameOf(String bookId) => _chapterNames[bookId];
+
+  /// Null forgets the name.
+  Future<void> setChapterName(String bookId, String? name) async {
+    if (_chapterNames[bookId] == name) return;
+    if (name == null) {
+      _chapterNames.remove(bookId);
+    } else {
+      _chapterNames[bookId] = name;
+    }
+    await _saveChapterNames();
+  }
+
+  /// Forgets every book for which [isGone].
+  Future<void> forgetChapterNames(bool Function(String bookId) isGone) async {
+    final before = _chapterNames.length;
+    _chapterNames.removeWhere((id, _) => isGone(id));
+    if (_chapterNames.length != before) await _saveChapterNames();
+  }
+
+  Future<void> _saveChapterNames() async {
+    await _prefs?.setString(_keyChapterNames, jsonEncode(_chapterNames));
+  }
+
+  Map<String, String> _readChapterNames() {
+    try {
+      final stored = _prefs?.getString(_keyChapterNames);
+      if (stored == null) return {};
+      return (jsonDecode(stored) as Map).cast<String, String>().map(MapEntry.new);
+    } catch (e) {
+      debugPrint('Discarding malformed chapter names: ${e.runtimeType}');
+      return {};
+    }
   }
 
   // Getters
@@ -149,6 +190,7 @@ class BookshelfPreferencesService {
     _privateStatusFilter = _readStatusFilter(_keyPrivateStatusFilter);
 
     _heroCollapsed = _prefs!.getBool(_keyHeroCollapsed) ?? false;
+    _chapterNames = _readChapterNames();
   }
 
   ShelfStatusFilter _readStatusFilter(String key) {

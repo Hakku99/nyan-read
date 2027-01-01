@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../theme/nyan_colors.dart';
 import '../theme/nyan_spacing.dart';
+import 'components/nyan_floating.dart';
 
 /// Presents a [NyanOnePaperSheet] (or any widget) as a floating modal panel
 /// with the "One Paper" inset configuration:
@@ -37,8 +39,7 @@ Future<T?> showNyanSheet<T>({
     barrierDismissible: isDismissible,
     // barrierLabel is required by accessibility when barrierDismissible=true.
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    // --scrim: rgba(40, 36, 30, 0.34) — warm-ink dim, not clinical black.
-    barrierColor: const Color(0x57282420),
+    barrierColor: NyanColors.sheetScrim,
     // --dur-chrome: 280ms entry; exit mirrors entry via reverse animation.
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (ctx, animation, secondaryAnimation) {
@@ -57,7 +58,7 @@ Future<T?> showNyanSheet<T>({
           child: Material(
             // Transparent so NyanOnePaperSheet owns its own surface + shadow.
             type: MaterialType.transparency,
-            child: themes.wrap(Builder(builder: builder)),
+            child: themes.wrap(NyanFloating(builder: builder)),
           ),
         ),
       );

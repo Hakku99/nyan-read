@@ -46,13 +46,12 @@ void main() {
 
   // ── Shape ──────────────────────────────────────────────────────────────────
   group('NyanFAB shape', () {
-    testWidgets('uses NyanRadius.dock (24pt) corner radius', (tester) async {
+    testWidgets('has the corners of a control', (tester) async {
       await pumpFab(tester);
       final shape = readFab(tester).shape as RoundedRectangleBorder;
       expect(
         shape.borderRadius,
-        BorderRadius.circular(NyanRadius.dock),
-        reason: 'design-system parity (942c053): FAB uses NyanRadius.dock (24pt)',
+        BorderRadius.circular(NyanRadius.paperControl),
       );
     });
   });

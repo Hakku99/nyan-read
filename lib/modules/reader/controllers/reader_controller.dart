@@ -9,6 +9,7 @@ import '../../../core/models/highlight.dart';
 import '../../../core/services/database_service.dart';
 import '../../../core/services/reader_preferences_service.dart';
 import '../../../core/utils/book_source_access.dart';
+import '../../../core/utils/chapter_heading_display.dart';
 import '../../../core/utils/lifecycle_registry.dart';
 import 'brightness_controller.dart';
 import '../reader_engine/epub/epub_reader.dart';
@@ -45,6 +46,7 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
     this.book, {
     required ReaderPreferencesService readerPreferencesService,
     required DatabaseService databaseService,
+    void Function(String? name)? onChapterSaved,
     Brightness appBrightness = Brightness.light,
   })  : _readerPreferencesService = readerPreferencesService,
         _databaseService = databaseService {
@@ -76,9 +78,22 @@ class ReaderController extends ChangeNotifier with WidgetsBindingObserver {
       lifecycle: _lifecycle,
       databaseService: _databaseService,
       onProgressUpdated: _safeNotifyListeners,
+      onPositionSaved: onChapterSaved == null
+          ? null
+          : (position) => onChapterSaved(_chapterNameAt(position)),
       canSavePosition:
           reader is PdfReaderEngine ? () => reader.canSaveReadingPosition : null,
     );
+  }
+
+  /// Null for a chapter without a name of its own.
+  String? _chapterNameAt(ReadingPosition position) {
+    final index = metaManager.chapterIndexFor(position);
+    if (index == null) return null;
+    final name =
+        normalizeChapterHeadingForDisplay(metaManager.chapters[index].title)
+            .trim();
+    return name.isEmpty ? null : name;
   }
 
   void _safeNotifyListeners() {

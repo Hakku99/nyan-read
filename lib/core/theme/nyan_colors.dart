@@ -121,6 +121,23 @@ class NyanColors {
   static const Color paperDarkOnPrimary = Color(0xFF1C1F16);
   static const Color paperDarkError = Color(0xFFE09A86);
 
+  /// Cloth covers of books without a picture (AGENTS.md §4.3); the same in
+  /// light and dark.
+  static const List<Color> cloth = [
+    Color(0xFF2F4A5E),
+    Color(0xFF8A5140),
+    Color(0xFF5A6840),
+    Color(0xFF6D566B),
+    Color(0xFF3C6668),
+    Color(0xFF3A3B36),
+  ];
+
+  /// Top edge of a bottom sheet on the old dark look.
+  static const Color sheetCatchLight = Color(0x0DFFFFFF);
+
+  /// Behind bottom sheets.
+  static const Color sheetScrim = Color(0x57282420);
+
   /// Behind the reader's chapter list and dialogs.
   static const Color readerScrim = Color(0x73000000);
 

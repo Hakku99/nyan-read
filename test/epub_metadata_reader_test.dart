@@ -68,6 +68,18 @@ void main() {
     expect(meta?.author, 'Ada Lovelace, 夏目漱石');
   });
 
+  test('the import gets the cover while the file is at hand', () async {
+    final file = await _writeEpub(tempDir, '<dc:title>T</dc:title>');
+    final covers = <Uint8List?>[];
+    final meta = await readEpubMetadataForImport(
+      sourceType: BookSourceType.filePath,
+      sourceLocator: file.path,
+      onCover: covers.add,
+    );
+    expect(meta?.title, 'T');
+    expect(covers, [null]); // Found to have none: not asked again.
+  });
+
   test('absent or blank fields come back null so the caller keeps defaults',
       () async {
     final blank = await _writeEpub(tempDir, '<dc:title>   </dc:title>',

@@ -12,7 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/services/bookshelf_preferences_service.dart';
 import 'package:nyan_read/core/services/database_service.dart';
+import 'package:nyan_read/core/utils/book_cover_cache.dart';
 import 'package:nyan_read/core/utils/book_source_access.dart';
+import 'package:nyan_read/core/utils/own_book_covers.dart';
 import 'package:nyan_read/modules/bookshelf/bookshelf_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -138,6 +140,15 @@ void main() {
     expect(db.books.keys, contains('b1'));
     expect(db.bookmarksByBook['b1']!.single['note'], 'keep me');
     expect(db.highlightsByBook['b1']!.single['selected_text'], 'hello');
+  });
+
+  test('a deleted book loses its chapter name, undo brings it back', () async {
+    await prefs.setChapterName('b1', 'Chapter 3');
+    vm.toggleSelectionMode(active: true, initialBookId: 'b1');
+    await vm.deleteSelectedBooks(false);
+    expect(prefs.chapterNameOf('b1'), isNull);
+    await vm.undoLastDelete();
+    expect(prefs.chapterNameOf('b1'), 'Chapter 3');
   });
 
   test('undo within grace window keeps the source file alive', () async {
@@ -363,6 +374,26 @@ void main() {
       expect(db.bookmarksByBook.containsKey('p1'), isFalse);
       expect(vm.privateBooks, isEmpty);
       expect(vm.selectedBookIds, {'b1'});
+    });
+
+    test('takes covers and chapter names of private books along', () async {
+      final dir = await Directory.systemTemp.createTemp('nyan_erase');
+      addTearDown(() => dir.delete(recursive: true));
+      BookCoverCache.cacheRoot = () async => dir;
+      for (final id in ['b1', 'p1']) {
+        await OwnBookCovers.remember(id, Uint8List.fromList([1]));
+        await prefs.setChapterName(id, 'Chapter of $id');
+      }
+      await vm.eraseAllPrivateBooks();
+      expect(OwnBookCovers.isKnown('p1'), isFalse);
+      expect([for (final f in dir.listSync(recursive: true).whereType<File>()) f.path],
+          [endsWith('b1.jpg')]);
+      expect(prefs.chapterNameOf('p1'), isNull);
+      // As after a restart.
+      final reread = BookshelfPreferencesService();
+      await reread.initialize();
+      expect(reread.chapterNameOf('p1'), isNull);
+      expect(reread.chapterNameOf('b1'), 'Chapter of b1');
     });
 
     test('a public-only Undo snapshot survives an erase', () async {

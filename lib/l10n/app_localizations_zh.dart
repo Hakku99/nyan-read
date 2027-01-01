@@ -515,7 +515,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get alsoDeleteFilesFromDevice => '同时删除设备上的文件';
 
   @override
-  String get alsoDeleteFilesFromDeviceDesc => '原始 EPUB/PDF 文件将被永久删除，而不只是移出书架。';
+  String get alsoDeleteFilesFromDeviceDesc => '原始文件将被永久删除，而不只是移出书架。';
 
   @override
   String get deleteButton => '删除';
@@ -540,13 +540,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importFiles => '导入文件';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择 $count 本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => '正在读';
+
+  @override
+  String importBooksTo(String shelf) {
+    return '添加到$shelf。支持 TXT、EPUB、PDF。';
+  }
+
+  @override
   String get importBooksTitle => '导入书籍';
-
-  @override
-  String get importBooksSubtitle => '继续向书架添加书籍。';
-
-  @override
-  String get importBooksEmptySubtitle => '导入第一本书，开始阅读。';
 
   @override
   String get importFilesSubtitle => '浏览并打开 .txt、.epub 或 .pdf 文件';
@@ -571,12 +583,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shelfFilterNoMatches => '该筛选下暂无书籍';
-
-  @override
-  String get supportedFormats => '支持的格式';
-
-  @override
-  String get supportedFormatsSubtitle => '纯文本、电子书和文档文件。';
 
   @override
   String get supportedFormatsDescription =>
@@ -2131,7 +2137,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get alsoDeleteFilesFromDevice => '同時刪除裝置上的檔案';
 
   @override
-  String get alsoDeleteFilesFromDeviceDesc => '原始 EPUB/PDF 檔案將被永久刪除，而不只是移出書架。';
+  String get alsoDeleteFilesFromDeviceDesc => '原始檔案將被永久刪除，而不只是移出書架。';
 
   @override
   String get deleteButton => '刪除';
@@ -2156,13 +2162,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importFiles => '匯入檔案';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已選擇 $count 本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => '正在讀';
+
+  @override
+  String importBooksTo(String shelf) {
+    return '加入$shelf。支援 TXT、EPUB、PDF。';
+  }
+
+  @override
   String get importBooksTitle => '匯入書籍';
-
-  @override
-  String get importBooksSubtitle => '繼續向書架新增書籍。';
-
-  @override
-  String get importBooksEmptySubtitle => '匯入第一本書，開始閱讀。';
 
   @override
   String get importFilesSubtitle => '瀏覽並開啟 .txt、.epub 或 .pdf 檔案';
@@ -2187,12 +2205,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shelfFilterNoMatches => '該篩選下尚無書籍';
-
-  @override
-  String get supportedFormats => '支援的格式';
-
-  @override
-  String get supportedFormatsSubtitle => '純文字、電子書和文件檔案。';
 
   @override
   String get supportedFormatsDescription =>

@@ -52,6 +52,12 @@ class NyanPillButton extends StatelessWidget {
       selected
     )) {
       (true, true) => (nyan.primary, nyan.primary, nyan.onPrimary),
+      // Out of use, as the filters are during multi-select.
+      (true, false) when onPressed == null => (
+          nyan.surface,
+          nyan.surfaceMuted,
+          nyan.textSecondary
+        ),
       (true, false) => (nyan.surface, nyan.borderColor, nyan.textPrimary),
       (false, true) => (Colors.transparent, nyan.primaryDeep, nyan.primaryDeep),
       (false, false) => (

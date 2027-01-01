@@ -10,6 +10,8 @@ import 'reader_preferences_service.dart';
 import 'bookshelf_preferences_service.dart';
 import '../theme/theme_manager.dart';
 import '../utils/book_cover_store.dart';
+import '../utils/own_book_covers.dart';
+import '../../modules/bookshelf/epub_cover_extractor.dart';
 import 'language_manager.dart';
 import 'backup_recovery_service.dart';
 import 'reading_reminder_service.dart';
@@ -23,6 +25,7 @@ Future<void> setupServiceLocator() async {
   }
 
   await BookCoverStore.initialize();
+  OwnBookCovers.extractor = extractEpubCoverAsJpegFromFile;
 
   // 1. Core Data & Infrastructure Layer
   debugPrint('--- [DI] 1. 开始注册 DatabaseService ---');

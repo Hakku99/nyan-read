@@ -126,16 +126,20 @@ class BookSourceAccess {
   /// This is the memory-lean way to feed a parser isolate: the book bytes
   /// never exist on the main isolate at all, instead of being read here and
   /// then copied again across the isolate boundary.
+  ///
+  /// [keepCopy] false hands out a throw-away copy of a `content://` book unless
+  /// a kept one is there already; the caller deletes it ([isTemporary]).
   static Future<PdfCompatibleSource> prepareReadableFile(
     Book book, {
     required String extension,
+    bool keepCopy = true,
   }) async {
     switch (BookSourceType.normalize(book.sourceType)) {
       case BookSourceType.filePath:
         return PdfCompatibleSource(path: book.sourceLocator, isTemporary: false);
       case BookSourceType.androidContentUri:
       case BookSourceType.androidTreeUri:
-        return _prepareUriSource(book, extension);
+        return _prepareUriSource(book, extension, keepCopy: keepCopy);
       default:
         throw UnsupportedError('Unsupported source type: ${book.sourceType}');
     }
@@ -207,8 +211,9 @@ class BookSourceAccess {
   /// Books without a signature (legacy, not yet backfilled) are never cached.
   static Future<PdfCompatibleSource> _prepareUriSource(
     Book book,
-    String extension,
-  ) async {
+    String extension, {
+    bool keepCopy = true,
+  }) async {
     final safeSignature = _cacheKey(book.contentSignature);
     if (safeSignature.isEmpty) {
       final tempPath = await copyUri(book.sourceLocator, extension: extension);
@@ -230,6 +235,7 @@ class BookSourceAccess {
     }
 
     final tempPath = await copyUri(book.sourceLocator, extension: extension);
+    if (!keepCopy) return PdfCompatibleSource(path: tempPath, isTemporary: true);
     try {
       await Directory(dir).create(recursive: true);
       // rename is atomic on one filesystem (both live under the Android
