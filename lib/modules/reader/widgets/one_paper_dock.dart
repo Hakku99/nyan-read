@@ -5,9 +5,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/nyan_radius.dart';
+import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/theme/theme_presets.dart';
+import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -70,7 +72,10 @@ class OnePaperDock extends StatelessWidget {
   final double maxSheetHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      NyanFloating(raised: sheetOpen, builder: _buildDock);
+
+  Widget _buildDock(BuildContext context) {
     final nyan = context.nyanTheme;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
@@ -164,11 +169,13 @@ class OnePaperDock extends StatelessWidget {
         curve: _kEasePaper,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          // The page's own paper with a hairline, like the top bar. A sheet
-          // lies over the text, so its edge has to be seen.
+          // At rest the page's own paper, like the top bar.
           color: nyan.surface,
           border: Border.all(
-              color: sheetOpen ? nyan.borderColor : nyan.divider),
+              color: sheetOpen ? nyan.floatingEdge : nyan.divider),
+          boxShadow: sheetOpen
+              ? NyanShadows.lightCard(nyan)
+              : NyanShadows.readerBar(nyan),
           borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
         ),
         child: Column(

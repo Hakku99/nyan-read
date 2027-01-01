@@ -6,6 +6,7 @@ import 'package:nyan_read/core/theme/nyan_radius.dart';
 import 'package:nyan_read/core/theme/nyan_shadows.dart';
 import 'package:nyan_read/core/theme/nyan_spacing.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
+import 'package:nyan_read/core/ui/components/nyan_floating.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/core/ui/nyan_theme_context.dart';
 import '../../../core/models/highlight.dart';
@@ -34,7 +35,9 @@ class TextSelectionMenu extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NyanFloating(builder: _buildMenu);
+
+  Widget _buildMenu(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
     final radius = BorderRadius.circular(NyanRadius.paperDialog);
@@ -48,7 +51,7 @@ class TextSelectionMenu extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: nyan.borderColor),
+          side: BorderSide(color: nyan.floatingEdge),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -210,6 +213,11 @@ Color parseHighlightColor(String colorCode) {
 /// under the full mark (4.5:1, AGENTS.md §4.2.1).
 Color highlightFill(String colorCode, {required bool onDark}) =>
     parseHighlightColor(colorCode).withValues(alpha: onDark ? 0.3 : 0.4);
+
+/// The line under a mark on light paper, where the pens are about as light as
+/// the page itself: yellow on sepia differs in hue only.
+Color highlightLine(String colorCode) => Color.lerp(
+    parseHighlightColor(colorCode), NyanColors.paperLightText, 0.55)!;
 
 /// Looks the selection up in the browser.
 Future<void> searchSelectionInBrowser(

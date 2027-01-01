@@ -10,6 +10,7 @@ import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/theme/theme_presets.dart';
 import '../../../core/ui/components/nyan_confirm_dialog.dart';
+import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/components/nyan_overlay_style.dart';
 import '../../../core/ui/components/nyan_primary_button.dart';
 import '../../../core/ui/nyan_theme_context.dart';
@@ -274,11 +275,13 @@ Future<void> showHighlightNoteDialog(
   required Function(String? note, String? colorCode) onSave,
   VoidCallback? onDelete,
 }) async {
-  final dialog = HighlightNoteDialog(
-    highlight: highlight,
-    initialNote: initialNote,
-    onSave: onSave,
-    onDelete: onDelete,
+  final dialog = NyanFloating(
+    builder: (_) => HighlightNoteDialog(
+      highlight: highlight,
+      initialNote: initialNote,
+      onSave: onSave,
+      onDelete: onDelete,
+    ),
   );
   final nyan = context.nyanTheme;
   await showDialog<void>(

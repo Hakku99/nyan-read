@@ -11,6 +11,7 @@ import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_pill_button.dart';
 import 'package:nyan_read/core/ui/components/nyan_primary_button.dart';
 import 'package:nyan_read/core/ui/components/segmented_tab_control.dart';
+import 'package:nyan_read/core/utils/snackbar_utils.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/l10n/app_localizations_en.dart';
 import 'package:nyan_read/modules/reader/brightness/brightness_orchestrator.dart';
@@ -84,10 +85,31 @@ void main() {
         expect(contrast(nyan.textPrimary, Color.alphaBlend(mark, canvas)),
             greaterThanOrEqualTo(4.5));
       }
-      // A shadow separates layers on light paper only.
-      if (dark) {
-        expect(contrast(nyan.floatingEdge, canvas), greaterThanOrEqualTo(3));
+      if (!dark) {
+        // Yellow on sepia is no darker than the page; its line is.
+        for (final pen in HighlightColors.all) {
+          expect(contrast(highlightLine(pen), canvas), greaterThanOrEqualTo(3));
+        }
       }
+    });
+
+    test('$name paper: what floats is lighter and just as readable (§4.3)', () {
+      final page = readerNyanTheme(canvas);
+      final float = floatingNyanTheme(page);
+      expect(float.surface.computeLuminance(),
+          greaterThan(canvas.computeLuminance()));
+      expect(contrast(float.floatingEdge, canvas), greaterThan(1.25));
+      for (final ground in [float.surface, float.surfaceMuted]) {
+        expect(contrast(float.textPrimary, ground), greaterThanOrEqualTo(4.5));
+        expect(
+            contrast(float.textSecondary, ground), greaterThanOrEqualTo(4.5));
+        expect(contrast(float.borderColor, ground), greaterThanOrEqualTo(3));
+        expect(contrast(float.primary, ground), greaterThanOrEqualTo(3));
+      }
+      expect(contrast(float.errorPrimaryTextColor, float.surface),
+          greaterThanOrEqualTo(4.5));
+      // A prompt over a dialog lies on the same paper.
+      expect(floatingNyanTheme(float), same(float));
     });
   }
 
@@ -224,6 +246,35 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the button of a toast takes the toast with it', (tester) async {
+    var back = 0;
+    late BuildContext page;
+    await tester.pumpWidget(app(Scaffold(body: Builder(builder: (context) {
+      page = context;
+      return const SizedBox.expand();
+    }))));
+    void show(String text, {VoidCallback? onTap}) => SnackBarUtils.show(
+        page, text,
+        actionLabel: 'back', onActionTap: onTap ?? () {}, bottomClearance: 120);
+
+    show('first', onTap: () {
+      back++;
+      // What the button does may have something to say, too.
+      show('second');
+    });
+    await tester.pumpAndSettle();
+    expect(SnackBarUtils.clearance.value, 120);
+    await tester.tap(find.text('back'));
+    await tester.pumpAndSettle();
+    expect(back, 1);
+    expect(find.text('first'), findsNothing);
+    expect(find.text('second'), findsOneWidget);
+    await tester.tap(find.text('back'));
+    await tester.pumpAndSettle();
+    expect(find.text('second'), findsNothing);
+    expect(SnackBarUtils.clearance.value, 0);
   });
 
   testWidgets('choosing a pen lets go of the selection', (tester) async {
@@ -390,7 +441,7 @@ void main() {
       final nyan = Theme.of(tester.element(find.byType(HighlightNoteDialog)))
           .extension<NyanTheme>()!;
       expect(nyan.paper, isTrue);
-      expect(nyan.surface, NyanColors.paperDark);
+      expect(nyan.surface, NyanColors.paperDarkRaised);
     });
   });
 

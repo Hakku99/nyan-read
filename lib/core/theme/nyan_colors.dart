@@ -92,6 +92,8 @@ class NyanColors {
   static const Color readerBgSepia = Color(0xFFEDE3C7);
   static const Color readerBgSumi = Color(0xFF242424);
   static const Color readerBgCharcoal = Color(0xFF141414);
+  static const Color readerBgSepiaRaised = Color(0xFFF7F0DE);
+  static const Color readerBgCharcoalRaised = Color(0xFF242321);
 
   // ===========================================================================
   // Palette of AGENTS.md §4.2.1. The reader uses it already, see
@@ -99,6 +101,7 @@ class NyanColors {
   // ===========================================================================
   static const Color paperLightBackground = Color(0xFFEEF0EA);
   static const Color paperLight = Color(0xFFF7F6F0);
+  static const Color paperLightRaised = Color(0xFFFDFCF8);
   static const Color paperLightMuted = Color(0xFFE4E7DF);
   static const Color paperLightText = Color(0xFF23271F);
   static const Color paperLightTextSecondary = Color(0xFF5C6256);
@@ -109,6 +112,7 @@ class NyanColors {
 
   static const Color paperDarkBackground = Color(0xFF1C1A17);
   static const Color paperDark = Color(0xFF26231F);
+  static const Color paperDarkRaised = Color(0xFF353029);
   static const Color paperDarkMuted = Color(0xFF302C27);
   static const Color paperDarkText = Color(0xFFDDD5C7);
   static const Color paperDarkTextSecondary = Color(0xFFA8A092);

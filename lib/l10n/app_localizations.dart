@@ -1470,7 +1470,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeCream.
   ///
   /// In en, this message translates to:
-  /// **'Cream'**
+  /// **'Off-white'**
   String get themeCream;
 
   /// No description provided for @themeSepia.
@@ -1602,7 +1602,7 @@ abstract class AppLocalizations {
   /// No description provided for @readerWarmthLow.
   ///
   /// In en, this message translates to:
-  /// **'Low'**
+  /// **'Off'**
   String get readerWarmthLow;
 
   /// No description provided for @readerWarmthMedium.
@@ -2804,6 +2804,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter password'**
   String get pdfPasswordEnter;
+
+  /// No description provided for @pdfPasswordOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pdfPasswordOpen;
 
   /// No description provided for @pdfPasswordWrong.
   ///

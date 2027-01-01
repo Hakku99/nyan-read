@@ -49,7 +49,8 @@ class ReaderSettingsDisplayPanel extends StatelessWidget {
                       value: brightness.clamp(0.0, 1.0),
                       onChanged: brightnessController.setFromSlider,
                       onChangeEnd: brightnessController.commitFromSlider,
-                      enabled: !follow,
+                      // Free while following the system, as in the top bar's
+                      // card: a drag takes over from it.
                       showPercent: true,
                     ),
                   ),

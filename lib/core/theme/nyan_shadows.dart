@@ -31,13 +31,30 @@ class NyanShadows {
         spreadRadius: 0.75,
       );
 
-  /// Dialogs, menus and toasts on the new look (AGENTS.md §4.2.4).
-  static List<BoxShadow> _floating(NyanTheme nyan) => [
+  /// Dialogs, menus and toasts on the new look (AGENTS.md §4.2.4): a tight
+  /// shadow where the sheet touches, a wide one for its height.
+  static List<BoxShadow> _floating(NyanTheme nyan) {
+    final dark = nyan.brightness == Brightness.dark;
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: dark ? 0.45 : 0.10),
+        blurRadius: 4,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: Colors.black.withValues(alpha: dark ? 0.50 : 0.16),
+        blurRadius: 28,
+        offset: const Offset(0, 8),
+      ),
+    ];
+  }
+
+  /// The reader's bars: just enough to show that the text runs under them.
+  static List<BoxShadow> readerBar(NyanTheme nyan) => [
         BoxShadow(
           color: Colors.black.withValues(
-              alpha: nyan.brightness == Brightness.dark ? 0.40 : 0.12),
-          blurRadius: 24,
-          offset: const Offset(0, 6),
+              alpha: nyan.brightness == Brightness.dark ? 0.35 : 0.08),
+          blurRadius: 12,
         ),
       ];
 

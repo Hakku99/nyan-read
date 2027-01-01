@@ -723,7 +723,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lineHeight => '行高';
 
   @override
-  String get themeCream => '奶油';
+  String get themeCream => '米白';
 
   @override
   String get themeSepia => '棕褐';
@@ -791,7 +791,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerBrightnessBright => '亮';
 
   @override
-  String get readerWarmthLow => '低';
+  String get readerWarmthLow => '关';
 
   @override
   String get readerWarmthMedium => '中';
@@ -1492,6 +1492,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfPasswordEnter => '输入密码';
+
+  @override
+  String get pdfPasswordOpen => '打开';
 
   @override
   String get pdfPasswordWrong => '密码不正确，无法打开此 PDF。';
@@ -2332,7 +2335,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get lineHeight => '行高';
 
   @override
-  String get themeCream => '奶油';
+  String get themeCream => '米白';
 
   @override
   String get themeSepia => '棕褐';
@@ -2400,7 +2403,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerBrightnessBright => '亮';
 
   @override
-  String get readerWarmthLow => '低';
+  String get readerWarmthLow => '關';
 
   @override
   String get readerWarmthMedium => '中';
@@ -3101,6 +3104,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pdfPasswordEnter => '輸入密碼';
+
+  @override
+  String get pdfPasswordOpen => '開啟';
 
   @override
   String get pdfPasswordWrong => '密碼不正確，無法開啟此 PDF。';

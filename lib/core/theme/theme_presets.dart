@@ -103,10 +103,10 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       ? NyanColors.white.withValues(alpha: 0.08)
       : divider;
 
-  /// Edge of what floats over the page (dialogs, sheets, popovers). Dark paper
-  /// swallows a shadow, so there the edge alone has to separate the layers.
+  /// Edge of what floats over the page (dialogs, sheets, popovers): soft, as
+  /// the raised paper and its shadow already tell the layers apart.
   Color get floatingEdge =>
-      paper && brightness == Brightness.dark ? borderColor : divider;
+      paper ? Color.lerp(surface, textPrimary, 0.2)! : divider;
 
   ThemeData get themeData {
     final transparentSurface = surface.withValues(alpha: 0);
@@ -489,6 +489,15 @@ NyanTheme readerNyanTheme(Color canvas) {
       : dark
           ? NyanColors.paperDarkMuted
           : NyanColors.paperLightMuted;
+  final raised = switch (canvas) {
+    NyanColors.paperLight => NyanColors.paperLightRaised,
+    NyanColors.paperDark => NyanColors.paperDarkRaised,
+    NyanColors.readerBgSepia => NyanColors.readerBgSepiaRaised,
+    NyanColors.readerBgCharcoal => NyanColors.readerBgCharcoalRaised,
+    _ => dark
+        ? Color.lerp(canvas, text, 0.08)!
+        : Color.lerp(canvas, NyanColors.paperLightRaised, 0.6)!,
+  };
   final base =
       themePresets[dark ? ThemePreset.sumiDark : ThemePreset.creamLight]!;
   return base.copyWith(
@@ -497,7 +506,7 @@ NyanTheme readerNyanTheme(Color canvas) {
     primaryDeep: primary,
     accent: primary,
     surface: canvas,
-    surfaceRaised: canvas,
+    surfaceRaised: raised,
     surfaceMuted: muted,
     overlayField: muted,
     divider: muted,
@@ -524,6 +533,32 @@ NyanTheme readerNyanTheme(Color canvas) {
     errorBackgroundColor: muted,
   );
 }
+
+/// [nyan] for what lies on a raised layer.
+NyanTheme floatingNyanTheme(NyanTheme nyan) {
+  // Already on one: a prompt over a dialog.
+  if (nyan.surface == nyan.surfaceRaised) return nyan;
+  final dark = nyan.brightness == Brightness.dark;
+  // Dark insets go down to the page. Going further up would leave small print
+  // and edges on them with too little contrast.
+  final inset = dark ? nyan.surface : nyan.surfaceMuted;
+  return nyan.copyWith(
+    surface: nyan.surfaceRaised,
+    surfaceMuted: inset,
+    overlayField: inset,
+    divider: inset,
+    errorBackgroundColor: inset,
+    borderColor: dark
+        ? Color.lerp(nyan.borderColor, nyan.textPrimary, 0.15)!
+        : nyan.borderColor,
+  );
+}
+
+final _floatingThemes = <Color, ThemeData>{};
+
+/// [floatingNyanTheme] as [ThemeData], kept per paper.
+ThemeData floatingThemeData(NyanTheme nyan) =>
+    _floatingThemes[nyan.surface] ??= floatingNyanTheme(nyan).themeData;
 
 final _readerThemes = <Color, ThemeData>{};
 

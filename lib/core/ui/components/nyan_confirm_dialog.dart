@@ -6,6 +6,7 @@ import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 import 'nyan_overlay_style.dart';
 import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
@@ -27,23 +28,9 @@ Future<bool?> showNyanConfirmDialog(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierColor: NyanOverlayStyle.modalBarrierColor(context),
-    builder: (dialogContext) => TweenAnimationBuilder<double>(
-      duration: NyanOverlayStyle.overlayTransitionDuration,
-      curve: NyanOverlayStyle.overlayCurve,
-      tween: Tween(begin: 0, end: 1),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, (1 - value) * 8),
-            child: Transform.scale(
-              scale: 0.98 + (0.02 * value),
-              child: child,
-            ),
-          ),
-        );
-      },
-      child: NyanConfirmDialog(
+    // The route fades it in.
+    builder: (_) => NyanFloating(
+      builder: (_) => NyanConfirmDialog(
         title: title,
         description: description,
         confirmLabel: confirmLabel,

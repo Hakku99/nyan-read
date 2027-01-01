@@ -30,6 +30,10 @@ class SnackBarUtils {
         fromNavigator(false);
   }
 
+  /// Height of the controls the visible toast stays above; 0 without one. The
+  /// page fills the gap between the two, which would show cut-off text.
+  static final ValueNotifier<double> clearance = ValueNotifier(0);
+
   /// Triggers the exit animation on the active toast, if any.
   static void dismiss() {
     _activeController?.triggerDismiss();
@@ -54,6 +58,13 @@ class SnackBarUtils {
       themes: InheritedTheme.capture(from: context, to: null),
       clearance: bottomClearance,
     );
+    // The button has done its work. What it runs may show a toast of its own.
+    final onButton = onActionTap == null
+        ? null
+        : () {
+            dismiss();
+            onActionTap();
+          };
     final NyanResponseStatus status;
     Duration duration;
 
@@ -89,15 +100,17 @@ class SnackBarUtils {
 
     // If a toast is already visible, swap its content in-place so the card
     // container does not flash through an exit+entrance cycle.
-    if (_activeController != null) {
-      _activeController!.replace(
+    final active = _activeController;
+    if (active != null && !active.isDismissing) {
+      clearance.value = bottomClearance;
+      active.replace(
         status: status,
         title: message,
         description: description,
         duration: duration,
         maxLines: clippedLines,
         actionLabel: actionLabel,
-        onActionTap: onActionTap,
+        onActionTap: onButton,
       );
       return;
     }
@@ -119,9 +132,10 @@ class SnackBarUtils {
         duration: duration,
         maxLines: clippedLines,
         actionLabel: actionLabel,
-        onActionTap: onActionTap,
+        onActionTap: onButton,
       );
       _activeController = controller;
+      clearance.value = bottomClearance;
 
       late final OverlayEntry entry;
       entry = OverlayEntry(
@@ -136,7 +150,10 @@ class SnackBarUtils {
                 bottomOffset: NyanSpacing.space12 + host.clearance,
                 onClosed: () {
                   controller.dispose();
-                  if (_activeController == controller) _activeController = null;
+                  if (_activeController == controller) {
+                    _activeController = null;
+                    clearance.value = 0;
+                  }
                   if (_currentEntry == entry) _currentEntry = null;
                   if (entry.mounted) entry.remove();
                   onAction?.call();

@@ -138,7 +138,6 @@ class ReaderSettingsSlider extends StatefulWidget {
     this.min = 0.0,
     this.max = 1.0,
     this.divisions,
-    this.enabled = true,
     this.showPercent = false,
   });
 
@@ -148,7 +147,6 @@ class ReaderSettingsSlider extends StatefulWidget {
   final double min;
   final double max;
   final int? divisions;
-  final bool enabled;
 
   /// Shows the percentage below the track during a drag.
   final bool showPercent;
@@ -163,9 +161,8 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final effective = widget.enabled ? widget.onChanged : null;
-    // A control that is off for now is grey, not see-through.
-    final accent = widget.enabled ? nyan.primary : nyan.borderColor;
+    final effective = widget.onChanged;
+    final accent = nyan.primary;
     final inactive = nyan.textPrimary.withValues(alpha: 0.16);
 
     final slider = SliderTheme(
@@ -180,9 +177,7 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
         trackShape: const _EdgeToEdgeRoundedSliderTrackShape(),
         activeTrackColor: accent,
-        disabledActiveTrackColor: accent,
         inactiveTrackColor: inactive,
-        disabledInactiveTrackColor: inactive,
       ),
       child: Slider(
         value: widget.value,

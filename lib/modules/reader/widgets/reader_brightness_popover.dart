@@ -5,6 +5,7 @@ import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/theme/theme_presets.dart';
+import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -32,7 +33,10 @@ class ReaderBrightnessPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!visible) return const SizedBox.shrink();
+    return NyanFloating(builder: _buildCard);
+  }
 
+  Widget _buildCard(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
 

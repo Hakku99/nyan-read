@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../theme/nyan_colors.dart';
 import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
 import '../../theme/theme_presets.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 
 /// A single selectable option for [showNyanOptionSheet].
 class NyanOptionItem<T> {
@@ -62,12 +64,14 @@ Future<T?> showNyanOptionSheet<T>({
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => NyanOptionSheet<T>(
-      title: title,
-      subtitle: subtitle,
-      options: options,
-      currentValue: currentValue,
-      isActionSheet: isActionSheet,
+    builder: (_) => NyanFloating(
+      builder: (_) => NyanOptionSheet<T>(
+        title: title,
+        subtitle: subtitle,
+        options: options,
+        currentValue: currentValue,
+        isActionSheet: isActionSheet,
+      ),
     ),
   );
 }
@@ -116,6 +120,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
           border: nyan.brightness == Brightness.dark || nyan.paper
               ? Border.all(color: nyan.floatingEdge, width: 1)
               : null,
+          boxShadow: nyan.paper ? NyanShadows.lightCard(nyan) : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

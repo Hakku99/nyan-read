@@ -762,7 +762,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineHeight => 'Line Height';
 
   @override
-  String get themeCream => 'Cream';
+  String get themeCream => 'Off-white';
 
   @override
   String get themeSepia => 'Sepia';
@@ -830,7 +830,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerBrightnessBright => 'Bright';
 
   @override
-  String get readerWarmthLow => 'Low';
+  String get readerWarmthLow => 'Off';
 
   @override
   String get readerWarmthMedium => 'Medium';
@@ -1614,6 +1614,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfPasswordEnter => 'Enter password';
+
+  @override
+  String get pdfPasswordOpen => 'Open';
 
   @override
   String get pdfPasswordWrong => 'That password doesn\'t open this PDF.';

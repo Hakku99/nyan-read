@@ -10,6 +10,7 @@ import '../../theme/nyan_typography.dart';
 import '../../theme/theme_presets.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 
 /// The single shared "what just happened" surface — shown after any action
 /// completes, fails, is skipped, or is mid-flight. One card for the whole app
@@ -117,6 +118,9 @@ class NyanToastController {
       onActionTap: onActionTap,
     );
   }
+
+  /// On its way out; [replace] does nothing any more.
+  bool get isDismissing => _dismissNotifier.value;
 
   /// Starts the card's exit animation. Safe to call more than once.
   void triggerDismiss() {
@@ -436,9 +440,8 @@ BoxDecoration _cardDecoration(NyanTheme nyan) => BoxDecoration(
       borderRadius: BorderRadius.circular(
           nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
       border: Border.all(
-        // In the reader it lies right above the dock, on the same paper.
         color: nyan.paper
-            ? nyan.borderColor
+            ? nyan.floatingEdge
             : nyan.brightness == Brightness.dark
                 ? nyan.divider
                 : Colors.transparent,
@@ -522,6 +525,8 @@ class _NyanResponseOverlayState extends State<NyanResponseOverlay>
   Future<void> _beginExit() async {
     if (_exiting || _isDragging) return;
     _exiting = true;
+    // Tells whoever shows the next one that this card takes no more content.
+    widget.controller.triggerDismiss();
     _timer?.cancel();
     await _cardCtrl.reverse();
     if (mounted) widget.onClosed();
@@ -679,7 +684,9 @@ class _CardShellState extends State<_CardShell>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NyanFloating(builder: _buildCard);
+
+  Widget _buildCard(BuildContext context) {
     final nyan = context.nyanTheme;
 
     return Material(

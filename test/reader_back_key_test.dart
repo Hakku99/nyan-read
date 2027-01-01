@@ -198,7 +198,7 @@ void main() {
         ),
       ),
     ));
-    await tester.tap(find.text('Cream'));
+    await tester.tap(find.text('Off-white'));
     expect(picks, 0);
     await tester.tap(find.text('Sepia'));
     expect(picks, 1);

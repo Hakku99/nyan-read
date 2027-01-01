@@ -53,6 +53,7 @@ import 'widgets/reader_tap_zone.dart';
 import 'widgets/reader_text_gestures.dart';
 import '../../core/services/reading_reminder_service.dart';
 import '../../core/ui/nyan_icons.dart';
+import '../../core/theme/nyan_shadows.dart';
 import '../../core/utils/snackbar_utils.dart';
 import 'widgets/rest_reminder_overlay.dart';
 import '../settings/settings_page.dart';
@@ -410,7 +411,7 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
         NyanSecureFieldConfig(
             label: loc.password, controller: field, autofocus: true),
       ],
-      confirmLabel: loc.pdfPasswordEnter,
+      confirmLabel: loc.pdfPasswordOpen,
       cancelLabel: loc.cancel,
       onConfirm: (values) async => await controller.unlockPdf(values.single)
           ? null
@@ -947,13 +948,19 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                       // 4b. Paper under the dock's lower half and the
                       // navigation buttons: half a line of text would
                       // otherwise show between the two.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: MediaQuery.paddingOf(context).bottom +
-                            NyanSpacing.space12 +
-                            NyanRadius.paperDialog,
+                      // With a toast above the dock it reaches up to that.
+                      ValueListenableBuilder<double>(
+                        valueListenable: SnackBarUtils.clearance,
+                        builder: (context, clearance, child) => Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: MediaQuery.paddingOf(context).bottom +
+                              clearance +
+                              NyanSpacing.space12 +
+                              NyanRadius.paperDialog,
+                          child: child!,
+                        ),
                         child: _chromePaper(controller),
                       ),
 

@@ -67,6 +67,7 @@ class _ReaderTopOverlay extends StatelessWidget {
                 // The page's own paper with a hairline, like the dock.
                 color: nyan.surface,
                 border: Border.all(color: nyan.divider),
+                boxShadow: NyanShadows.readerBar(nyan),
                 borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
               ),
               child: Padding(

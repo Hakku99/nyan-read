@@ -7,6 +7,7 @@ import '../../theme/nyan_typography.dart';
 import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 
 class NyanSecureFieldConfig {
   const NyanSecureFieldConfig({
@@ -37,14 +38,16 @@ Future<bool?> showNyanSecureEntryDialog(
     context: context,
     useRootNavigator: true,
     barrierDismissible: barrierDismissible,
-    builder: (dialogContext) => NyanSecureEntryDialog(
-      title: title,
-      description: description,
-      fields: fields,
-      confirmLabel: confirmLabel,
-      cancelLabel: cancelLabel,
-      onConfirm: onConfirm,
-      icon: icon,
+    builder: (_) => NyanFloating(
+      builder: (_) => NyanSecureEntryDialog(
+        title: title,
+        description: description,
+        fields: fields,
+        confirmLabel: confirmLabel,
+        cancelLabel: cancelLabel,
+        onConfirm: onConfirm,
+        icon: icon,
+      ),
     ),
   );
 }

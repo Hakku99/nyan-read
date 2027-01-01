@@ -320,6 +320,14 @@ class _HighlightableTextState extends State<HighlightableText> {
           style = style.copyWith(
             backgroundColor:
                 highlightFill(highlight.colorCode, onDark: onDark),
+            decoration: onDark
+                ? null
+                : TextDecoration.combine([
+                    TextDecoration.underline,
+                    if (style.decoration case final own?) own,
+                  ]),
+            decorationColor: onDark ? null : highlightLine(highlight.colorCode),
+            decorationThickness: onDark ? null : 2,
           );
           // A link inside a highlight stays a link.
           recognizer ??= _acquireRecognizer(
