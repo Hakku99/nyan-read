@@ -2937,6 +2937,18 @@ abstract class AppLocalizations {
   /// **'Bookmark removed'**
   String get bookmarkRemoved;
 
+  /// No description provided for @highlightsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight deleted} other{{count} highlights deleted}}'**
+  String highlightsRemoved(int count);
+
+  /// No description provided for @bookmarksRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bookmark removed} other{{count} bookmarks removed}}'**
+  String bookmarksRemoved(int count);
+
   /// No description provided for @bookmarkFailed.
   ///
   /// In en, this message translates to:

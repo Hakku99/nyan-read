@@ -1553,6 +1553,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarkRemoved => '已移除书签';
 
   @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 条高亮',
+      one: '已删除高亮',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 个书签',
+      one: '已移除书签',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bookmarkFailed => '书签操作失败，请重试';
 
   @override
@@ -3151,6 +3173,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bookmarkRemoved => '已移除書籤';
+
+  @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已刪除 $count 條劃線',
+      one: '已刪除劃線',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已移除 $count 個書籤',
+      one: '已移除書籤',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get bookmarkFailed => '書籤操作失敗，請重試';

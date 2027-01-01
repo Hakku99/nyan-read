@@ -828,6 +828,22 @@
   "addBookmark": "添加书签",
   "removeBookmark": "移除书签",
   "bookmarkRemoved": "已移除书签",
+  "highlightsRemoved": "{count, plural, =1{已删除高亮} other{已删除 {count} 条高亮}}",
+  "@highlightsRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksRemoved": "{count, plural, =1{已移除书签} other{已移除 {count} 个书签}}",
+  "@bookmarksRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookmarkFailed": "书签操作失败，请重试",
   "appSettings": "应用设置",
   "clearText": "清除文字",

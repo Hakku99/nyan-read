@@ -34,6 +34,9 @@ class SnackBarUtils {
   /// page fills the gap between the two, which would show cut-off text.
   static final ValueNotifier<double> clearance = ValueNotifier(0);
 
+  /// A toast is up and not on its way out.
+  static bool get isShowing => _activeController?.isDismissing == false;
+
   /// Triggers the exit animation on the active toast, if any.
   static void dismiss() {
     _activeController?.triggerDismiss();

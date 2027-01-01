@@ -852,6 +852,22 @@
   "addBookmark": "Bookmark this page",
   "removeBookmark": "Remove bookmark",
   "bookmarkRemoved": "Bookmark removed",
+  "highlightsRemoved": "{count, plural, =1{Highlight deleted} other{{count} highlights deleted}}",
+  "@highlightsRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarksRemoved": "{count, plural, =1{Bookmark removed} other{{count} bookmarks removed}}",
+  "@bookmarksRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bookmarkFailed": "The bookmark could not be changed. Please try again.",
   "appSettings": "App settings",
   "clearText": "Clear text",

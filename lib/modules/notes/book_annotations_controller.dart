@@ -72,6 +72,15 @@ class BookAnnotationsController {
   Future<void> deleteHighlight(String id) => _db.deleteHighlight(id);
 
   Future<void> deleteBookmark(String id) => _db.deleteBookmark(id);
+
+  /// Puts back what [deleteHighlight] took, note included.
+  Future<void> restoreHighlight(Highlight highlight) =>
+      _db.insertHighlight(highlight.toMap());
+
+  /// Puts back a row of [loadBookmarks]. `index` is its label on the page,
+  /// not a column.
+  Future<void> restoreBookmark(Map<String, dynamic> row) =>
+      _db.insertBookmark({...row}..remove('index'));
 }
 
 /// Orders bookmarks to match the page's date-grouped layout: days newest

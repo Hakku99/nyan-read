@@ -474,6 +474,8 @@
   "addBookmark": "新增書籤",
   "removeBookmark": "移除書籤",
   "bookmarkRemoved": "已移除書籤",
+  "highlightsRemoved": "{count, plural, =1{已刪除劃線} other{已刪除 {count} 條劃線}}",
+  "bookmarksRemoved": "{count, plural, =1{已移除書籤} other{已移除 {count} 個書籤}}",
   "bookmarkFailed": "書籤操作失敗，請重試",
   "appSettings": "應用程式設定",
   "clearText": "清除文字",

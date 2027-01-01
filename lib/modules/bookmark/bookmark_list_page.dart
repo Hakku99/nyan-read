@@ -9,9 +9,9 @@ import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_theme_context.dart';
-import '../../core/utils/snackbar_utils.dart';
 import '../notes/annotations_load_error.dart';
 import '../notes/book_annotations_provider.dart';
+import '../notes/undoable_removal.dart';
 
 class BookmarkListPage extends ConsumerStatefulWidget {
   final String bookId;
@@ -27,7 +27,8 @@ class BookmarkListPage extends ConsumerStatefulWidget {
   ConsumerState<BookmarkListPage> createState() => _BookmarkListPageState();
 }
 
-class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
+class _BookmarkListPageState extends ConsumerState<BookmarkListPage>
+    with UndoableRemoval<Map<String, dynamic>, BookmarkListPage> {
   List<Map<String, dynamic>> _bookmarks = [];
   bool _isLoading = true;
   bool _loadFailed = false;
@@ -84,31 +85,25 @@ class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
     }
   }
 
-  Future<void> _deleteBookmark(String id) async {
-    final loc = _loc;
-    final index = _bookmarks.indexWhere((bookmark) => bookmark['id'] == id);
-    if (index == -1) {
-      return;
-    }
+  @override
+  List<Map<String, dynamic>> get removableItems => _bookmarks;
 
-    final removedItem = _bookmarks[index];
-    setState(() {
-      _bookmarks.removeAt(index);
-    });
+  @override
+  String idOf(Map<String, dynamic> item) => item['id'] as String;
 
-    try {
-      await ref.read(bookAnnotationsRpProvider).deleteBookmark(id);
-    } catch (e) {
-      if (!mounted) {
-        return;
-      }
+  @override
+  Future<void> deleteItem(Map<String, dynamic> item) =>
+      ref.read(bookAnnotationsRpProvider).deleteBookmark(idOf(item));
 
-      setState(() {
-        _bookmarks.insert(index, removedItem);
-      });
-      SnackBarUtils.show(context, loc.failedToDeleteBookmark);
-    }
-  }
+  @override
+  Future<void> restoreItem(Map<String, dynamic> item) =>
+      ref.read(bookAnnotationsRpProvider).restoreBookmark(item);
+
+  @override
+  String removedMessage(int count) => _loc.bookmarksRemoved(count);
+
+  @override
+  String get deleteFailedMessage => _loc.failedToDeleteBookmark;
 
   @override
   Widget build(BuildContext context) {
@@ -116,47 +111,50 @@ class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
     final theme = Theme.of(context);
     final nyanTheme = context.nyanTheme;
 
-    return Scaffold(
-      backgroundColor: nyanTheme.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            NyanPageHeader(
-              // Per the design bookmarks page: plain "Bookmarks" title with a
-              // "{n} saved" meta — not the book title (you're already in the
-              // book's context when arriving here).
-              title: loc.bookmarks,
-              // No count while the read has failed: "0 saved" would say the
-              // bookmarks are gone, which is exactly what the error state
-              // must not imply.
-              subtitle:
-                  _loadFailed ? null : loc.bookmarksSavedCount(_bookmarks.length),
-              titleStyle: theme.textTheme.titleLarge?.copyWith(
-                fontSize: NyanTypography.section,
-                fontWeight: FontWeight.w600,
-              ),
-              subtitleStyle: theme.textTheme.bodySmall?.copyWith(
-                color: nyanTheme.textSecondary.withValues(alpha: 0.78),
-              ),
-              padding: const EdgeInsets.fromLTRB(
-                NyanSpacing.space16,
-                NyanSpacing.space12,
-                NyanSpacing.space16,
-                NyanSpacing.space8,
-              ),
-              leading: SizedBox(
-                width: NyanSpacing.minTapTarget,
-                height: NyanSpacing.minTapTarget,
-                child: IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(NyanIcons.back),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  padding: EdgeInsets.zero,
+    return PopScope<Object?>(
+      onPopInvokedWithResult: onPagePopped,
+      child: Scaffold(
+        backgroundColor: nyanTheme.background,
+        body: SafeArea(
+          child: Column(
+            children: [
+              NyanPageHeader(
+                // Per the design bookmarks page: plain "Bookmarks" title with a
+                // "{n} saved" meta — not the book title (you're already in the
+                // book's context when arriving here).
+                title: loc.bookmarks,
+                // No count while the read has failed: "0 saved" would say the
+                // bookmarks are gone, which is exactly what the error state
+                // must not imply.
+                subtitle:
+                    _loadFailed ? null : loc.bookmarksSavedCount(_bookmarks.length),
+                titleStyle: theme.textTheme.titleLarge?.copyWith(
+                  fontSize: NyanTypography.section,
+                  fontWeight: FontWeight.w600,
+                ),
+                subtitleStyle: theme.textTheme.bodySmall?.copyWith(
+                  color: nyanTheme.textSecondary.withValues(alpha: 0.78),
+                ),
+                padding: const EdgeInsets.fromLTRB(
+                  NyanSpacing.space16,
+                  NyanSpacing.space12,
+                  NyanSpacing.space16,
+                  NyanSpacing.space8,
+                ),
+                leading: SizedBox(
+                  width: NyanSpacing.minTapTarget,
+                  height: NyanSpacing.minTapTarget,
+                  child: IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(NyanIcons.back),
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    padding: EdgeInsets.zero,
+                  ),
                 ),
               ),
-            ),
-            Expanded(child: _buildBody()),
-          ],
+              Expanded(child: _buildBody()),
+            ],
+          ),
         ),
       ),
     );
@@ -487,7 +485,7 @@ class _BookmarkListPageState extends ConsumerState<BookmarkListPage> {
       resizeDuration: const Duration(milliseconds: 180),
       background: _buildDeleteRevealBackground(),
       secondaryBackground: _buildDeleteRevealBackground(),
-      onDismissed: (_) => _deleteBookmark(id),
+      onDismissed: (_) => removeItem(bookmark),
       child: NyanBookmarkCard(
         label: bookmarkLabel,
         excerpt: excerpt,

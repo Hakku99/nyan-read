@@ -1691,6 +1691,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkRemoved => 'Bookmark removed';
 
   @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count highlights deleted',
+      one: 'Highlight deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks removed',
+      one: 'Bookmark removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bookmarkFailed =>
       'The bookmark could not be changed. Please try again.';
 
