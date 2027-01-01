@@ -2,7 +2,8 @@ name: Reader CI
 
 on:
   pull_request:
-    branches: [main]
+    # feat/reader-look is the base of the UI redesign until it goes to main.
+    branches: [main, feat/reader-look]
     types: [opened, reopened, synchronize]
   # The release workflow runs the same checks.
   workflow_call:
