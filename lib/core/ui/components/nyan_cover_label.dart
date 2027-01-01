@@ -1,4 +1,4 @@
-/// How a title is set on the label of a cloth cover (AGENTS.md §4.3).
+/// How a title is set on a paper cover (AGENTS.md §4.3).
 ///
 /// Chinese titles of up to 14 characters stand upright in one or two [columns];
 /// anything else lies flat as [body] with its [volume] on a line of its own.

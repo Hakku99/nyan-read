@@ -28,17 +28,17 @@ Future<void> _pump(WidgetTester tester, Widget child,
     ));
 
 void main() {
-  group('cloth cover', () {
-    test('a book always has the same colour, and all six are used', () {
+  group('paper cover', () {
+    test('a book always has the same spine, and all six are used', () {
       final used = {
-        for (var i = 0; i < 200; i++) NyanClothCover.colorFor('signature $i')
+        for (var i = 0; i < 200; i++) NyanPaperCover.spineFor('signature $i')
       };
-      expect(used, NyanColors.cloth.toSet());
+      expect(used, NyanColors.spines.toSet());
       // Pinned: another hash would repaint every shelf.
-      expect(NyanColors.cloth.indexOf(NyanClothCover.colorFor('sig')), 5);
+      expect(NyanColors.spines.indexOf(NyanPaperCover.spineFor('sig')), 5);
     });
 
-    testWidgets('has the title on its label, upright in columns',
+    testWidgets('has the title on it, upright in columns',
         (tester) async {
       await _pump(tester, NyanBookCover(book: _book(title: '北境守望者与无名之城')));
       final right = tester.getRect(find.text('北\n境\n守\n望\n者'));
@@ -49,7 +49,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('does not grow its label with the system font',
+    testWidgets('does not grow its title with the system font',
         (tester) async {
       await _pump(tester, NyanBookCover(book: _book()));
       final before = tester.getSize(find.text('长\n夜\n行\n舟'));

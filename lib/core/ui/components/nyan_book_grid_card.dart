@@ -153,7 +153,7 @@ class NyanSelectableCover extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(
                     NyanRadius.paperCover + _ringGap + _ringWidth),
-                // Off the cover: no cloth colour can swallow it.
+                // Off the cover: no picture can swallow it.
                 border: Border.all(color: nyan.primary, width: _ringWidth),
               ),
             ),

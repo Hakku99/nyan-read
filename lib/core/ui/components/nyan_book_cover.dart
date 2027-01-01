@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
@@ -13,7 +12,7 @@ import '../nyan_theme_context.dart';
 import 'nyan_cover_label.dart';
 
 /// A book's cover (AGENTS.md §4.3): the picture the user chose, else the one
-/// inside the book, else a cloth cover with the title on a label.
+/// inside the book, else a paper cover with the title on it.
 ///
 /// Fills the width it is given. Not read out: the title stands next to it.
 class NyanBookCover extends StatefulWidget {
@@ -53,7 +52,7 @@ class _NyanBookCoverState extends State<NyanBookCover> {
       _own = OwnBookCovers.known(book.id);
       return;
     }
-    // Reports nothing: a book without a readable cover keeps the cloth one.
+    // Reports nothing: a book without a readable cover keeps the paper one.
     OwnBookCovers.load(book, isWanted: () => mounted && widget.book.id == book.id)
         .then((file) {
       if (file != null && mounted && widget.book.id == book.id) {
@@ -65,12 +64,11 @@ class _NyanBookCoverState extends State<NyanBookCover> {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final dark = nyan.brightness == Brightness.dark;
-    final cloth = NyanClothCover(
+    final file = BookCoverStore.fileFor(widget.book) ?? _own;
+    final plain = NyanPaperCover(
       title: widget.book.title,
       seed: widget.book.contentSignature ?? widget.book.id,
     );
-    final file = BookCoverStore.fileFor(widget.book) ?? _own;
     return ExcludeSemantics(
       child: AspectRatio(
         aspectRatio: NyanBookCover.aspectRatio,
@@ -80,18 +78,17 @@ class _NyanBookCoverState extends State<NyanBookCover> {
             position: DecorationPosition.foreground,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(NyanRadius.paperCover),
-              // The darker cloths would melt into a dark page.
-              border: dark
-                  ? Border.all(color: nyan.textPrimary.withValues(alpha: 0.22))
-                  : null,
+              // Paper on paper, and dark pictures on a dark page, need an edge.
+              border:
+                  Border.all(color: nyan.textPrimary.withValues(alpha: 0.16)),
             ),
             child: file == null
-                ? cloth
+                ? plain
                 : Image.file(
                     file,
                     fit: BoxFit.cover,
                     cacheWidth: 360,
-                    errorBuilder: (_, __, ___) => cloth,
+                    errorBuilder: (_, __, ___) => plain,
                   ),
           ),
         ),
@@ -100,67 +97,63 @@ class _NyanBookCoverState extends State<NyanBookCover> {
   }
 }
 
-/// The cover of a book that brings none: plain cloth and a paper label.
-class NyanClothCover extends StatelessWidget {
-  const NyanClothCover({super.key, required this.title, required this.seed});
+/// The cover of a book that brings none: plain paper with the title printed on
+/// it, and a narrow spine in a quiet colour of its own.
+class NyanPaperCover extends StatelessWidget {
+  const NyanPaperCover({super.key, required this.title, required this.seed});
 
   final String title;
 
-  /// The same seed always gives the same colour.
+  /// The same seed always gives the same spine.
   final String seed;
 
   /// Below this width the title would be a smudge; it stands next to the cover.
-  static const double _minLabelledWidth = 56;
+  static const double _minTitledWidth = 56;
 
-  static Color colorFor(String seed) {
+  static Color spineFor(String seed) {
     // Not String.hashCode: that may differ between runs and platforms.
     var hash = 0;
     for (final unit in seed.codeUnits) {
       hash = (hash * 31 + unit) & 0x3FFFFFFF;
     }
-    return NyanColors.cloth[hash % NyanColors.cloth.length];
+    return NyanColors.spines[hash % NyanColors.spines.length];
   }
 
   @override
   Widget build(BuildContext context) {
     final dark = context.nyanTheme.brightness == Brightness.dark;
+    final ink = dark ? NyanColors.paperDarkText : NyanColors.paperLightText;
     return LayoutBuilder(builder: (context, box) {
-      final width = box.maxWidth;
-      return CustomPaint(
-        painter: _ClothPainter(colorFor(seed)),
-        child: Align(
-          alignment: const Alignment(0.06, -1),
-          child: Padding(
-            padding: EdgeInsets.only(top: width * 0.1),
-            child: _label(width, dark),
-          ),
+      final unit = box.maxWidth / 100;
+      return ColoredBox(
+        color: dark ? NyanColors.paperDarkMuted : NyanColors.coverPaper,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: unit * 9, child: ColoredBox(color: spineFor(seed))),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(top: unit * 14),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: box.maxWidth < _minTitledWidth
+                      // Where the title would be.
+                      ? SizedBox(
+                          width: unit * 4,
+                          height: unit * 42,
+                          child: ColoredBox(color: ink.withValues(alpha: 0.35)),
+                        )
+                      : _title(unit, ink),
+                ),
+              ),
+            ),
+          ],
         ),
       );
     });
   }
 
-  Widget _label(double width, bool dark) {
-    final paper = dark ? NyanColors.paperDarkText : NyanColors.paperLight;
-    final blank = width < _minLabelledWidth;
-    final unit = width / 100;
-    return Container(
-      width: blank ? unit * 24 : null,
-      height: blank ? unit * 46 : null,
-      padding: EdgeInsets.all(unit * 0.9),
-      color: paper,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: NyanColors.paperLightText.withValues(alpha: 0.4),
-            width: unit * 0.7,
-          ),
-        ),
-        child: blank ? null : _text(unit),
-      ),
-    );
-  }
-
-  Widget _text(double unit) {
+  Widget _title(double unit, Color ink) {
     final label = NyanCoverLabel.of(title);
     // Part of the picture: grows with the cover, not with the system font.
     TextStyle style(double size, double height) => TextStyle(
@@ -169,103 +162,63 @@ class NyanClothCover extends StatelessWidget {
           height: height,
           fontWeight: FontWeight.w600,
           letterSpacing: 0,
-          color: NyanColors.paperLightText,
+          color: ink,
         );
     if (label.isVertical) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: unit * 2.6, vertical: unit * 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          textDirection: TextDirection.rtl,
-          spacing: unit * 2.4,
-          children: [
-            for (final column in label.columns)
-              Text(
-                column.runes.map(String.fromCharCode).join('\n'),
-                textScaler: TextScaler.noScaling,
-                style: style(12.5, 1.12),
-              ),
-          ],
-        ),
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        textDirection: TextDirection.rtl,
+        spacing: unit * 3,
+        children: [
+          for (final column in label.columns)
+            Text(
+              column.runes.map(String.fromCharCode).join('\n'),
+              textScaler: TextScaler.noScaling,
+              style: style(12.5, 1.15),
+            ),
+        ],
       );
     }
     final volume = label.volume;
     const size = 10.5;
-    const inner = 66.0;
+    const inner = 74.0;
     // Chinese breaks anywhere and would leave one character on the last line:
     // share the characters out over the lines instead.
     final count = label.body.runes.length;
     final perLine = (inner / size).floor();
     final lines = (count / perLine).ceil();
-    final bodyWidth = label.body.contains(' ')
+    final bodyWidth = label.body.contains(' ') || count == 0
         ? inner
         : ((count / lines).ceil() * size + 1).clamp(0.0, inner);
-    return SizedBox(
-      width: unit * 72,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: unit * 2, vertical: unit * 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: unit * bodyWidth,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: unit * bodyWidth,
+          child: Text(
+            label.body,
+            maxLines: volume == null ? 4 : 3,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            textScaler: TextScaler.noScaling,
+            style: style(size, 1.35),
+          ),
+        ),
+        if (volume != null)
+          SizedBox(
+            width: unit * inner,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
-                label.body,
-                maxLines: volume == null ? 4 : 3,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+                volume,
+                maxLines: 1,
                 textScaler: TextScaler.noScaling,
-                style: style(size, 1.3),
+                style: style(size, 1.35),
               ),
             ),
-            if (volume != null)
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  volume,
-                  maxLines: 1,
-                  textScaler: TextScaler.noScaling,
-                  style: style(size, 1.3),
-                ),
-              ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
-}
-
-class _ClothPainter extends CustomPainter {
-  const _ClothPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = color);
-    // The weave: two repeating stripes, so a cover costs two rectangles while
-    // the shelf scrolls, however many threads it shows.
-    for (final (to, thread) in const [
-      (Offset(0, 3), Color(0x12FFFFFF)),
-      (Offset(3, 0), Color(0x12000000)),
-    ]) {
-      const clear = Color(0x00000000);
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = ui.Gradient.linear(Offset.zero, to,
-              [thread, thread, clear, clear], const [0, 0.34, 0.34, 1],
-              TileMode.repeated),
-      );
-    }
-    canvas.drawRect(
-      Rect.fromLTWH(size.width * 0.07, 0, size.width * 0.015, size.height),
-      Paint()..color = const Color(0x2E000000),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ClothPainter oldDelegate) => oldDelegate.color != color;
 }
