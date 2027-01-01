@@ -402,7 +402,7 @@ abstract class AppLocalizations {
   /// No description provided for @upgradeToProSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf and more'**
+  /// **'Unlock Private Shelf and more'**
   String get upgradeToProSubtitle;
 
   /// No description provided for @pro.
@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminForceUnlockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Force Unlock Privacy Shelf'**
+  /// **'Force Unlock Private Shelf'**
   String get adminForceUnlockPrivacyShelf;
 
   /// No description provided for @adminForceUnlockPrivacyShelfSubtitle.
@@ -1038,13 +1038,13 @@ abstract class AppLocalizations {
   /// No description provided for @lockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Lock Privacy Shelf'**
+  /// **'Lock Private Shelf'**
   String get lockPrivacyShelf;
 
   /// No description provided for @unlockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf'**
+  /// **'Unlock Private Shelf'**
   String get unlockPrivacyShelf;
 
   /// No description provided for @deleteBooksTitle.
@@ -1242,7 +1242,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShelfLocked.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Shelf Locked'**
+  /// **'Private Shelf Locked'**
   String get privacyShelfLocked;
 
   /// No description provided for @setPrivacyPassword.
@@ -1272,7 +1272,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockPrivacyShelfTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf'**
+  /// **'Unlock Private Shelf'**
   String get unlockPrivacyShelfTitle;
 
   /// No description provided for @invalidPassword.
@@ -1290,7 +1290,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinEyebrow.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Shelf'**
+  /// **'Private Shelf'**
   String get pinEyebrow;
 
   /// No description provided for @pinEnter.
@@ -1944,7 +1944,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeCreamLight.
   ///
   /// In en, this message translates to:
-  /// **'Cream Light'**
+  /// **'Off-white'**
   String get themeCreamLight;
 
   /// No description provided for @themeCreamLightHint.
@@ -2196,8 +2196,8 @@ abstract class AppLocalizations {
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
-  /// **'Import failed: {error}'**
-  String importFailed(String error);
+  /// **'Import failed. Check the file and try again.'**
+  String get importFailed;
 
   /// No description provided for @importNothingSucceeded.
   ///
@@ -2304,8 +2304,8 @@ abstract class AppLocalizations {
   /// No description provided for @errorDeletingBooks.
   ///
   /// In en, this message translates to:
-  /// **'Error deleting books: {error}'**
-  String errorDeletingBooks(String error);
+  /// **'Could not delete the books. Please try again.'**
+  String get errorDeletingBooks;
 
   /// No description provided for @undoFailed.
   ///
@@ -2316,8 +2316,8 @@ abstract class AppLocalizations {
   /// No description provided for @errorMovingBooks.
   ///
   /// In en, this message translates to:
-  /// **'Error moving books: {error}'**
-  String errorMovingBooks(String error);
+  /// **'Could not move the books. Please try again.'**
+  String get errorMovingBooks;
 
   /// No description provided for @timeEarlier.
   ///

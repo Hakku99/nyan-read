@@ -232,11 +232,12 @@ Future<void> _handleImportData(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return;
     showRestoreResult(context, result);
   } catch (e) {
+    debugPrint('Backup import failed: ${e.runtimeType}');
     closeDialog();
     if (!context.mounted) return;
     SnackBarUtils.show(
       context,
-      loc.importFailed(e.toString()),
+      loc.importFailed,
       tone: NyanSnackTone.error,
     );
   }

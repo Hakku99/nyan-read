@@ -1,5 +1,5 @@
 /// AGENTS.md §2.2.4: an exception message can hold a path or a piece of the
-/// book, so the reading modules log its type and show their own words.
+/// book, so these modules log its type and show their own words.
 library;
 
 import 'dart:io';
@@ -20,7 +20,7 @@ void main() {
     }
     expect(printed.hasMatch(r"debugPrint('Failed: ${e.runtimeType}');"), isFalse);
 
-    for (final module in ['reader', 'notes', 'bookmark']) {
+    for (final module in ['reader', 'notes', 'bookmark', 'bookshelf', 'settings']) {
       for (final file in Directory('lib/modules/$module')
           .listSync(recursive: true)
           .whereType<File>()) {

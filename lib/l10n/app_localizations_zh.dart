@@ -266,7 +266,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get privacy => '隐私';
 
   @override
-  String get privateShelf => '隐私书架';
+  String get privateShelf => '私密书架';
 
   @override
   String get publicShelf => '公开书架';
@@ -480,10 +480,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sortAddedDescSub => '最新添加的在前';
 
   @override
-  String get lockPrivacyShelf => '锁定隐私书架';
+  String get lockPrivacyShelf => '锁定私密书架';
 
   @override
-  String get unlockPrivacyShelf => '解锁隐私书架';
+  String get unlockPrivacyShelf => '解锁私密书架';
 
   @override
   String deleteBooksTitle(int count) {
@@ -605,7 +605,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyShelfMessage => '这里空空如也，导入一本书吧？';
 
   @override
-  String get privacyShelfLocked => '隐私书架已锁定';
+  String get privacyShelfLocked => '私密书架已锁定';
 
   @override
   String get setPrivacyPassword => '设置隐私密码';
@@ -620,7 +620,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordsDoNotMatch => '密码不匹配';
 
   @override
-  String get unlockPrivacyShelfTitle => '解锁隐私书架';
+  String get unlockPrivacyShelfTitle => '解锁私密书架';
 
   @override
   String get invalidPassword => '密码错误';
@@ -629,7 +629,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlock => '解锁';
 
   @override
-  String get pinEyebrow => '隐私书架';
+  String get pinEyebrow => '私密书架';
 
   @override
   String get pinEnter => '输入 PIN 码';
@@ -641,10 +641,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinConfirm => '确认 PIN 码';
 
   @override
-  String get pinSubtitleVerify => '输入 PIN 码以打开隐私书架。';
+  String get pinSubtitleVerify => '输入 PIN 码以打开私密书架。';
 
   @override
-  String get pinSubtitleSetup => '设置一个 4 位数字 PIN 码，保护您的隐私书架。';
+  String get pinSubtitleSetup => '设置一个 4 位数字 PIN 码，保护您的私密书架。';
 
   @override
   String get pinSubtitleConfirm => '再次输入 PIN 码以确认。';
@@ -670,10 +670,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinStoredDeviceOnly => '仅存储在此设备上';
 
   @override
-  String get pinBiometricReason => '验证您的身份以打开隐私书架。';
+  String get pinBiometricReason => '验证您的身份以打开私密书架。';
 
   @override
-  String get pinForgotDeviceReason => '验证您的身份以重设隐私书架 PIN。';
+  String get pinForgotDeviceReason => '验证您的身份以重设私密书架 PIN。';
 
   @override
   String get pinDeviceAuthUnavailable => '设备验证暂时不可用。';
@@ -682,7 +682,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinForgotSheetTitle => '忘记 PIN？';
 
   @override
-  String get pinForgotSheetBody => '选择找回隐私书架的方式。';
+  String get pinForgotSheetBody => '选择找回私密书架的方式。';
 
   @override
   String get pinForgotVerifyTitle => '使用设备锁验证';
@@ -691,28 +691,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinForgotVerifySubtitle => '通过指纹、面容或手机锁屏验证后设置新 PIN，私密书籍会完整保留。';
 
   @override
-  String get pinForgotEraseTitle => '清空隐私书架';
+  String get pinForgotEraseTitle => '清空私密书架';
 
   @override
   String get pinForgotEraseSubtitle => '删除所有私密书籍，并重新设置 PIN。';
 
   @override
-  String get pinEraseConfirmTitle => '清空隐私书架？';
+  String get pinEraseConfirmTitle => '清空私密书架？';
 
   @override
-  String get pinEraseConfirmBody => '所有私密书籍及其阅读进度、书签和高亮都会被删除，且无法恢复。公共书架不受影响。';
+  String get pinEraseConfirmBody => '所有私密书籍及其阅读进度、书签和高亮都会被删除，且无法恢复。公开书架不受影响。';
 
   @override
   String get pinEraseConfirmAction => '清空';
 
   @override
-  String get pinEraseDone => '隐私书架已清空';
+  String get pinEraseDone => '私密书架已清空';
 
   @override
   String get pinEraseDoneDesc => '下次打开时可以设置新的 PIN。';
 
   @override
-  String get pinEraseFailed => '无法清空隐私书架，PIN 保持不变。';
+  String get pinEraseFailed => '无法清空私密书架，PIN 保持不变。';
 
   @override
   String get fontSize => '字体大小';
@@ -996,7 +996,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get themeCreamLight => '奶油白';
+  String get themeCreamLight => '米白';
 
   @override
   String get themeCreamLightHint => '温暖纸感，默认';
@@ -1129,9 +1129,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importNothingRestored => '没有可恢复的内容：没有匹配的书，或本地进度更新。';
 
   @override
-  String importFailed(String error) {
-    return '导入失败：$error';
-  }
+  String get importFailed => '导入失败，请检查文件后重试';
 
   @override
   String importNothingSucceeded(int count) {
@@ -1212,17 +1210,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return '删除书籍失败：$error';
-  }
+  String get errorDeletingBooks => '删除失败，请重试';
 
   @override
   String get undoFailed => '撤销失败，请重试';
 
   @override
-  String errorMovingBooks(String error) {
-    return '移动书籍失败：$error';
-  }
+  String get errorMovingBooks => '移动失败，请重试';
 
   @override
   String get timeEarlier => '更早';
@@ -1888,7 +1882,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get privacy => '隱私';
 
   @override
-  String get privateShelf => '隱私書架';
+  String get privateShelf => '私密書架';
 
   @override
   String get publicShelf => '公開書架';
@@ -2102,10 +2096,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sortAddedDescSub => '最近加入的在前';
 
   @override
-  String get lockPrivacyShelf => '鎖定隱私書架';
+  String get lockPrivacyShelf => '鎖定私密書架';
 
   @override
-  String get unlockPrivacyShelf => '解鎖隱私書架';
+  String get unlockPrivacyShelf => '解鎖私密書架';
 
   @override
   String deleteBooksTitle(int count) {
@@ -2227,7 +2221,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get emptyShelfMessage => '這裡空空如也，匯入一本書吧？';
 
   @override
-  String get privacyShelfLocked => '隱私書架已鎖定';
+  String get privacyShelfLocked => '私密書架已鎖定';
 
   @override
   String get setPrivacyPassword => '設定隱私密碼';
@@ -2242,7 +2236,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get passwordsDoNotMatch => '兩次密碼不一致';
 
   @override
-  String get unlockPrivacyShelfTitle => '解鎖隱私書架';
+  String get unlockPrivacyShelfTitle => '解鎖私密書架';
 
   @override
   String get invalidPassword => '密碼錯誤';
@@ -2251,7 +2245,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get unlock => '解鎖';
 
   @override
-  String get pinEyebrow => '隱私書架';
+  String get pinEyebrow => '私密書架';
 
   @override
   String get pinEnter => '輸入 PIN 碼';
@@ -2263,10 +2257,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinConfirm => '確認 PIN 碼';
 
   @override
-  String get pinSubtitleVerify => '輸入 PIN 碼以開啟隱私書架。';
+  String get pinSubtitleVerify => '輸入 PIN 碼以開啟私密書架。';
 
   @override
-  String get pinSubtitleSetup => '設定一個 4 位數字 PIN 碼，保護您的隱私書架。';
+  String get pinSubtitleSetup => '設定一個 4 位數字 PIN 碼，保護您的私密書架。';
 
   @override
   String get pinSubtitleConfirm => '再次輸入 PIN 碼以確認。';
@@ -2292,10 +2286,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinStoredDeviceOnly => '僅儲存在此裝置上';
 
   @override
-  String get pinBiometricReason => '驗證您的身份以開啟隱私書架。';
+  String get pinBiometricReason => '驗證您的身份以開啟私密書架。';
 
   @override
-  String get pinForgotDeviceReason => '驗證您的身份以重設隱私書架 PIN。';
+  String get pinForgotDeviceReason => '驗證您的身份以重設私密書架 PIN。';
 
   @override
   String get pinDeviceAuthUnavailable => '裝置驗證暫時不可用。';
@@ -2304,7 +2298,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinForgotSheetTitle => '忘記 PIN？';
 
   @override
-  String get pinForgotSheetBody => '選擇找回隱私書架的方式。';
+  String get pinForgotSheetBody => '選擇找回私密書架的方式。';
 
   @override
   String get pinForgotVerifyTitle => '使用裝置鎖驗證';
@@ -2313,13 +2307,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinForgotVerifySubtitle => '透過指紋、臉部或手機螢幕鎖定驗證後設定新 PIN，私密書籍會完整保留。';
 
   @override
-  String get pinForgotEraseTitle => '清空隱私書架';
+  String get pinForgotEraseTitle => '清空私密書架';
 
   @override
   String get pinForgotEraseSubtitle => '刪除所有私密書籍，並重新設定 PIN。';
 
   @override
-  String get pinEraseConfirmTitle => '清空隱私書架？';
+  String get pinEraseConfirmTitle => '清空私密書架？';
 
   @override
   String get pinEraseConfirmBody => '所有私密書籍及其閱讀進度、書籤和劃線都會被刪除，且無法恢復。公開書架不受影響。';
@@ -2328,13 +2322,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinEraseConfirmAction => '清空';
 
   @override
-  String get pinEraseDone => '隱私書架已清空';
+  String get pinEraseDone => '私密書架已清空';
 
   @override
   String get pinEraseDoneDesc => '下次開啟時可以設定新的 PIN。';
 
   @override
-  String get pinEraseFailed => '無法清空隱私書架，PIN 保持不變。';
+  String get pinEraseFailed => '無法清空私密書架，PIN 保持不變。';
 
   @override
   String get fontSize => '字型大小';
@@ -2618,7 +2612,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get themeCreamLight => '奶油白';
+  String get themeCreamLight => '米白';
 
   @override
   String get themeCreamLightHint => '溫暖紙感，預設';
@@ -2751,9 +2745,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importNothingRestored => '沒有可恢復的內容：沒有相符的書，或本機進度較新。';
 
   @override
-  String importFailed(String error) {
-    return '匯入失敗：$error';
-  }
+  String get importFailed => '匯入失敗，請檢查檔案後重試';
 
   @override
   String importNothingSucceeded(int count) {
@@ -2834,17 +2826,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return '刪除書籍失敗：$error';
-  }
+  String get errorDeletingBooks => '刪除失敗，請重試';
 
   @override
   String get undoFailed => '復原失敗，請重試';
 
   @override
-  String errorMovingBooks(String error) {
-    return '移動書籍失敗：$error';
-  }
+  String get errorMovingBooks => '移動失敗，請重試';
 
   @override
   String get timeEarlier => '更早';

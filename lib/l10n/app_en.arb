@@ -57,7 +57,7 @@
   "ads": "Ads",
   "adsSubtitle": "Shown in the free version",
   "upgradeToPro": "Upgrade to Pro",
-  "upgradeToProSubtitle": "Unlock Privacy Shelf and more",
+  "upgradeToProSubtitle": "Unlock Private Shelf and more",
   "pro": "Pro",
   "admin": "Admin",
   "adminPanelSubtitle": "Feature flags & privacy controls",
@@ -68,7 +68,7 @@
   "adminPanelModeSection": "Mode",
   "adminProModeEnabled": "Pro Mode Enabled",
   "adminProModeSubtitle": "Unlocks all Pro features in this session.",
-  "adminForceUnlockPrivacyShelf": "Force Unlock Privacy Shelf",
+  "adminForceUnlockPrivacyShelf": "Force Unlock Private Shelf",
   "adminForceUnlockPrivacyShelfSubtitle": "Bypass PIN for this session.",
   "adminForceProNudge": "Force Pro Nudge",
   "adminForceProNudgeSubtitle": "Show the Pro upgrade card in the ad slot.",
@@ -163,8 +163,8 @@
   "sortTitleDescSub": "Z → A",
   "sortAddedAscSub": "Oldest first",
   "sortAddedDescSub": "Newest first",
-  "lockPrivacyShelf": "Lock Privacy Shelf",
-  "unlockPrivacyShelf": "Unlock Privacy Shelf",
+  "lockPrivacyShelf": "Lock Private Shelf",
+  "unlockPrivacyShelf": "Unlock Private Shelf",
   "deleteBooksTitle": "{count, plural, one{Delete {count} book?} other{Delete {count} books?}}",
   "@deleteBooksTitle": {
     "placeholders": {
@@ -248,15 +248,15 @@
     }
   },
   "emptyShelfMessage": "It's empty here. Import a book?",
-  "privacyShelfLocked": "Privacy Shelf Locked",
+  "privacyShelfLocked": "Private Shelf Locked",
   "setPrivacyPassword": "Set Privacy Password",
   "password": "Password",
   "confirmPassword": "Confirm Password",
   "passwordsDoNotMatch": "Passwords do not match",
-  "unlockPrivacyShelfTitle": "Unlock Privacy Shelf",
+  "unlockPrivacyShelfTitle": "Unlock Private Shelf",
   "invalidPassword": "Invalid Password",
   "unlock": "Unlock",
-  "pinEyebrow": "Privacy Shelf",
+  "pinEyebrow": "Private Shelf",
   "pinEnter": "Enter your PIN",
   "pinSet": "Set a PIN",
   "pinConfirm": "Confirm your PIN",
@@ -515,7 +515,7 @@
       }
     }
   },
-  "themeCreamLight": "Cream Light",
+  "themeCreamLight": "Off-white",
   "themeCreamLightHint": "Warm paper — the default",
   "themeSumiDark": "Sumi Dark",
   "themeSumiDarkHint": "Ink night for low light",
@@ -578,14 +578,7 @@
     }
   },
   "importNothingRestored": "Nothing to restore: no matching books, or your local progress is newer.",
-  "importFailed": "Import failed: {error}",
-  "@importFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "importFailed": "Import failed. Check the file and try again.",
   "importNothingSucceeded": "{count, plural, one{Could not import the selected file.} other{Could not import any of the {count} selected files.}}",
   "@importNothingSucceeded": {
     "placeholders": {
@@ -662,23 +655,9 @@
       }
     }
   },
-  "errorDeletingBooks": "Error deleting books: {error}",
-  "@errorDeletingBooks": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "errorDeletingBooks": "Could not delete the books. Please try again.",
   "undoFailed": "Undo failed. Please try again.",
-  "errorMovingBooks": "Error moving books: {error}",
-  "@errorMovingBooks": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "errorMovingBooks": "Could not move the books. Please try again.",
   "timeEarlier": "Earlier",
   "notesBookSubtitle": "{title}",
   "@notesBookSubtitle": {
