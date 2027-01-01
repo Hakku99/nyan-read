@@ -122,12 +122,9 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
   Widget _buildPage(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
-    final bottom =
-        NyanSpacing.space24 + MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       body: SafeArea(
-        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -155,8 +152,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
             Expanded(
               child: _query.trim().isEmpty
                   ? ListView(
-                      padding: EdgeInsets.fromLTRB(
-                          NyanSpacing.space16, 0, NyanSpacing.space16, bottom),
+                      padding: const EdgeInsets.fromLTRB(NyanSpacing.space16, 0,
+                          NyanSpacing.space16, NyanSpacing.space24),
                       children: _buildIdle(loc, nyan),
                     )
                   : _results.isEmpty
@@ -169,7 +166,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                             ),
                           ),
                         )
-                      : _buildResults(context, loc, nyan, bottom),
+                      : _buildResults(context, loc, nyan),
             ),
           ],
         ),
@@ -249,8 +246,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
     ];
   }
 
-  Widget _buildResults(BuildContext context, AppLocalizations loc,
-      NyanTheme nyan, double bottom) {
+  Widget _buildResults(
+      BuildContext context, AppLocalizations loc, NyanTheme nyan) {
     final isGrid = _resultView == ViewMode.grid;
     void open(Book book) => context.push('/reader/${book.id}');
 
@@ -283,8 +280,8 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
           ),
         ),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-              NyanSpacing.space16, 0, NyanSpacing.space16, bottom),
+          padding: const EdgeInsets.fromLTRB(NyanSpacing.space16, 0,
+              NyanSpacing.space16, NyanSpacing.space24),
           sliver: isGrid
               ? SliverGrid.builder(
                   gridDelegate: NyanBookGridCard.gridDelegate(context),

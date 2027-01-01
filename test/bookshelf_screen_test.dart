@@ -5,6 +5,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nyan_read/core/router/app_router.dart';
 import 'package:nyan_read/core/services/bookshelf_preferences_service.dart';
 import 'package:nyan_read/core/services/database_service.dart';
 import 'package:nyan_read/core/services/feature_manager.dart';
@@ -14,7 +16,6 @@ import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/l10n/app_localizations_en.dart';
 import 'package:nyan_read/modules/bookshelf/bookshelf_view_model_provider.dart';
-import 'package:nyan_read/modules/bookshelf/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Db extends DatabaseService {
@@ -60,11 +61,15 @@ void main() {
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
+      // The app's own route: back on the bottom page is the router's business.
+      child: MaterialApp.router(
         theme: themePresets[ThemePreset.creamLight]!.themeData,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const HomeScreen(),
+        routerConfig: GoRouter(routes: [
+          for (final route in appRouter.configuration.routes)
+            if (route is GoRoute && route.path == '/') route,
+        ]),
       ),
     ));
     await tester.pump(const Duration(milliseconds: 60));
@@ -143,10 +148,20 @@ void main() {
     await tester.pump();
     expect(vm.statusFilterFor(isPrivate: false), ShelfStatusFilter.all);
 
+    // An open sheet goes first.
+    await tester.tap(find.text(loc.delete));
+    await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(loc.cancel), findsNothing);
+    expect(vm.isSelectionMode, isTrue);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
     await tester.pumpAndSettle();
     expect(vm.isSelectionMode, isFalse);
     expect(places(), before);
+    // Nothing left to close but the app.
+    expect(await tester.binding.handlePopRoute(), isFalse);
   });
 
   testWidgets('the end of the shelf stays put when multi-select starts',

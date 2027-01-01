@@ -52,6 +52,15 @@ import 'bookshelf_view_model_provider.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  /// Asked before back closes the app: multi-select is left first.
+  static bool mayLeave(BuildContext context) {
+    final vm = ProviderScope.containerOf(context, listen: false)
+        .read(bookshelfViewModelRpProvider);
+    if (!vm.isSelectionMode) return true;
+    vm.toggleSelectionMode(active: false);
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) =>
       NyanPaperPage(child: _HomeScreenContent(appContext: context));
@@ -1214,7 +1223,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         final selecting = vm.isSelectionMode;
 
         return PopScope(
-          // Back leaves multi-select first.
+          // See [HomeScreen.mayLeave]; this is for the predictive back gesture.
           canPop: !selecting,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) vm.toggleSelectionMode(active: false);
@@ -1222,8 +1231,8 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           child: Scaffold(
             body: Stack(
               children: [
+                // Covers must not slide under the three navigation buttons.
                 SafeArea(
-                  bottom: false,
                   child: vm.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : vm.loadFailed
@@ -1444,9 +1453,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       // The same with and without multi-select: a list at its end would jump.
       SliverToBoxAdapter(
         child: SizedBox(
-          height: _kBottomClearance +
-              NyanSpacing.space16 +
-              MediaQuery.viewPaddingOf(context).bottom,
+          height: _kBottomClearance + NyanSpacing.space16,
         ),
       ),
     ];
