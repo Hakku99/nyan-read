@@ -1500,7 +1500,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => BookDetailsPage(book: book, bookData: book.toMap()),
+        builder: (_) => BookDetailsPage(book: book),
       ),
     ).then((_) => _vm.loadBooks());
   }

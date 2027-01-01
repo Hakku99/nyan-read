@@ -28,31 +28,16 @@ class BookCoverCache {
     return File(path.join(cacheDir.path, dirName, '$bookId.jpg'));
   }
 
-  /// Returns the cached cover JPEG, or null on miss. A hit refreshes the
-  /// file's mtime so LRU eviction sees it as recently used.
-  static Future<Uint8List?> read(String bookId) async {
-    try {
-      final file = await _fileFor(bookId);
-      if (!await file.exists()) return null;
-      final bytes = await file.readAsBytes();
-      if (bytes.isEmpty) return null;
-      // Touch for LRU; failure is harmless (eviction just sees it older).
-      try {
-        await file.setLastModified(DateTime.now());
-      } catch (_) {}
-      return bytes;
-    } catch (e) {
-      debugPrint('[BookCoverCache] read failed: ${e.runtimeType}');
-      return null;
-    }
-  }
-
   /// What is known about the cover of [bookId]: null when nothing is, a null
   /// cover when the book was found to have none.
   static Future<({File? cover})?> lookUp(String bookId) async {
     try {
       final file = await _fileFor(bookId);
       if (!await file.exists()) return null;
+      // Touch for LRU; failure is harmless (eviction just sees it older).
+      try {
+        await file.setLastModified(DateTime.now());
+      } catch (_) {}
       return (cover: await file.length() > 0 ? file : null);
     } catch (e) {
       debugPrint('[BookCoverCache] look-up failed: ${e.runtimeType}');

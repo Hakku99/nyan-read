@@ -2,6 +2,8 @@
 /// narrow phone; the tag sheet counts text that was typed but not submitted.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,35 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
     expect((vm.saved!.title, vm.saved!.author), ('New', 'Someone'));
     expect((await result)!.title, 'New');
+  });
+
+  testWidgets('leaving with a change asks first', (tester) async {
+    final home = await pump(tester, _FakeVm());
+    final book =
+        Book(id: 'a', title: 'Old', author: 'X', filePath: '/a', format: 'txt');
+    void open() => unawaited(Navigator.of(home)
+        .push(MaterialPageRoute(builder: (_) => BookEditPage(book: book))));
+
+    open();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BookEditPage), findsNothing);
+
+    open();
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'New');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('New'), findsWidgets);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BookEditPage), findsNothing);
   });
 
   testWidgets('tag sheet returns ticked and typed tags', (tester) async {

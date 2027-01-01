@@ -230,12 +230,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookDetails => '书籍详情';
 
   @override
-  String get bookDetailsOverviewSection => '概览';
-
-  @override
-  String get bookDetailsSourceSection => '来源';
-
-  @override
   String get originalPath => '原始路径';
 
   @override
@@ -252,15 +246,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get format => '格式';
-
-  @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
 
   @override
   String get privacy => '隐私';
@@ -288,9 +273,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bookDetailsSourceSummaryImported => '导入的文件';
-
-  @override
-  String get bookDetailsFullTitle => '完整书名';
 
   @override
   String get fileLocation => '文件位置';
@@ -1852,12 +1834,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookDetails => '書籍詳情';
 
   @override
-  String get bookDetailsOverviewSection => '概覽';
-
-  @override
-  String get bookDetailsSourceSection => '來源';
-
-  @override
   String get originalPath => '原始路徑';
 
   @override
@@ -1874,15 +1850,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get format => '格式';
-
-  @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
 
   @override
   String get privacy => '隱私';
@@ -1910,9 +1877,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bookDetailsSourceSummaryImported => '匯入的檔案';
-
-  @override
-  String get bookDetailsFullTitle => '完整書名';
 
   @override
   String get fileLocation => '檔案位置';
