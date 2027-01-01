@@ -14,6 +14,9 @@ class NyanTypography {
   static const double small = 12;
   static const double label = 14;
 
+  /// TXT / EPUB / PDF on a book, nothing else (AGENTS.md §4.2.5).
+  static const double formatBadge = 9;
+
   static const double display = 32;
   static const double title = 24;
   static const double section = 20;
@@ -39,17 +42,6 @@ class NyanTypography {
   static const double buttonCompact = 14;
   static const double buttonComfortable = 17;
 
-  /// Bookshelf list-row micro-labels — design-system handoff exception.
-  /// Reserved for [AnimatedBookCardList] ONLY:
-  ///   [shelfFormatChip]     → 9pt, the TXT / EPUB / PDF format badge
-  ///   [shelfProgressLabel]  → 11pt monospace, the trailing reading percentage
-  /// These two values MUST NOT appear in body copy, headings, or any other
-  /// surface.
-  ///
-  /// Source: `nyan-read-design-system/project/screens/bundle3.jsx` `BookListRow`
-  static const double shelfFormatChip = 9;
-  static const double shelfProgressLabel = 11;
-
   /// Privacy PIN overlay keypad glyph sizes — design-system handoff exception.
   /// Reserved for the U16 PIN keypad ONLY:
   ///   [pinKeyDigit] → 27pt w500, the 0–9 keypad digits
@@ -60,24 +52,6 @@ class NyanTypography {
   /// Source: `nyan-read-design-system/project/screens/bundle4.jsx` `NumPad`
   static const double pinKeyDigit = 27;
   static const double pinKeyGlyph = 24;
-
-  /// Bookshelf sort sheet field row main label — design-system handoff exception.
-  /// Reserved for [_SortFieldRow] label ONLY.
-  /// Sits between [meta] 13 and [body] 16; it MUST NOT appear in body copy,
-  /// headings, or any other surface.
-  ///
-  /// Source: `screens/bundle3.jsx` `ShelfSortSheet` field row
-  ///   `font: "600 15px/1.2"` (selected) / `"500 15px/1.2"` (unselected)
-  static const double shelfSortFieldLabel = 15.0;
-
-  /// Bookshelf sort sheet field row sub-label — design-system handoff exception.
-  /// Reserved for [_SortFieldRow] sub-label ONLY.
-  /// Sits between [caption] 11 and [meta] 13; it MUST NOT appear in body copy,
-  /// list rows, or any other surface.
-  ///
-  /// Source: `screens/bundle3.jsx` `ShelfSortSheet` field row
-  ///   `font: "400 12.5px/1.3"`
-  static const double shelfSortFieldSub = 12.5;
 
   /// Admin Panel switch/flag row main label — design-system handoff exception.
   /// Reserved for [_AdminSwitchRow] and [_AdminFlagRow]
@@ -114,24 +88,6 @@ class NyanTypography {
   /// Source: `components/surfaces/NyanResponse.jsx`
   ///   `font: "600 14px/1.25 var(--font-ui)"`
   static const double responseTitle = 14.0;
-
-  /// Bookshelf selection-mode header title — U21 design-system handoff exception.
-  /// Reserved for the "N selected" count title inside
-  /// the selection-mode AppBar ONLY. Sits between [body] 16 and [section] 20;
-  /// it MUST NOT appear in body copy, headings, list rows, or any other surface.
-  ///
-  /// Source: `screens/bundle3.jsx` `SelectionHeader`
-  ///   `font: "600 18px/1.15 var(--font-ui)"`, `letterSpacing: -0.2px`
-  static const double selectionHeaderTitle = 18.0;
-
-  /// Delete-confirm sheet title — U21 design-system handoff exception.
-  /// Reserved for the `_DeleteBooksSheetContent` title
-  /// ("Delete N books?") ONLY. Sits between [body] 16 and [section] 20;
-  /// it MUST NOT appear in body copy, list rows, or any other surface.
-  ///
-  /// Source: `screens/bundle3.jsx` `DeleteConfirmSheet`
-  ///   `font: "600 19px/1.25 var(--font-ui)"`, `letterSpacing: -0.2px`
-  static const double deleteConfirmTitle = 19.0;
 
   /// Shared response toast (`NyanResponse`) description — design-system handoff
   /// exception. Reserved for the [NyanResponse]
@@ -178,15 +134,6 @@ class NyanTypography {
   /// Source: `screens/U22 - Sponsored Shelf Placement.html` `MiniSuggest`
   ///   `font: "400 10.5px/1.2 var(--font-ui)"`
   static const double miniSuggestAuthor = 10.5;
-
-  /// Shelf search "Clear" recent-searches link — design-system handoff
-  /// exception. Reserved for the recents header link
-  /// in `BookSearchPage` ONLY. Sits between [caption] 11 and [meta] 13; it
-  /// MUST NOT appear in body copy, list rows, or any other surface.
-  ///
-  /// Source: `screens/bundle3.jsx` `BookshelfSearch` recents header
-  ///   `font: "500 12px/1 var(--font-ui)"`
-  static const double searchClearLink = 12.0;
 
   /// Olive uppercase eyebrow label — 11pt / w500 / +0.22 letter-spacing.
   /// Pass [color] as `nyan.primaryDeep` from the active [NyanTheme].

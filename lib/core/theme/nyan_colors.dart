@@ -121,6 +121,12 @@ class NyanColors {
   static const Color paperDarkOnPrimary = Color(0xFF1C1F16);
   static const Color paperDarkError = Color(0xFFE09A86);
 
+  /// Top edge of a bottom sheet on the old dark look.
+  static const Color sheetCatchLight = Color(0x0DFFFFFF);
+
+  /// Behind bottom sheets.
+  static const Color sheetScrim = Color(0x57282420);
+
   /// Behind the reader's chapter list and dialogs.
   static const Color readerScrim = Color(0x73000000);
 

@@ -95,7 +95,7 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
             : NyanSpacing.space4;
 
     return Container(
-      height: paper ? NyanSpacing.minTapTarget : 40,
+      height: NyanSpacing.minTapTarget,
       decoration: BoxDecoration(
         color: trackBg,
         borderRadius: BorderRadius.circular(

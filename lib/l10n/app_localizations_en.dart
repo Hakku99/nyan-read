@@ -528,7 +528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alsoDeleteFilesFromDeviceDesc =>
-      'The original EPUB/PDF files will be permanently removed, not just the shelf entries.';
+      'The original files are deleted for good, not just taken off the shelf.';
 
   @override
   String get deleteButton => 'Delete';
@@ -561,13 +561,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFiles => 'Import Files';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '$count selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => 'Reading now';
+
+  @override
+  String importBooksTo(String shelf) {
+    return 'Added to the $shelf. TXT, EPUB and PDF.';
+  }
+
+  @override
   String get importBooksTitle => 'Import Books';
-
-  @override
-  String get importBooksSubtitle => 'Add more books to your shelf.';
-
-  @override
-  String get importBooksEmptySubtitle => 'Add your first book to get started.';
 
   @override
   String get importFilesSubtitle => 'Browse and open .txt, .epub or .pdf';
@@ -593,13 +606,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelfFilterNoMatches => 'No books match this filter';
-
-  @override
-  String get supportedFormats => 'Supported Formats';
-
-  @override
-  String get supportedFormatsSubtitle =>
-      'Plain text, e-book, and document files.';
 
   @override
   String get supportedFormatsDescription =>

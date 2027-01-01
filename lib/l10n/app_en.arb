@@ -184,7 +184,7 @@
   },
   "alsoDeleteLocalFiles": "Also delete local files",
   "alsoDeleteFilesFromDevice": "Also delete files from device",
-  "alsoDeleteFilesFromDeviceDesc": "The original EPUB/PDF files will be permanently removed, not just the shelf entries.",
+  "alsoDeleteFilesFromDeviceDesc": "The original files are deleted for good, not just taken off the shelf.",
   "deleteButton": "Delete",
   "deletedBooks": "{count, plural, one{Removed {count} book} other{Removed {count} books}}",
   "@deletedBooks": {
@@ -208,9 +208,24 @@
   "emptyPrivateShelf": "This private space is empty.\nSelect books from the public shelf and tap the Lock icon to move them here.",
   "emptyShelfInstructions": "Your shelf is empty!\nTap the + button below to import some books.",
   "importFiles": "Import Files",
+  "booksSelected": "{count, plural, one{{count} selected} other{{count} selected}}",
+  "@booksSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingNow": "Reading now",
+  "importBooksTo": "Added to the {shelf}. TXT, EPUB and PDF.",
+  "@importBooksTo": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
   "importBooksTitle": "Import Books",
-  "importBooksSubtitle": "Add more books to your shelf.",
-  "importBooksEmptySubtitle": "Add your first book to get started.",
   "importFilesSubtitle": "Browse and open .txt, .epub or .pdf",
   "addLibraryFolder": "Add library folder",
   "addLibraryFolderSubtitle": "Reference every book inside a folder — nothing is copied",
@@ -219,8 +234,6 @@
   "shelfFilterReading": "Reading",
   "shelfFilterUnread": "Unread",
   "shelfFilterNoMatches": "No books match this filter",
-  "supportedFormats": "Supported Formats",
-  "supportedFormatsSubtitle": "Plain text, e-book, and document files.",
   "supportedFormatsDescription": "Nyan Read currently supports importing TXT, EPUB, and PDF files from your device.",
   "importingBooksTitle": "Importing",
   "importingBooksSubtitle": "Placing books onto your shelf...",

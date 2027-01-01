@@ -184,7 +184,7 @@
   },
   "alsoDeleteLocalFiles": "同时删除本地文件",
   "alsoDeleteFilesFromDevice": "同时删除设备上的文件",
-  "alsoDeleteFilesFromDeviceDesc": "原始 EPUB/PDF 文件将被永久删除，而不只是移出书架。",
+  "alsoDeleteFilesFromDeviceDesc": "原始文件将被永久删除，而不只是移出书架。",
   "deleteButton": "删除",
   "deletedBooks": "已移出 {count} 本书",
   "@deletedBooks": {
@@ -208,9 +208,24 @@
   "emptyPrivateShelf": "这个私密空间还是空的。\n在公开书架选择书籍，点击锁定图标即可移动到这里。",
   "emptyShelfInstructions": "你的书架还是空的！\n点击下方的 + 按钮导入书籍。",
   "importFiles": "导入文件",
+  "booksSelected": "{count, plural, other{已选择 {count} 本}}",
+  "@booksSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readingNow": "正在读",
+  "importBooksTo": "添加到{shelf}。支持 TXT、EPUB、PDF。",
+  "@importBooksTo": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
   "importBooksTitle": "导入书籍",
-  "importBooksSubtitle": "继续向书架添加书籍。",
-  "importBooksEmptySubtitle": "导入第一本书，开始阅读。",
   "importFilesSubtitle": "浏览并打开 .txt、.epub 或 .pdf 文件",
   "addLibraryFolder": "添加书库文件夹",
   "addLibraryFolderSubtitle": "引用文件夹内的全部书籍，不复制文件",
@@ -219,8 +234,6 @@
   "shelfFilterReading": "在读",
   "shelfFilterUnread": "未读",
   "shelfFilterNoMatches": "该筛选下暂无书籍",
-  "supportedFormats": "支持的格式",
-  "supportedFormatsSubtitle": "纯文本、电子书和文档文件。",
   "supportedFormatsDescription": "Nyan Read 目前支持从设备中导入 TXT、EPUB 和 PDF 文件。",
   "importingBooksTitle": "导入中",
   "importingBooksSubtitle": "正在把书放进书架…",

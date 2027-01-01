@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/nyan_colors.dart';
 import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/theme_presets.dart';
@@ -46,7 +47,7 @@ class NyanBottomSheet extends StatelessWidget {
           border: nyan.brightness == Brightness.dark
               ? const Border(
                   top: BorderSide(
-                    color: Color(0x0DFFFFFF), // white @ ~5%
+                    color: NyanColors.sheetCatchLight,
                     width: 1,
                   ),
                 )

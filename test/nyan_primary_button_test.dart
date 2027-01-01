@@ -312,17 +312,21 @@ void main() {
       expect(find.byIcon(NyanIcons.save), findsOneWidget);
     });
 
-    testWidgets('label uses single-line ellipsis overflow', (tester) async {
+    testWidgets('a label that is too long gets smaller, not cut', (tester) async {
       await pumpButton(
         tester,
         NyanPrimaryButton(
-          label: 'A very long label that should be ellipsised when it overflows the available width',
+          label: 'A very long label that does not fit into the width there is, by far and then some more',
           onPressed: () {},
         ),
       );
       final text = tester.widget<Text>(find.textContaining('A very long label'));
       expect(text.maxLines, 1);
-      expect(text.overflow, TextOverflow.ellipsis);
+      expect(text.overflow, isNull);
+      final button = tester.getRect(find.byType(NyanPrimaryButton));
+      final label = tester.getRect(find.textContaining('A very long label'));
+      expect(label.left, greaterThanOrEqualTo(button.left));
+      expect(label.right, lessThanOrEqualTo(button.right));
     });
 
     testWidgets('tap fires onPressed when enabled', (tester) async {

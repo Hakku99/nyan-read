@@ -8,6 +8,9 @@ import 'package:nyan_read/modules/reader/controllers/reading_progress_manager.da
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
 
 class MockReadingProgressManager implements ReadingProgressManager {
+  @override
+  final void Function(ReadingPosition position)? onPositionSaved = null;
+
   MockReadingProgressManager({
     required this.engine,
     required this.book,

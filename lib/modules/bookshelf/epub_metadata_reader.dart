@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import '../../core/models/book.dart';
 import '../../core/utils/book_source_platform.dart';
 import '../reader/reader_engine/epub/epub_package_parser.dart';
+import 'epub_cover_extractor.dart';
 
 /// Title/author read from an EPUB's OPF. Either may be null.
 typedef EpubMetadata = ({String? title, String? author});
@@ -84,6 +85,9 @@ EpubMetadata? _readInIsolate(String path) {
 /// [transientFilePath] is the picker's cached copy when there is one.
 /// Content/tree URIs without it (library-folder import) are materialized to a
 /// temp file that is deleted before returning.
+///
+/// [onCover] gets the cover while the file is at hand, null for none, so the
+/// shelf need not copy the book again.
 // ponytail: folder import still copies each EPUB once here (the fingerprint
 // step now samples head/tail without copying). Reading just the zip
 // directory + OPF in place would need a range-reading zip reader; add it if
@@ -92,6 +96,7 @@ Future<EpubMetadata?> readEpubMetadataForImport({
   required String sourceType,
   required String sourceLocator,
   String? transientFilePath,
+  void Function(Uint8List? jpeg)? onCover,
 }) async {
   String? tempPath;
   try {
@@ -111,7 +116,9 @@ Future<EpubMetadata?> readEpubMetadataForImport({
           return null;
       }
     }
-    return await readEpubMetadataFromFile(path);
+    final metadata = await readEpubMetadataFromFile(path);
+    if (onCover != null) onCover(await extractEpubCoverAsJpegFromFile(path));
+    return metadata;
   } catch (e) {
     debugPrint('Epub metadata import read: ${e.runtimeType}');
     return null;

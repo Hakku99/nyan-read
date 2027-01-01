@@ -15,13 +15,13 @@ import '../../core/services/privacy_screen_service.dart';
 import '../../core/services/riverpod_providers.dart';
 import '../../core/services/bookshelf_preferences_service.dart';
 import '../../core/models/book.dart';
-import '../../core/theme/nyan_radius.dart';
-import '../../core/theme/nyan_shadows.dart';
-import '../../core/theme/nyan_shelf_ui.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
-import 'widgets/animated_book_card.dart';
+import '../../core/utils/own_book_covers.dart';
+import 'widgets/book_list_row.dart';
+import 'widgets/delete_books_sheet.dart';
+import 'widgets/select_action_bar.dart';
 import '../../core/ui/nyan_sheet.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +41,6 @@ import 'book_details_page.dart';
 import 'folder_import_runner.dart';
 import 'widgets/book_tags_sheet.dart';
 import 'widgets/import_book_sheet.dart';
-import 'widgets/bookshelf_shelf_toolbar.dart';
 import 'widgets/bookshelf_sort_sheet.dart';
 import '../../core/ui/components/segmented_tab_control.dart';
 import 'book_search_page.dart';
@@ -52,10 +51,18 @@ import 'bookshelf_view_model_provider.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const _HomeScreenContent();
+  /// Asked before back closes the app: multi-select is left first.
+  static bool mayLeave(BuildContext context) {
+    final vm = ProviderScope.containerOf(context, listen: false)
+        .read(bookshelfViewModelRpProvider);
+    if (!vm.isSelectionMode) return true;
+    vm.toggleSelectionMode(active: false);
+    return false;
   }
+
+  @override
+  Widget build(BuildContext context) =>
+      const _HomeScreenContent();
 }
 
 class _HomeScreenContent extends ConsumerStatefulWidget {
@@ -167,7 +174,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           !ref.read(featureManagerRpProvider).isPrivateShelfUnlocked) {
         // Opening it would walk around the PIN. Same wording as re-importing
         // a duplicate, so it does not say which shelf.
-        SnackBarUtils.show(context, loc.duplicatesSkipped(1),
+        _toast(context, loc.duplicatesSkipped(1),
             tone: NyanSnackTone.skipped);
         return;
       }
@@ -188,7 +195,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     }
   }
 
-  void _showOpenFailed(String? description) => SnackBarUtils.show(
+  void _showOpenFailed(String? description) => _toast(
         context,
         AppLocalizations.of(context)!.openDocumentFailed,
         description: description,
@@ -200,7 +207,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
   /// delete support.
   void _onFileDeletionFailed(int count) {
     if (!mounted) return;
-    SnackBarUtils.show(
+    _toast(
       context,
       AppLocalizations.of(context)!.filesNotDeleted(count),
       tone: NyanSnackTone.error,
@@ -233,42 +240,6 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     super.dispose();
   }
 
-  double _shelfScrollBottomPadding(BuildContext context) {
-    final safeBottom = MediaQuery.paddingOf(context).bottom;
-    if (_vm.isSelectionMode) {
-      return safeBottom + NyanShelfUi.scrollBottomSelectionBarClearance;
-    }
-    return safeBottom + NyanShelfUi.scrollBottomFabClearance;
-  }
-
-  /// 3-column grid delegate with dynamically computed aspect ratio.
-  ///
-  /// The cover follows a 120:156 portrait ratio; text below is fixed height.
-  /// Computing from [context] ensures the ratio is correct for every screen width.
-  SliverGridDelegateWithFixedCrossAxisCount _bookshelfGridDelegate(
-    BuildContext context,
-  ) {
-    const double crossAxisSpacing = NyanShelfUi.gridCrossAxisSpacing; // 12
-    // 16pt each side (now owned by the sliver, not the outer Padding).
-    const double gridSideInset = NyanSpacing.space16;
-
-    final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double usedWidth =
-        2 * gridSideInset +
-        2 * crossAxisSpacing; // 2 gaps for 3 columns
-    final double cardWidth = (screenWidth - usedWidth) / 3;
-    final double coverHeight = cardWidth / NyanShelfUi.gridCoverAspectRatio;
-    final double cardHeight =
-        coverHeight + NyanShelfUi.gridCardTextSectionHeight;
-
-    return SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 3,
-      childAspectRatio: cardWidth / cardHeight,
-      crossAxisSpacing: crossAxisSpacing,
-      mainAxisSpacing: NyanShelfUi.gridMainAxisSpacing, // 16
-    );
-  }
-
   Future<void> _deleteSelectedBooks(BuildContext context) async {
     final vm = _vm;
     if (vm.selectedCount == 0) return;
@@ -295,7 +266,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final loc = AppLocalizations.of(context)!;
 
     // Show loading toast while deletion is in flight.
-    SnackBarUtils.show(
+    _toast(
       context,
       loc.deletedBooks(deletedCount),
       tone: NyanSnackTone.loading,
@@ -308,7 +279,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       // replace() path and never touches `context`. Gating this on mounted
       // let the loading toast (5min sentinel duration) get stranded on
       // screen whenever the widget unmounted mid-delete.
-      SnackBarUtils.show(
+      _toast(
         context,
         loc.deletedBooks(deletedCount),
         tone: NyanSnackTone.success,
@@ -317,7 +288,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       );
     } catch (e) {
       debugPrint('Deleting books failed: ${e.runtimeType}');
-      SnackBarUtils.show(
+      _toast(
         context,
         loc.errorDeletingBooks,
         tone: NyanSnackTone.error,
@@ -332,7 +303,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     } catch (e) {
       debugPrint('Undoing a book delete failed: ${e.runtimeType}');
       if (!context.mounted) return;
-      SnackBarUtils.show(
+      _toast(
         context,
         AppLocalizations.of(context)!.undoFailed,
         tone: NyanSnackTone.error,
@@ -370,7 +341,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     } catch (e) {
       debugPrint('Shelf edit failed (${e.runtimeType})');
       if (!mounted) return;
-      SnackBarUtils.show(context, AppLocalizations.of(context)!.bookSaveFailed,
+      _toast(context, AppLocalizations.of(context)!.bookSaveFailed,
           tone: NyanSnackTone.error);
     }
   }
@@ -384,7 +355,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     } catch (e) {
       debugPrint('Moving books failed: ${e.runtimeType}');
       if (!context.mounted) return;
-      SnackBarUtils.show(
+      _toast(
         context,
         AppLocalizations.of(context)!.errorMovingBooks,
         tone: NyanSnackTone.error,
@@ -412,6 +383,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           confirmLabel: loc.importGrantWarningUseFolder,
           cancelLabel: loc.importGrantWarningContinue,
           tone: NyanConfirmTone.warning,
+          plain: true,
         );
         // null = dismissed outside the dialog: abort rather than guess.
         if (useFolder == null || !context.mounted) return;
@@ -435,7 +407,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
 
     DateTime? loadingShownAt;
     try {
-      SnackBarUtils.show(
+      _toast(
         context,
         loc.importingBooksTitle,
         description: loc.importingBooksSubtitle,
@@ -509,7 +481,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         await _awaitMinLoadingDisplay(loadingShownAt);
       }
       if (context.mounted) {
-        SnackBarUtils.show(
+        _toast(
           context,
           loc.importFailed,
           tone: NyanSnackTone.error,
@@ -551,7 +523,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       _ => (loc.importNothingSucceeded(failed), NyanSnackTone.error),
     };
     final titleIsFailure = tone == NyanSnackTone.error;
-    SnackBarUtils.show(
+    _toast(
       context,
       title,
       description: joinToastDescription([
@@ -646,11 +618,13 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       // EPUB filenames are often scraped junk ("[Author] Title (Z-Lib)"); the
       // OPF has the real title/author. Only read it for non-duplicates, and
       // fall back to the filename on any failure.
+      ({Uint8List? jpeg})? cover;
       final meta = path.extension(fileName).toLowerCase() == '.epub'
           ? await readEpubMetadataForImport(
               sourceType: importSource.sourceType,
               sourceLocator: importSource.sourceLocator,
               transientFilePath: transientFilePath,
+              onCover: (jpeg) => cover = (jpeg: jpeg),
             )
           : null;
       final resolved = resolveImportedTitleAuthor(fileName, meta);
@@ -671,6 +645,9 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       );
 
       await db.insertBook(book.toMap());
+      if (cover case (:final jpeg)) {
+        await OwnBookCovers.remember(book.id, jpeg);
+      }
       knownLocators.add(normalizedSourceLocator);
       if (contentSignature != null) {
         knownSignatures.add(contentSignature);
@@ -701,7 +678,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     } catch (e) {
       debugPrint('Library folder pick failed: ${e.runtimeType}');
       if (context.mounted) {
-        SnackBarUtils.show(context, loc.importFailed,
+        _toast(context, loc.importFailed,
             tone: NyanSnackTone.error);
       }
       return;
@@ -730,7 +707,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
             _tabController.index == 1;
     void showLoading(String title, String? description) {
       if (!context.mounted) return;
-      SnackBarUtils.show(
+      _toast(
         context,
         title,
         description: description,
@@ -755,7 +732,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       Future<void> finishCancelled() async {
         await _awaitMinLoadingDisplay(loadingShownAt);
         if (!context.mounted) return;
-        SnackBarUtils.show(context, loc.importCancelled,
+        _toast(context, loc.importCancelled,
             tone: NyanSnackTone.skipped);
       }
 
@@ -779,14 +756,14 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       if (unreadable == treeUris.length) {
         await _awaitMinLoadingDisplay(loadingShownAt);
         if (!context.mounted) return;
-        SnackBarUtils.show(context, loc.libraryFolderUnreadable,
+        _toast(context, loc.libraryFolderUnreadable,
             tone: NyanSnackTone.error);
         return;
       }
       if (docs.isEmpty) {
         await _awaitMinLoadingDisplay(loadingShownAt);
         if (!context.mounted) return;
-        SnackBarUtils.show(context, loc.libraryFolderEmpty,
+        _toast(context, loc.libraryFolderEmpty,
             tone: NyanSnackTone.skipped);
         return;
       }
@@ -839,7 +816,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
         await _awaitMinLoadingDisplay(loadingShownAt);
       }
       if (context.mounted) {
-        SnackBarUtils.show(
+        _toast(
           context,
           loc.importFailed,
           tone: NyanSnackTone.error,
@@ -938,7 +915,6 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       context: context,
       builder: (context) {
         return ImportBookSheet(
-          isEmptyShelf: activeBooks.isEmpty,
           shelfLabel: shelfLabel,
           onImportFiles: () {
             Navigator.pop(context);
@@ -984,7 +960,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     if (fm.isPrivateShelfUnlocked) {
       // Lock it
       fm.lockPrivateShelf();
-      SnackBarUtils.show(context, loc.privacyShelfLocked);
+      _toast(context, loc.privacyShelfLocked);
       // Force switch back to public tab if we were on private
       _tabController.animateTo(0);
     } else {
@@ -1025,351 +1001,210 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     }
   }
 
-  PreferredSizeWidget? _buildSelectionAppBar(
-    BuildContext context,
-    bool showPrivacyTab,
-  ) {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(kToolbarHeight),
-      child: ListenableBuilder(
-        listenable: _vm,
-        builder: (context, _) {
-          final vm = _vm;
-          final selectedCount = vm.selectedCount;
-          final nyan = context.nyanTheme;
-          final theme = Theme.of(context);
+  // ── Toolbar ────────────────────────────────────────────────────────────────
 
-          return AppBar(
-            leadingWidth: NyanSpacing.minTapTarget + NyanSpacing.space12,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: NyanSpacing.space8),
-              child: SizedBox(
-                width: NyanSpacing.minTapTarget,
-                height: NyanSpacing.minTapTarget,
-                child: IconButton(
-                  icon: Icon(NyanIcons.close, size: NyanSpacing.space20),
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => vm.toggleSelectionMode(active: false),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(
-                    minWidth: NyanSpacing.minTapTarget,
-                    minHeight: NyanSpacing.minTapTarget,
-                  ),
-                ),
-              ),
-            ),
-            // Title: 18pt w600 per spec SelectionHeader.
-            title: Text(
-              '$selectedCount ${AppLocalizations.of(context)!.selected}',
-              style: TextStyle(
-                fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.selectionHeaderTitle,
-                fontWeight: FontWeight.w600,
-                height: 1.15,
-                letterSpacing: -0.2,
-                color: nyan.textPrimary,
-              ),
-            ),
-            centerTitle: false,
-            titleSpacing: NyanSpacing.space4,
-            // Trailing: "Select all" pill button per spec SelectionHeader.
-            actions: [
-              Builder(
-                builder: (ctx) {
-                  final loc = AppLocalizations.of(ctx)!;
-                  final isPrivateTab =
-                      showPrivacyTab && _tabController.index == 1;
-                  final currentTotal =
-                      isPrivateTab ? vm.privateCount : vm.publicCount;
-                  final allSelected =
-                      currentTotal > 0 && selectedCount >= currentTotal;
-
-                  return Padding(
-                    padding: const EdgeInsets.only(right: NyanSpacing.space8),
-                    child: GestureDetector(
-                      onTap: () => vm.selectAll(isPrivateTab),
-                      child: Container(
-                        height: 36,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: NyanSpacing.space12),
-                        decoration: BoxDecoration(
-                          color: nyan.primary.withValues(alpha: 0.10),
-                          borderRadius:
-                              BorderRadius.circular(NyanRadius.chip),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              allSelected
-                                  ? NyanIcons.deselect
-                                  : NyanIcons.listChecks,
-                              size: 16,
-                              color: nyan.primaryDeep,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              allSelected ? loc.deselectAll : loc.selectAll,
-                              style: TextStyle(
-                                fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: NyanTypography.meta,
-                                fontWeight: FontWeight.w600,
-                                height: 1.0,
-                                color: nyan.primaryDeep,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
-            backgroundColor: theme.scaffoldBackgroundColor,
-            surfaceTintColor: theme.colorScheme.surface.withValues(alpha: 0),
-            elevation: 0,
-            scrolledUnderElevation: 0,
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildContinueReadingSection(
-    BuildContext context,
-    Book continueReadingBook,
-    bool isCompact,
-  ) {
+  /// Settings on the left; search, order, view and lock on the right.
+  Widget _buildToolbar(
+      BuildContext context, FeatureManager featureManager, bool isPrivate) {
     final loc = AppLocalizations.of(context)!;
-    final progressPercent =
-        (continueReadingBook.currentProgress.clamp(0.0, 1.0) * 100)
-            .toStringAsFixed(0);
-    final progress = continueReadingBook.currentProgress.clamp(0.0, 1.0);
-
-    return NyanContinueReadingCard(
-      book: continueReadingBook,
-      compact: isCompact,
-      collapsed: _isHeroCollapsed,
-      onToggleCollapse: () {
-        setState(() {
-          _isHeroCollapsed = !_isHeroCollapsed;
-        });
-        // Fire-and-forget: persistence is best-effort; the setState above
-        // already reflects the toggle.
-        unawaited(_prefs.setHeroCollapsed(_isHeroCollapsed));
-      },
-      progressLabel: '${loc.readingProgress}  $progressPercent%',
-      buttonLabel: progress <= 0 ? loc.startReading : loc.continueReading,
-      onContinue: () {
-        unawaited(_openReader(continueReadingBook));
-      },
-    );
-  }
-
-  /// Status filter chip row (docs/DESIGN_LIBRARY_FOLDERS.md §5.1): the
-  /// bulk-import UX guard — hundreds of freshly imported books live under
-  /// "Unread" instead of burying the few actively read ones.
-  Widget _buildStatusFilterRow(
-    BuildContext context,
-    bool isPrivate, {
-    required bool hasTabStripAbove,
-  }) {
-    final loc = AppLocalizations.of(context)!;
-    final current = _vm.statusFilterFor(isPrivate: isPrivate);
-    final tags = _vm.tagsFor(isPrivate: isPrivate);
-
-    final options = <(ShelfStatusFilter, String)>[
-      (ShelfStatusFilter.all, loc.shelfFilterAll),
-      (ShelfStatusFilter.reading, loc.shelfFilterReading),
-      (ShelfStatusFilter.unread, loc.shelfFilterUnread),
-      (ShelfStatusFilter.finished, loc.shelfFilterFinished),
-    ];
-
-    return Padding(
-      // Top: 0 when the shelf tab strip is pinned above — its own 10pt bottom
-      // inset (spec bundle4.jsx marginBottom:10) already supplies the full
-      // 10pt gap, so stacking our own top pad on top of it would double it.
-      // When there's no tab strip, the toolbar's 8pt bottom padding is all
-      // that precedes us, so we add 2pt here to reach the same 10pt total —
-      // keeping every pinned-chrome gap (icon row→tabs, tabs→chips, →hero)
-      // at a consistent 10pt regardless of which chrome pieces are present.
-      // Bottom 8pt: combined with the hero section's own 2pt top pad, also
-      // totals 10pt.
-      padding: EdgeInsets.fromLTRB(
-        NyanSpacing.space16,
-        hasTabStripAbove ? 0 : 2,
-        NyanSpacing.space16,
-        NyanSpacing.space8,
-      ),
-      child: Column(children: [
-      Row(
-        children: [
-          for (final (filter, label) in options) ...[
-            Expanded(
-              child: NyanPillButton(
-                label: label,
-                selected: current == filter,
-                // Four chips share the row; "Unread" must fit at 320pt.
-                horizontalPadding: 6.0,
-                // Fire-and-forget: persistence is best-effort UI state; the VM
-                // notifies synchronously so the shelf updates immediately.
-                onPressed: () => unawaited(
-                  _vm.setStatusFilter(isPrivate: isPrivate, filter: filter),
-                ),
-              ),
-            ),
-            if (filter != options.last.$1)
-              const SizedBox(width: NyanSpacing.space8),
-          ],
-        ],
-      ),
-      if (tags.isNotEmpty)
-        SizedBox(
-          height: NyanSpacing.minTapTarget,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: tags.length,
-            separatorBuilder: (_, __) =>
-                const SizedBox(width: NyanSpacing.space8),
-            itemBuilder: (_, index) => IntrinsicWidth(
-              child: NyanPillButton(
-                label: tags[index],
-                selected:
-                    _vm.tagFilterFor(isPrivate: isPrivate) == tags[index],
-                onPressed: () => _vm.toggleTagFilter(
-                    isPrivate: isPrivate, tag: tags[index]),
-              ),
+    final isGrid = _prefs.viewMode == ViewMode.grid;
+    final unlocked = featureManager.isPrivateShelfUnlocked;
+    return Row(
+      children: [
+        NyanSquareActionButton(
+          icon: NyanIcons.settings,
+          tooltip: loc.settingsTitle,
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SettingsPage()),
+          ).then((_) => setState(() {})),
+        ),
+        const Spacer(),
+        NyanSquareActionButton(
+          icon: NyanIcons.search,
+          tooltip: loc.selectionSearch,
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BookSearchPage(isPrivate: isPrivate),
             ),
           ),
         ),
-      ]),
-    );
-  }
-
-  Widget _buildLibrarySurface(
-    BuildContext context, {
-    required FeatureManager featureManager,
-    required bool showPrivacyTab,
-    required List<Book> activeBooks,
-    required bool showHeaderSections,
-    required bool isSelectionMode,
-  }) {
-    final loc = AppLocalizations.of(context)!;
-    // Hero picks from the UNFILTERED list: "continue reading" must surface
-    // the actual current book even while the Unread filter is active.
-    final continueReadingBook = _vm.continueReadingBookFor(
-        isPrivate: showPrivacyTab && _tabController.index == 1);
-    final selectedTabIndex = showPrivacyTab ? _tabController.index : 0;
-    const useCompactContinueReading = false;
-
-    return CustomScrollView(
-      slivers: [
-        // Spec `ShelfToolbar` (_chrome.jsx): gear (left) · spacer · search+sort+view+lock (right).
-        // Pinned so it never scrolls away — both toolbar and tab strip stay fixed.
-        if (showHeaderSections)
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _ShelfToolbarDelegate(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              isGridView: _prefs.viewMode == ViewMode.grid,
-              isSortActive: _prefs.sortBy != SortBy.recency || _prefs.isAscending,
-              isPrivacyUnlocked: featureManager.isPrivateShelfUnlocked,
-              showsScrollUnderEdge: !showPrivacyTab,
-              sortTooltip: loc.sortBy,
-              listViewTooltip: loc.listView,
-              gridViewTooltip: loc.gridView,
-              lockTooltip: featureManager.isPrivateShelfUnlocked
-                  ? loc.lockPrivacyShelf
-                  : loc.unlockPrivacyShelf,
-              settingsTooltip: loc.settingsTitle,
-              onSearch: () {
-                final isPrivate = showPrivacyTab && _tabController.index == 1;
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => BookSearchPage(isPrivate: isPrivate),
-                  ),
-                );
-              },
-              onSort: () => _showSortMenu(context),
-              onToggleView: () async {
-                final isGrid = _prefs.viewMode == ViewMode.grid;
-                await _prefs.setViewMode(
-                  isGrid ? ViewMode.list : ViewMode.grid,
-                );
-                setState(() {});
-              },
-              onPrivacyLock: () => _handlePrivacyLock(context),
-              onSettings: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const SettingsPage()),
-              ).then((_) => setState(() {})),
-            ),
-          ),
-        // Pinned shelf switcher sits directly under the title, above the
-        // continue-reading hero (BookshelfScreen.jsx: tabs are pinned chrome,
-        // the hero scrolls beneath them). With the private shelf locked
-        // (the default) there is only one shelf — a one-tab switcher is a
-        // label pretending to be a control, so the whole strip is dropped
-        // and the toolbar takes over the scroll-under edge.
-        if (showPrivacyTab)
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: BookshelfShelfPinnedHeaderDelegate(
-              extent: kBookshelfShelfToolbarPinnedExtent,
-              child: BookshelfShelfToolbar(
-                tabs: [
-                  SegmentedTab(label: loc.publicShelf),
-                  SegmentedTab(label: loc.privateShelf),
-                ],
-                selectedIndex: selectedTabIndex,
-                onTabChanged: (index) {
-                  _tabController.animateTo(index);
-                  setState(() {});
-                },
-              ),
-            ),
-          ),
-        if (showHeaderSections)
-          SliverToBoxAdapter(
-            child: _buildStatusFilterRow(
-              context,
-              showPrivacyTab && _tabController.index == 1,
-              hasTabStripAbove: showPrivacyTab,
-            ),
-          ),
-        if (showHeaderSections && continueReadingBook != null)
-          SliverToBoxAdapter(
-            child: Padding(
-              // 16pt side inset matches the grid / hero rhythm. Top 2pt: combined
-              // with the filter row's own 8pt bottom padding, totals 10pt —
-              // matching the other pinned-chrome gaps (icon row→tabs, tabs→chips).
-              padding: const EdgeInsets.fromLTRB(
-                NyanSpacing.space16,
-                2,
-                NyanSpacing.space16,
-                0,
-              ),
-              child: _buildContinueReadingSection(
-                context,
-                continueReadingBook,
-                useCompactContinueReading,
-              ),
-            ),
-          ),
-        ..._buildShelfSlivers(
-          context,
-          activeBooks,
-          showPrivacyTab && _tabController.index == 1,
-          adsEnabled: featureManager.adsEnabled,
-          isSelectionMode: isSelectionMode,
-          isProUser: featureManager.isPro,
-          forceProNudge: featureManager.forceProNudge,
+        NyanSquareActionButton(
+          icon: NyanIcons.sort,
+          tooltip: loc.sortBy,
+          isActive: _prefs.sortBy != SortBy.recency || _prefs.isAscending,
+          onPressed: () => _showSortMenu(context),
+        ),
+        NyanSquareActionButton(
+          icon: isGrid ? NyanIcons.viewRows : NyanIcons.viewGrid,
+          tooltip: isGrid ? loc.listView : loc.gridView,
+          onPressed: () async {
+            await _prefs.setViewMode(isGrid ? ViewMode.list : ViewMode.grid);
+            if (mounted) setState(() {});
+          },
+        ),
+        NyanSquareActionButton(
+          icon: unlocked ? NyanIcons.lockOpen : NyanIcons.lock,
+          tooltip: unlocked ? loc.lockPrivacyShelf : loc.unlockPrivacyShelf,
+          onPressed: () => _handlePrivacyLock(context),
         ),
       ],
     );
   }
+
+  /// Takes the place of the toolbar, at the same height, so nothing moves when
+  /// multi-select starts.
+  Widget _buildSelectionToolbar(
+      BuildContext context, bool isPrivate, List<Book> books) {
+    final loc = AppLocalizations.of(context)!;
+    final nyan = context.nyanTheme;
+    final allSelected =
+        books.isNotEmpty && books.every((b) => _vm.isBookSelected(b.id));
+    return Row(
+      children: [
+        NyanSquareActionButton(
+          icon: NyanIcons.close,
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: () => _vm.toggleSelectionMode(active: false),
+        ),
+        const SizedBox(width: NyanSpacing.space4),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              loc.booksSelected(_vm.selectedCount),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: NyanTypography.uiFontFamily,
+                fontSize: NyanTypography.body,
+                fontWeight: FontWeight.w600,
+                color: nyan.textPrimary,
+              ),
+            ),
+          ),
+        ),
+        TextButton.icon(
+          onPressed: () => _vm.selectAll(isPrivate),
+          style: TextButton.styleFrom(
+            foregroundColor: nyan.primaryDeep,
+            minimumSize: const Size(0, NyanSpacing.minTapTarget),
+            padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
+            textStyle: const TextStyle(
+              fontFamily: NyanTypography.uiFontFamily,
+              fontSize: NyanTypography.label,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          icon: Icon(allSelected ? NyanIcons.deselect : NyanIcons.listChecks,
+              size: 20),
+          label: Text(allSelected ? loc.deselectAll : loc.selectAll),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildShelfSwitch(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+    return SegmentedTabControl(
+      style: SegmentedTabStyle.shelf,
+      tabs: [
+        SegmentedTab(label: loc.publicShelf),
+        SegmentedTab(label: loc.privateShelf),
+      ],
+      selectedIndex: _tabController.index,
+      onTabChanged: (index) {
+        // The picked books belong to the shelf in front.
+        if (_vm.isSelectionMode) return;
+        _tabController.animateTo(index);
+        setState(() {});
+      },
+    );
+  }
+
+  // ── Filters and the book being read ────────────────────────────────────────
+
+  /// Hundreds of freshly imported books live under "Unread" instead of burying
+  /// the few being read. Out of use during multi-select: a filter would hide
+  /// picked books from view, and deleting them would be a trap.
+  Widget _buildFilters(BuildContext context, bool isPrivate) {
+    final loc = AppLocalizations.of(context)!;
+    final locked = _vm.isSelectionMode;
+    final current = _vm.statusFilterFor(isPrivate: isPrivate);
+    final tags = _vm.tagsFor(isPrivate: isPrivate);
+    final currentTag = _vm.tagFilterFor(isPrivate: isPrivate);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          spacing: NyanSpacing.space8,
+          children: [
+            for (final (filter, label) in [
+              (ShelfStatusFilter.all, loc.shelfFilterAll),
+              (ShelfStatusFilter.reading, loc.shelfFilterReading),
+              (ShelfStatusFilter.unread, loc.shelfFilterUnread),
+              (ShelfStatusFilter.finished, loc.shelfFilterFinished),
+            ])
+              Expanded(
+                child: NyanPillButton(
+                  label: label,
+                  selected: current == filter,
+                  horizontalPadding: NyanSpacing.space4,
+                  shrinkLabel: true,
+                  // Not waited for: the view model notifies at once, and
+                  // storing the choice is best-effort.
+                  onPressed: locked
+                      ? null
+                      : () => unawaited(_vm.setStatusFilter(
+                          isPrivate: isPrivate, filter: filter)),
+                ),
+              ),
+          ],
+        ),
+        if (tags.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: NyanSpacing.space8,
+              children: [
+                for (final tag in tags)
+                  IntrinsicWidth(
+                    child: NyanPillButton(
+                      label: tag,
+                      selected: currentTag == tag,
+                      onPressed: locked
+                          ? null
+                          : () => _vm.toggleTagFilter(
+                              isPrivate: isPrivate, tag: tag),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildReadingNow(Book book) {
+    final locked = _vm.isSelectionMode;
+    return NyanContinueReadingCard(
+      book: book,
+      chapter: _vm.chapterNameOf(book),
+      collapsed: _isHeroCollapsed,
+      onContinue: locked ? null : () => unawaited(_openReader(book)),
+      onToggleCollapse: locked
+          ? null
+          : () {
+              setState(() => _isHeroCollapsed = !_isHeroCollapsed);
+              // Not waited for: the card has changed already.
+              unawaited(_prefs.setHeroCollapsed(_isHeroCollapsed));
+            },
+    );
+  }
+
+  // ── Page ───────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
@@ -1378,218 +1213,264 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     return ListenableBuilder(
       listenable: Listenable.merge([featureManager, vm]),
       builder: (context, _) {
-        final isSelectionMode = vm.isSelectionMode;
-
-        // Privacy tab shows once unlocked — free-tier feature (2026-07).
-        final showPrivacyTab = featureManager.isPrivateShelfUnlocked;
-        final selectedTabIndex = showPrivacyTab ? _tabController.index : 0;
-
-        final isOnPrivateTab = showPrivacyTab && _tabController.index == 1;
         final loc = AppLocalizations.of(context)!;
+        // Shows once unlocked — free-tier feature (2026-07).
+        final showSwitch = featureManager.isPrivateShelfUnlocked;
+        final isPrivate = showSwitch && _tabController.index == 1;
+        final selecting = vm.isSelectionMode;
 
-        return Scaffold(
-          appBar: isSelectionMode
-              ? _buildSelectionAppBar(context, showPrivacyTab)
-              : null,
-          body: Stack(
-            children: [
-              SafeArea(
-                child: Padding(
-                  // No horizontal padding: pinned toolbar + tab-strip must be
-                  // full-viewport-width (spec: background goes edge-to-edge).
-                  // Each component manages its own 16pt inset internally.
-                  padding: EdgeInsets.zero,
+        return PopScope(
+          // See [HomeScreen.mayLeave]; this is for the predictive back gesture.
+          canPop: !selecting,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) vm.toggleSelectionMode(active: false);
+          },
+          child: Scaffold(
+            body: Stack(
+              children: [
+                // Covers must not slide under the three navigation buttons.
+                SafeArea(
                   child: vm.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : vm.loadFailed
-                      ? AnnotationsLoadError(
-                          title: loc.failedToLoadShelf,
-                          onRetry: vm.loadBooks,
-                        )
-                      : _buildLibrarySurface(
-                          context,
-                          featureManager: featureManager,
-                          showPrivacyTab: showPrivacyTab,
-                          activeBooks: showPrivacyTab && selectedTabIndex == 1
-                              ? vm.visiblePrivateBooks
-                              : vm.visiblePublicBooks,
-                          showHeaderSections: !isSelectionMode,
-                          isSelectionMode: isSelectionMode,
-                        ),
+                          ? AnnotationsLoadError(
+                              title: loc.failedToLoadShelf,
+                              onRetry: vm.loadBooks,
+                            )
+                          : _buildShelf(context, featureManager,
+                              showSwitch: showSwitch, isPrivate: isPrivate),
                 ),
-              ),
-              if (isSelectionMode)
-                Positioned(
-                  left: NyanSpacing.space12,
-                  right: NyanSpacing.space12,
-                  bottom:
-                      NyanSpacing.space12 + MediaQuery.viewPaddingOf(context).bottom,
-                  child: ListenableBuilder(
-                    listenable: vm,
-                    builder: (context, _) {
-                      final singleBook = vm.selectedCount == 1
-                          ? vm.publicBooks
-                              .followedBy(vm.privateBooks)
-                              .where((b) =>
-                                  vm.selectedBookIds.contains(b.id))
-                              .firstOrNull
-                          : null;
-                      return _SelectActionBar(
-                        isOnPrivateTab: isOnPrivateTab,
-                        showMakePrivate: true,
-                        selectedCount: vm.selectedCount,
-                        onMakePrivate: () =>
-                            _moveSelectedBooks(context, !isOnPrivateTab),
-                        onDelete: () => _deleteSelectedBooks(context),
-                        onTags: () => _editSelectedTags(context),
-                        allFinished: vm.selectedBooks.isNotEmpty &&
-                            vm.selectedBooks.every((b) => b.isFinished),
-                        onToggleFinished: () => _toggleFinished(context),
-                        onDetails: singleBook != null
-                            ? () => _openBookDetails(context, singleBook)
-                            : null,
-                      );
-                    },
+                if (selecting)
+                  Positioned(
+                    left: NyanSpacing.space12,
+                    right: NyanSpacing.space12,
+                    bottom: NyanSpacing.space12 +
+                        MediaQuery.viewPaddingOf(context).bottom,
+                    child: _buildActionBar(context, isPrivate),
                   ),
-                ),
-            ],
+              ],
+            ),
+            floatingActionButton: selecting
+                ? null
+                : NyanFAB(
+                    onPressed: () => _showImportMenu(context),
+                    icon: NyanIcons.add,
+                    tooltip: loc.importBooksTitle,
+                  ),
           ),
-          floatingActionButton: isSelectionMode
-              ? null
-              : Builder(
-                  builder: (context) {
-                    final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        right: NyanSpacing.space4,
-                        bottom: NyanSpacing.space8 + safeBottom,
-                      ),
-                      child: NyanFAB(
-                        onPressed: () => _showImportMenu(context),
-                        icon: NyanIcons.add,
-                        tooltip: loc.importBooksTitle,
-                      ),
-                    );
-                  },
-                ),
         );
       },
     );
   }
 
-  List<Widget> _buildShelfSlivers(
-    BuildContext context,
-    List<Book> books,
-    bool isPrivate, {
-    required bool adsEnabled,
-    required bool isSelectionMode,
-    required bool isProUser,
-    required bool forceProNudge,
-  }) {
-    if (books.isEmpty) {
-      AdsUI.hide();
-      final loc = AppLocalizations.of(context)!;
+  Widget _buildActionBar(BuildContext context, bool isPrivate) {
+    final books = _vm.selectedBooks;
+    final single = books.length == 1 ? books.first : null;
+    return SelectActionBar(
+      isPrivateShelf: isPrivate,
+      allFinished: books.isNotEmpty && books.every((b) => b.isFinished),
+      onTags: () => _editSelectedTags(context),
+      onToggleFinished: () => _toggleFinished(context),
+      onMove: () => _moveSelectedBooks(context, !isPrivate),
+      onDelete: () => _deleteSelectedBooks(context),
+      onDetails:
+          single == null ? null : () => _openBookDetails(context, single),
+    );
+  }
 
-      return [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Padding(
-            padding: EdgeInsets.only(
-              bottom: NyanShelfUi.scrollBottomFabClearance,
-            ),
-            child: Center(
-              // A non-all status filter with zero matches is not an empty
-              // shelf — say so instead of prompting a first import.
-              child: _vm.statusFilterFor(isPrivate: isPrivate) !=
-                          ShelfStatusFilter.all ||
-                      _vm.tagFilterFor(isPrivate: isPrivate) != null
-                  ? NyanEmptyState(
-                      iconData: NyanIcons.books,
-                      title: loc.shelfFilterNoMatches,
-                    )
-                  : NyanEmptyState(
-                      iconData: NyanIcons.books,
-                      title: isPrivate
-                          ? loc.emptyShelfMessage
-                          : loc.emptyShelfTitle,
-                      description: isPrivate
-                          ? loc.emptyPrivateShelf
-                          : loc.emptyShelfSubtitle,
-                    ),
+  Widget _buildShelf(
+    BuildContext context,
+    FeatureManager featureManager, {
+    required bool showSwitch,
+    required bool isPrivate,
+  }) {
+    final books = isPrivate ? _vm.visiblePrivateBooks : _vm.visiblePublicBooks;
+    final hasBooks =
+        (isPrivate ? _vm.privateCount : _vm.publicCount) > 0;
+    // From the unfiltered list: it is the book being read even while another
+    // filter is on.
+    final reading = _vm.continueReadingBookFor(isPrivate: isPrivate);
+
+    return CustomScrollView(
+      slivers: [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _PinnedHeaderDelegate(
+            extent: _kToolbarExtent + (showSwitch ? _kSwitchExtent : 0),
+            child: Column(
+              children: [
+                Padding(
+                  // The icons, not their tap areas, line up with the covers.
+                  padding: const EdgeInsets.fromLTRB(NyanSpacing.space4,
+                      NyanSpacing.space8, NyanSpacing.space4, NyanSpacing.space4),
+                  child: SizedBox(
+                    height: NyanSpacing.minTapTarget,
+                    child: _vm.isSelectionMode
+                        ? _buildSelectionToolbar(context, isPrivate, books)
+                        : _buildToolbar(context, featureManager, isPrivate),
+                  ),
+                ),
+                if (showSwitch)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(NyanSpacing.space16, 0,
+                        NyanSpacing.space16, NyanSpacing.space8),
+                    child: _buildShelfSwitch(context),
+                  ),
+              ],
             ),
           ),
         ),
-      ];
-    }
+        if (hasBooks)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+                NyanSpacing.space16, 0, NyanSpacing.space16, NyanSpacing.space8),
+            sliver: SliverToBoxAdapter(child: _buildFilters(context, isPrivate)),
+          ),
+        if (reading != null)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+                NyanSpacing.space16, 0, NyanSpacing.space16, NyanSpacing.space8),
+            sliver: SliverToBoxAdapter(child: _buildReadingNow(reading)),
+          ),
+        if (books.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: _kBottomClearance),
+              child: _buildEmpty(context, isPrivate, hasBooks),
+            ),
+          )
+        else
+          ..._buildBooks(context, books, featureManager, isPrivate),
+      ],
+    );
+  }
 
-    final showInlineAd = !forceProNudge &&
+  Widget _buildEmpty(BuildContext context, bool isPrivate, bool hasBooks) {
+    final loc = AppLocalizations.of(context)!;
+    // A filter without matches is not an empty shelf: say so instead of asking
+    // for a first import.
+    if (hasBooks) {
+      return NyanEmptyState(
+        iconData: NyanIcons.books,
+        title: loc.shelfFilterNoMatches,
+      );
+    }
+    final dark = context.nyanTheme.brightness == Brightness.dark;
+    return NyanEmptyState(
+      // The cat of the splash screen, cut out of those very pictures.
+      icon: Image.asset(
+        dark
+            ? 'assets/images/empty_shelf_dark.png'
+            : 'assets/images/empty_shelf.png',
+        width: 240,
+        excludeFromSemantics: true,
+      ),
+      title: isPrivate ? loc.emptyShelfMessage : loc.emptyShelfTitle,
+      description: isPrivate ? loc.emptyPrivateShelf : loc.emptyShelfSubtitle,
+    );
+  }
+
+  List<Widget> _buildBooks(
+    BuildContext context,
+    List<Book> books,
+    FeatureManager featureManager,
+    bool isPrivate,
+  ) {
+    final showInlineAd = !featureManager.forceProNudge &&
         !_adDismissed &&
         AdsUI.shouldShowBookshelfInlineAd(
           isPrivateShelf: isPrivate,
-          isSelectionMode: isSelectionMode,
-          isProUser: isProUser,
+          isSelectionMode: false,
+          isProUser: featureManager.isPro,
           bookCount: books.length,
         );
-
     final showProNudge = AdsUI.shouldShowProNudge(
-      adsEnabled: adsEnabled,
+      adsEnabled: featureManager.adsEnabled,
       isPrivateShelf: isPrivate,
-      isSelectionMode: isSelectionMode,
-      isProUser: isProUser,
+      isSelectionMode: false,
+      isProUser: featureManager.isPro,
       bookCount: books.length,
-      forceProNudge: forceProNudge,
+      forceProNudge: featureManager.forceProNudge,
     );
 
-    return _prefs.viewMode == ViewMode.grid
-        ? _buildGridSlivers(context, books,
-            showInlineAd: showInlineAd, showProNudge: showProNudge)
-        : _buildListSlivers(context, books,
-            showInlineAd: showInlineAd, showProNudge: showProNudge);
-  }
-
-  List<Widget> _buildGridSlivers(
-    BuildContext context,
-    List<Book> books, {
-    required bool showInlineAd,
-    required bool showProNudge,
-  }) {
-    final topPad = NyanShelfUi.sectionGapAfterShelfChrome;
-    final bottomPad = _shelfScrollBottomPadding(context);
-    const double gridSideInset = NyanSpacing.space16;
-
-    final Widget? slotWidget = showInlineAd
-        ? AdsUI.buildBookshelfInlineAd(context,
-              onDismiss: () => setState(() => _adDismissed = true))
-        : showProNudge
-            ? AdsUI.buildProNudge(context)
-            : null;
+    final Widget bookSliver = _prefs.viewMode == ViewMode.grid
+        ? SliverGrid.builder(
+            gridDelegate: NyanBookGridCard.gridDelegate(context),
+            itemCount: books.length,
+            itemBuilder: (context, index) {
+              final book = books[index];
+              return NyanBookGridCard(
+                book: book,
+                isSelected: _vm.isBookSelected(book.id),
+                isSelectionMode: _vm.isSelectionMode,
+                isSourceMissing: _vm.isSourceMissing(book),
+                missingLabel: AppLocalizations.of(context)!.fileNotFound,
+                onTap: () => _onBookTap(book),
+                onLongPress: () => _onBookLongPress(book),
+              );
+            },
+          )
+        : DecoratedSliver(
+            decoration: bookListDecoration(context),
+            sliver: SliverList.builder(
+              itemCount: books.length,
+              itemBuilder: (context, index) {
+                final book = books[index];
+                return BookListRow(
+                  book: book,
+                  isSelected: _vm.isBookSelected(book.id),
+                  isSelectionMode: _vm.isSelectionMode,
+                  isSourceMissing: _vm.isSourceMissing(book),
+                  showDivider: index > 0,
+                  onTap: () => _onBookTap(book),
+                  onLongPress: () => _onBookLongPress(book),
+                );
+              },
+            ),
+          );
 
     return [
       SliverPadding(
-        padding: EdgeInsets.fromLTRB(
-          gridSideInset,
-          topPad,
-          gridSideInset,
-          slotWidget != null ? 0 : bottomPad,
-        ),
-        sliver: SliverGrid(
-          gridDelegate: _bookshelfGridDelegate(context),
-          delegate: SliverChildBuilderDelegate(
-            (context, index) => _buildGridBookTile(context, books[index]),
-            childCount: books.length,
+        padding: const EdgeInsets.fromLTRB(
+            NyanSpacing.space16, NyanSpacing.space8, NyanSpacing.space16, 0),
+        sliver: bookSliver,
+      ),
+      if (showInlineAd || showProNudge)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+              NyanSpacing.space16, NyanSpacing.space16, NyanSpacing.space16, 0),
+          sliver: SliverToBoxAdapter(
+            child: showInlineAd
+                ? AdsUI.buildBookshelfInlineAd(context,
+                    onDismiss: () => setState(() => _adDismissed = true))
+                : AdsUI.buildProNudge(context),
           ),
+        ),
+      // The same with and without multi-select: a list at its end would jump.
+      SliverToBoxAdapter(
+        child: SizedBox(
+          height: _kBottomClearance + NyanSpacing.space16,
         ),
       ),
-      if (slotWidget != null)
-        SliverToBoxAdapter(
-          child: Padding(
-            // ponytail: 14pt top gap matches spec marginTop; L/R 16 standard inset
-            padding: EdgeInsets.fromLTRB(
-                gridSideInset, 14, gridSideInset, bottomPad),
-            child: slotWidget,
-          ),
-        ),
     ];
+  }
+
+  void _onBookTap(Book book) {
+    if (_vm.isSelectionMode) {
+      _vm.toggleBookSelection(book.id);
+    } else {
+      // Not waited for: completes when the reader closes.
+      unawaited(_openReader(book));
+    }
+  }
+
+  void _onBookLongPress(Book book) {
+    if (_vm.isSelectionMode) {
+      _vm.toggleBookSelection(book.id);
+    } else {
+      _vm.toggleSelectionMode(active: true, initialBookId: book.id);
+    }
   }
 
   /// Opens [book], then refreshes the shelf. Coming back from the last pages
@@ -1604,7 +1485,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final loc = AppLocalizations.of(context)!;
     final finished = await showNyanConfirmDialog(
       context,
-      icon: NyanIcons.checkCircle,
+      plain: true,
       title: loc.finishedPromptTitle,
       description: loc.finishedPromptBody(book.title),
       confirmLabel: loc.markFinished,
@@ -1623,928 +1504,72 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
       ),
     ).then((_) => _vm.loadBooks());
   }
-
-  Widget _buildGridBookTile(BuildContext context, Book book) {
-    return ListenableBuilder(
-      listenable: _vm,
-      builder: (context, _) {
-        final vm = _vm;
-        final isSelectionMode = vm.isSelectionMode;
-        final isSelected = vm.isBookSelected(book.id);
-        return NyanBookGridCard(
-          book: book,
-          isSelected: isSelected,
-          isSelectionMode: isSelectionMode,
-          onTap: () {
-            if (isSelectionMode) {
-              vm.toggleBookSelection(book.id);
-            } else {
-              unawaited(_openReader(book));
-            }
-          },
-          onLongPress: () {
-            if (isSelectionMode) {
-              vm.toggleBookSelection(book.id);
-            } else {
-              vm.toggleSelectionMode(active: true, initialBookId: book.id);
-            }
-          },
-          onOpenDetails: () => _openBookDetails(context, book),
-        );
-      },
-    );
-  }
-
-  /// Surface / radius / shadow / hairline border for the list-view grouped
-  /// panel (bundle3.jsx `BookListRow` group). The border follows the
-  /// `--chrome-edge` token: transparent in light, a [NyanTheme.divider] ring in
-  /// dark. Painted by [DecoratedSliver] so the inner [SliverList] stays lazy.
-  BoxDecoration _listGroupDecoration(BuildContext context) {
-    final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
-    return BoxDecoration(
-      color: nyan.surface,
-      borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-      border: Border.all(
-        color: isDark ? nyan.divider : Colors.transparent,
-        width: 1,
-      ),
-      boxShadow: NyanShadows.settingsGrouped(nyan),
-    );
-  }
-
-  List<Widget> _buildListSlivers(
-    BuildContext context,
-    List<Book> books, {
-    required bool showInlineAd,
-    required bool showProNudge,
-  }) {
-    final topPad = NyanShelfUi.sectionGapAfterShelfChrome;
-    final bottomPad = _shelfScrollBottomPadding(context);
-    const double listSideInset = NyanSpacing.space16;
-
-    final decoration = _listGroupDecoration(context);
-    final lastIndex = books.length - 1;
-
-    final Widget? slotWidget = showInlineAd
-        ? AdsUI.buildBookshelfInlineAd(context,
-              onDismiss: () => setState(() => _adDismissed = true))
-        : showProNudge
-            ? AdsUI.buildProNudge(context)
-            : null;
-
-    return [
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(
-          listSideInset,
-          topPad,
-          listSideInset,
-          slotWidget != null ? 0 : bottomPad,
-        ),
-        sliver: DecoratedSliver(
-          decoration: decoration,
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => _buildListBookTile(
-                context,
-                books[index],
-                showTopDivider: index > 0,
-                isFirst: index == 0,
-                isLast: index == lastIndex,
-              ),
-              childCount: books.length,
-            ),
-          ),
-        ),
-      ),
-      if (slotWidget != null)
-        SliverToBoxAdapter(
-          child: Padding(
-            // ponytail: 14pt top gap matches spec marginTop; L/R 16 standard inset
-            padding: EdgeInsets.fromLTRB(
-                listSideInset, 14, listSideInset, bottomPad),
-            child: slotWidget,
-          ),
-        ),
-    ];
-  }
-
-  Widget _buildListBookTile(
-    BuildContext context,
-    Book book, {
-    required bool showTopDivider,
-    required bool isFirst,
-    required bool isLast,
-  }) {
-    return ListenableBuilder(
-      listenable: _vm,
-      builder: (context, _) {
-        final vm = _vm;
-        final isSelectionMode = vm.isSelectionMode;
-        final isSelected = vm.isBookSelected(book.id);
-        return AnimatedBookCardList(
-          book: book,
-          bookData: book.toMap(),
-          isSelected: isSelected,
-          isSelectionMode: isSelectionMode,
-          showTopDivider: showTopDivider,
-          isFirst: isFirst,
-          isLast: isLast,
-          onTap: () {
-            if (isSelectionMode) {
-              vm.toggleBookSelection(book.id);
-            } else {
-              unawaited(_openReader(book));
-            }
-          },
-          onLongPress: () {
-            if (isSelectionMode) {
-              vm.toggleBookSelection(book.id);
-            } else {
-              vm.toggleSelectionMode(active: true, initialBookId: book.id);
-            }
-          },
-          onSelectionToggle: () => vm.toggleBookSelection(book.id),
-          onOpenDetails: () => _openBookDetails(context, book),
-        );
-      },
-    );
-  }
 }
 
-// ── Floating selection action bar ─────────────────────────────────────────────
+const double _kToolbarExtent =
+    NyanSpacing.space8 + NyanSpacing.minTapTarget + NyanSpacing.space4;
+const double _kSwitchExtent = NyanSpacing.minTapTarget + NyanSpacing.space8;
 
-/// Floating 3-action dock shown at the bottom of the screen in selection mode.
-///
-/// Layout per bundle3.jsx `SelectActionBar`: surface bg, chrome-edge border,
-/// r-dock (24pt), lightCard shadow, 7pt vertical / 6pt horizontal padding.
-/// Actions: Make Private | Delete, separated by 0.5px hairlines. (Export was
-/// removed 2026-07 by maintainer decision — it was a stub with no backing
-/// flow; per-book notes export lives in the book details page.)
-class _SelectActionBar extends StatelessWidget {
-  const _SelectActionBar({
-    required this.isOnPrivateTab,
-    required this.showMakePrivate,
-    required this.selectedCount,
-    required this.onMakePrivate,
-    required this.onDelete,
-    required this.onTags,
-    required this.allFinished,
-    required this.onToggleFinished,
-    this.onDetails,
-  });
+/// Height of what floats at the bottom of the shelf: the add button, or the
+/// action bar of multi-select.
+const double _kBottomClearance = 80;
 
-  /// True when the active tab is the private shelf (flips the Make Private label
-  /// to "Move to Public").
-  final bool isOnPrivateTab;
-
-  /// Whether the Make Private / Public action is shown.
-  final bool showMakePrivate;
-
-  /// Current selection count — drives the Details button (shown when == 1).
-  final int selectedCount;
-
-  final VoidCallback onMakePrivate;
-  final VoidCallback onDelete;
-  final VoidCallback onTags;
-
-  /// Every selected book is finished: the action then un-marks them.
-  final bool allFinished;
-  final VoidCallback onToggleFinished;
-
-  /// Navigates to the details of the single selected book. Only called when
-  /// [selectedCount] == 1 (spec `SelectActionBar`: Details shown for single).
-  final VoidCallback? onDetails;
-
-  @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
-    final loc = AppLocalizations.of(context)!;
-
-    Widget action({
-      required IconData icon,
-      required String label,
-      required VoidCallback onTap,
-      bool isDanger = false,
-    }) {
-      // Spec: icon = primaryDeep, label = textSecondary for normal; both error for danger.
-      final iconColor = isDanger ? nyan.errorPrimaryTextColor : nyan.primaryDeep;
-      final labelColor =
-          isDanger ? nyan.errorPrimaryTextColor : nyan.textSecondary;
-      return Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          // Spec button padding: 8px top/bottom, 4px sides.
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 22, color: iconColor),
-                // Spec gap: 5px between icon and label.
-                const SizedBox(height: 5),
-                // Up to five actions share the dock: shrink, never clip.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.caption,
-                      fontWeight: FontWeight.w500,
-                      height: 1.0,
-                      color: labelColor,
-                    ),
-                    maxLines: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    // Spec: divider at 40% opacity — visually recedes behind the actions.
-    Widget hairline() => Container(
-          width: 0.5,
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          color: nyan.divider.withValues(alpha: 0.40),
-        );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: nyan.surface,
-        borderRadius: BorderRadius.circular(NyanRadius.dock),
-        border: Border.all(
-          color: isDark ? nyan.divider : Colors.transparent,
-          width: 1,
-        ),
-        boxShadow: NyanShadows.lightCard(nyan),
-      ),
-      // Spec dock padding: 7px top/bottom, 6px sides.
-      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 6),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            // Details — only when exactly 1 book is selected (spec SelectActionBar).
-            if (selectedCount == 1 && onDetails != null) ...[
-              action(
-                icon: NyanIcons.book,
-                label: loc.viewDetails,
-                onTap: onDetails!,
-              ),
-              hairline(),
-            ],
-            action(
-              icon: NyanIcons.tag,
-              label: loc.bookTags,
-              onTap: onTags,
-            ),
-            hairline(),
-            action(
-              icon: allFinished ? NyanIcons.restart : NyanIcons.checkCircle,
-              label: allFinished ? loc.markUnfinished : loc.markFinished,
-              onTap: onToggleFinished,
-            ),
-            hairline(),
-            if (showMakePrivate) ...[
-              action(
-                icon: NyanIcons.lock,
-                label: isOnPrivateTab ? loc.moveToPublic : loc.moveToPrivate,
-                onTap: onMakePrivate,
-              ),
-              hairline(),
-            ],
-            action(
-              icon: NyanIcons.delete,
-              label: loc.delete,
-              onTap: onDelete,
-              isDanger: true,
-            ),
-          ],
-        ),
-      ),
+/// A toast that stays clear of the controls at the bottom.
+void _toast(
+  BuildContext context,
+  String message, {
+  String? description,
+  String? actionLabel,
+  VoidCallback? onActionTap,
+  NyanSnackTone tone = NyanSnackTone.info,
+}) =>
+    SnackBarUtils.show(
+      context,
+      message,
+      description: description,
+      actionLabel: actionLabel,
+      onActionTap: onActionTap,
+      tone: tone,
+      bottomClearance: _kBottomClearance,
     );
-  }
-}
 
-// ── Delete confirm sheet ───────────────────────────────────────────────────────
+/// Toolbar and shelf switch; a line parts them from books scrolled below.
+class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
+  const _PinnedHeaderDelegate({required this.extent, required this.child});
 
-/// Bottom sheet asking the user to confirm deletion of selected books.
-///
-/// Per bundle3.jsx `DeleteConfirmSheet`: 56×56 error icon container,
-/// 18pt/600 title, 13.5pt/400 body, full-width Delete and Cancel buttons.
-// 0.9 leaves a gap below the status bar. 0.3 keeps the list a peek of a few
-// rows so the surrounding chrome stays visible with hundreds selected.
-const double _kSheetMaxHeightFraction = 0.9;
-const double _kBookListMaxHeightFraction = 0.3;
-
-@visibleForTesting
-class DeleteBooksSheetContent extends StatefulWidget {
-  const DeleteBooksSheetContent({
-    super.key,
-    required this.books,
-    required this.onDelete,
-    required this.onCancel,
-    this.initialAlsoDeleteFiles = false,
-  });
-
-  final List<Book> books;
-
-  /// The "delete files on remove" setting; still changeable for this delete.
-  final bool initialAlsoDeleteFiles;
-  final void Function(bool alsoDeleteFiles) onDelete;
-  final VoidCallback onCancel;
+  final double extent;
+  final Widget child;
 
   @override
-  State<DeleteBooksSheetContent> createState() =>
-      _DeleteBooksSheetContentState();
-}
-
-class _DeleteBooksSheetContentState extends State<DeleteBooksSheetContent> {
-  late bool _alsoDeleteFiles = widget.initialAlsoDeleteFiles;
+  double get minExtent => extent;
 
   @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    final loc = AppLocalizations.of(context)!;
-    final isDark = nyan.brightness == Brightness.dark;
-    final surface = isDark ? nyan.surfaceRaised : nyan.surface;
-    final chromeEdge = isDark ? nyan.divider : Colors.transparent;
-    final borderRadius = BorderRadius.circular(NyanRadius.sheet);
-    final bookCount = widget.books.length;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: NyanShadows.lightCard(nyan),
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: ColoredBox(
-          color: surface,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: borderRadius,
-              border: Border.all(color: chromeEdge, width: 1),
-            ),
-            // Cap the whole sheet so it never outgrows short (landscape)
-            // screens; the middle section scrolls, buttons stay pinned.
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight:
-                    MediaQuery.sizeOf(context).height * _kSheetMaxHeightFraction,
-              ),
-              child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // ── Grabber ───────────────────────────────────────────────
-                // Spec: paddingTop 10, 40×5 pill, grabber colour.
-                Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Center(
-                    child: Container(
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: nyan.primary.withValues(
-                          alpha: isDark ? 0.50 : 0.36,
-                        ),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                ),
-
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                // ── Icon + title + body ───────────────────────────────────
-                // Spec: padding "18px 24px 4px".
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    NyanSpacing.space24,
-                    18,
-                    NyanSpacing.space24,
-                    4,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // 48×48 error icon container — r-cardNested, errorBg, errorPrimary@26% border.
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: nyan.errorBackgroundColor,
-                          borderRadius:
-                              BorderRadius.circular(NyanRadius.cardNested),
-                          border: Border.all(
-                            color: nyan.errorPrimaryTextColor.withValues(
-                                alpha: 0.26),
-                            width: 0.7,
-                          ),
-                        ),
-                        child: Icon(
-                          NyanIcons.delete,
-                          size: 23,
-                          color: nyan.errorPrimaryTextColor,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      // Title: 19pt/600/letterSpacing-0.2.
-                      Text(
-                        loc.deleteBooksTitle(bookCount),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.deleteConfirmTitle,
-                          fontWeight: FontWeight.w600,
-                          height: 1.25,
-                          letterSpacing: -0.2,
-                          color: nyan.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: NyanSpacing.space8),
-                      // Body: 13.5pt/400/1.5 — progress + bookmarks only (source file
-                      // note moved to the "also delete" checkbox description below).
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 286),
-                        child: Text(
-                          _alsoDeleteFiles
-                              ? loc.deleteBooksWithFilesBody
-                              : loc.actionCannotBeUndone,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w400,
-                            height: 1.5,
-                            color: nyan.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Recessed book list ────────────────────────────────────
-                // Spec: padding "16px 16px 0"; surfaceMuted recessed panel.
-                if (widget.books.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        NyanSpacing.space16, NyanSpacing.space16, NyanSpacing.space16, 0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: nyan.surfaceMuted,
-                        borderRadius:
-                            BorderRadius.circular(NyanRadius.cardNested),
-                        border: Border.all(
-                          color: nyan.divider.withValues(alpha: 0.50),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius:
-                            BorderRadius.circular(NyanRadius.cardNested),
-                        // ponytail: eager rows inside a scroll view; switch to a
-                        // builder if selections reach the thousands.
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: MediaQuery.sizeOf(context).height *
-                                _kBookListMaxHeightFraction,
-                          ),
-                          child: SingleChildScrollView(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (int i = 0; i < widget.books.length; i++) ...[
-                              if (i > 0)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: NyanSpacing.space12),
-                                  child: Container(
-                                    height: 0.5,
-                                    color: nyan.divider.withValues(alpha: 0.40),
-                                  ),
-                                ),
-                              _BookPreviewRow(book: widget.books[i]),
-                            ],
-                          ],
-                        ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                // ── "Also delete files" checkbox ──────────────────────────
-                // Spec: padding "14px 16px 0"; surfaceMuted row, r-cardNested.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      NyanSpacing.space16, 14, NyanSpacing.space16, 0),
-                  child: GestureDetector(
-                    onTap: () =>
-                        setState(() => _alsoDeleteFiles = !_alsoDeleteFiles),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: nyan.surfaceMuted,
-                        borderRadius:
-                            BorderRadius.circular(NyanRadius.cardNested),
-                        border: Border.all(
-                          color: nyan.divider.withValues(alpha: 0.50),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 13, vertical: 11),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // 22×22 checkbox square — r=7, border 1.5pt.
-                            Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: _alsoDeleteFiles
-                                    ? nyan.errorPrimaryTextColor
-                                    : nyan.surface,
-                                borderRadius: BorderRadius.circular(7),
-                                border: Border.all(
-                                  color: _alsoDeleteFiles
-                                      ? nyan.errorPrimaryTextColor
-                                      : nyan.textPrimary.withValues(alpha: 0.28),
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: _alsoDeleteFiles
-                                  ? const Icon(Icons.check,
-                                      size: 14, color: Colors.white)
-                                  : null,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    loc.alsoDeleteFilesFromDevice,
-                                    style: TextStyle(
-                                      fontFamily: NyanTypography.uiFontFamily,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w500,
-                                      height: 1.3,
-                                      color: nyan.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 1),
-                                  Text(
-                                    loc.alsoDeleteFilesFromDeviceDesc,
-                                    style: TextStyle(
-                                      fontFamily: NyanTypography.uiFontFamily,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w400,
-                                      height: 1.35,
-                                      color: nyan.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-                      ],
-                    ),
-                  ),
-                ),
-
-                // ── Buttons ───────────────────────────────────────────────
-                // Spec: padding 16px all sides; Cancel + Delete side by side, gap 9.
-                Padding(
-                  padding: const EdgeInsets.all(NyanSpacing.space16),
-                  child: Row(
-                    children: [
-                      // Cancel — transparent bg, divider@60% border, textSecondary.
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: widget.onCancel,
-                          child: Container(
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              borderRadius:
-                                  BorderRadius.circular(NyanRadius.cardNested),
-                              border: Border.all(
-                                color: nyan.divider.withValues(alpha: 0.60),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Center(
-                              child: Text(
-                                loc.cancel,
-                                style: TextStyle(
-                                  fontFamily: NyanTypography.uiFontFamily,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.0,
-                                  color: nyan.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      // Delete — errorPrimary bg, trash icon + "Delete".
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => widget.onDelete(_alsoDeleteFiles),
-                          child: Container(
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: nyan.errorPrimaryTextColor,
-                              borderRadius:
-                                  BorderRadius.circular(NyanRadius.cardNested),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(NyanIcons.delete,
-                                    size: 17, color: nyan.surface),
-                                const SizedBox(width: 7),
-                                Text(
-                                  loc.deleteButton,
-                                  style: TextStyle(
-                                    fontFamily: NyanTypography.uiFontFamily,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.0,
-                                    color: nyan.surface,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Recessed row inside the delete confirm book list preview.
-class _BookPreviewRow extends StatelessWidget {
-  const _BookPreviewRow({required this.book});
-  final Book book;
+  double get maxExtent => extent;
 
   @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    final fmt = book.format.toUpperCase();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      child: Row(
-        children: [
-          // 30×40 cover thumbnail.
-          Container(
-            width: 30,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Color.lerp(nyan.surface, nyan.primary, 0.12),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: nyan.divider.withValues(alpha: 0.36),
-                width: 0.5,
-              ),
-            ),
-            child: Icon(NyanIcons.book, size: 15, color: nyan.primary),
-          ),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  book.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
-                    height: 1.25,
-                    color: nyan.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  book.knownAuthor ??
-                      AppLocalizations.of(context)!.unknownAuthor,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
-                    height: 1.3,
-                    color: nyan.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Format badge — 17pt tall pill, primaryDeep label 9/600.
-          Container(
-            height: 17,
-            padding: const EdgeInsets.symmetric(horizontal: 7),
-            decoration: BoxDecoration(
-              color: nyan.surface,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: nyan.divider.withValues(alpha: 0.44),
-                width: 0.5,
-              ),
-            ),
-            child: Center(
-              child: Text(
-                fmt,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.shelfFormatChip,
-                  fontWeight: FontWeight.w600,
-                  height: 1.0,
-                  color: nyan.primaryDeep,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Shelf toolbar pinned delegate ─────────────────────────────────────────────
-
-/// Pinned toolbar row above the shelf tab strip.
-///
-/// Spec `ShelfToolbar` (_chrome.jsx): Settings gear on the left; flex spacer;
-/// Search · Sort · View · Lock on the right (Lock was Pro-only until the
-/// private shelf moved to the free tier, 2026-07). Gap between trailing
-/// buttons = 6pt; 16pt horizontal padding (spec `"14px 16px 8px"` toolbar padding).
-class _ShelfToolbarDelegate extends SliverPersistentHeaderDelegate {
-  const _ShelfToolbarDelegate({
-    required this.backgroundColor,
-    required this.isGridView,
-    required this.isSortActive,
-    required this.isPrivacyUnlocked,
-    required this.showsScrollUnderEdge,
-    required this.sortTooltip,
-    required this.listViewTooltip,
-    required this.gridViewTooltip,
-    required this.lockTooltip,
-    required this.settingsTooltip,
-    required this.onSearch,
-    required this.onSort,
-    required this.onToggleView,
-    required this.onPrivacyLock,
-    required this.onSettings,
-  });
-
-  final Color backgroundColor;
-  final bool isGridView;
-  final bool isSortActive;
-  final bool isPrivacyUnlocked;
-
-  /// True when this toolbar is the LAST pinned element (single-shelf mode
-  /// hides the switcher strip): the scroll-under shadow + hairline that
-  /// normally live on the switcher delegate move up here. False when the
-  /// switcher is present, so the edge never doubles.
-  final bool showsScrollUnderEdge;
-
-  final String sortTooltip;
-  final String listViewTooltip;
-  final String gridViewTooltip;
-  final String lockTooltip;
-  final String settingsTooltip;
-  final VoidCallback onSearch;
-  final VoidCallback onSort;
-  final VoidCallback onToggleView;
-  final VoidCallback onPrivacyLock;
-  final VoidCallback onSettings;
-
-  // 14pt top + 44pt buttons + 8pt bottom = 66pt (spec `ShelfToolbar` padding).
-  static const double _kHeight = 66;
-
-  @override
-  double get minExtent => _kHeight;
-
-  @override
-  double get maxExtent => _kHeight;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
     final nyan = context.nyanTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        // Same recipe as BookshelfShelfPinnedHeaderDelegate — content must
-        // never slide under pinned chrome without a separating edge.
-        boxShadow: showsScrollUnderEdge && overlapsContent
-            ? NyanShadows.shelfPinnedHeader(nyan)
-            : const [],
-        border: showsScrollUnderEdge && overlapsContent
-            ? Border(
-                bottom: BorderSide(
-                  color: nyan.divider.withValues(alpha: 0.22),
-                  width: 1,
-                ),
-              )
-            : null,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          NyanSpacing.space16,
-          14,
-          NyanSpacing.space16,
-          8,
+      decoration: BoxDecoration(color: nyan.background),
+      position: DecorationPosition.background,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: overlapsContent
+              ? Border(bottom: BorderSide(color: nyan.divider))
+              : null,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            NyanSquareActionButton(
-              icon: NyanIcons.settings,
-              tooltip: settingsTooltip,
-              onPressed: onSettings,
-            ),
-            const Spacer(),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                NyanSquareActionButton(
-                  icon: NyanIcons.search,
-                  tooltip: AppLocalizations.of(context)!.selectionSearch,
-                  onPressed: onSearch,
-                ),
-                const SizedBox(width: 6),
-                NyanSquareActionButton(
-                  icon: NyanIcons.sort,
-                  tooltip: sortTooltip,
-                  onPressed: onSort,
-                ),
-                const SizedBox(width: 6),
-                NyanSquareActionButton(
-                  icon: isGridView ? NyanIcons.viewRows : NyanIcons.viewGrid,
-                  tooltip: isGridView ? listViewTooltip : gridViewTooltip,
-                  onPressed: onToggleView,
-                ),
-                const SizedBox(width: 6),
-                NyanSquareActionButton(
-                  icon: isPrivacyUnlocked
-                      ? NyanIcons.lockOpen
-                      : NyanIcons.lock,
-                  tooltip: lockTooltip,
-                  onPressed: onPrivacyLock,
-                ),
-              ],
-            ),
-          ],
+        child: SizedBox(
+          height: extent,
+          child: Material(type: MaterialType.transparency, child: child),
         ),
       ),
     );
   }
 
   @override
-  bool shouldRebuild(covariant _ShelfToolbarDelegate old) {
-    return backgroundColor != old.backgroundColor ||
-        isGridView != old.isGridView ||
-        isSortActive != old.isSortActive ||
-        isPrivacyUnlocked != old.isPrivacyUnlocked ||
-        showsScrollUnderEdge != old.showsScrollUnderEdge;
-  }
+  bool shouldRebuild(_PinnedHeaderDelegate oldDelegate) => true;
 }
 
 // ── Imported book source ───────────────────────────────────────────────────────

@@ -1080,7 +1080,7 @@ abstract class AppLocalizations {
   /// No description provided for @alsoDeleteFilesFromDeviceDesc.
   ///
   /// In en, this message translates to:
-  /// **'The original EPUB/PDF files will be permanently removed, not just the shelf entries.'**
+  /// **'The original files are deleted for good, not just taken off the shelf.'**
   String get alsoDeleteFilesFromDeviceDesc;
 
   /// No description provided for @deleteButton.
@@ -1119,23 +1119,29 @@ abstract class AppLocalizations {
   /// **'Import Files'**
   String get importFiles;
 
+  /// No description provided for @booksSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} selected} other{{count} selected}}'**
+  String booksSelected(int count);
+
+  /// No description provided for @readingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading now'**
+  String get readingNow;
+
+  /// No description provided for @importBooksTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the {shelf}. TXT, EPUB and PDF.'**
+  String importBooksTo(String shelf);
+
   /// No description provided for @importBooksTitle.
   ///
   /// In en, this message translates to:
   /// **'Import Books'**
   String get importBooksTitle;
-
-  /// No description provided for @importBooksSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add more books to your shelf.'**
-  String get importBooksSubtitle;
-
-  /// No description provided for @importBooksEmptySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first book to get started.'**
-  String get importBooksEmptySubtitle;
 
   /// No description provided for @importFilesSubtitle.
   ///
@@ -1184,18 +1190,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No books match this filter'**
   String get shelfFilterNoMatches;
-
-  /// No description provided for @supportedFormats.
-  ///
-  /// In en, this message translates to:
-  /// **'Supported Formats'**
-  String get supportedFormats;
-
-  /// No description provided for @supportedFormatsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plain text, e-book, and document files.'**
-  String get supportedFormatsSubtitle;
 
   /// No description provided for @supportedFormatsDescription.
   ///

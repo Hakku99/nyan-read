@@ -4,7 +4,7 @@ import 'package:nyan_read/core/models/book.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/nyan_sheet.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
-import 'package:nyan_read/modules/bookshelf/home_screen.dart';
+import 'package:nyan_read/modules/bookshelf/widgets/delete_books_sheet.dart';
 
 void main() {
   // Opens the sheet the same way home_screen does (non-dismissible).
