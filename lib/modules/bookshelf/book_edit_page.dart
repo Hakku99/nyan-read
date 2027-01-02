@@ -57,7 +57,6 @@ class _BookEditPageState extends ConsumerState<BookEditPage> {
       confirmLabel: loc.discardChanges,
       cancelLabel: loc.keepEditing,
       tone: NyanConfirmTone.danger,
-      plain: true,
     );
     if (discard == true && context.mounted) Navigator.of(context).pop();
   }

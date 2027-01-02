@@ -114,13 +114,13 @@ abstract class AppLocalizations {
   /// No description provided for @themePreset.
   ///
   /// In en, this message translates to:
-  /// **'Theme Preset'**
+  /// **'Theme'**
   String get themePreset;
 
   /// No description provided for @themePresetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'How Nyan Read looks while you read.'**
+  /// **'Colours of the shelf, settings and other pages. The reading page can have its own.'**
   String get themePresetSubtitle;
 
   /// No description provided for @readingSettings.
@@ -1788,7 +1788,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookmarksSavedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} saved'**
+  /// **'{count, plural, =1{1 bookmark} other{{count} bookmarks}}'**
   String bookmarksSavedCount(int count);
 
   /// No description provided for @noBookmarksYet.
@@ -1796,12 +1796,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bookmarks yet'**
   String get noBookmarksYet;
-
-  /// No description provided for @bookmarkContextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading marks'**
-  String get bookmarkContextTitle;
 
   /// No description provided for @bookmarkContextDescription.
   ///
@@ -1821,12 +1815,6 @@ abstract class AppLocalizations {
   /// **'Tap the bookmark while reading to save one.'**
   String get bookmarkEmptyHint;
 
-  /// No description provided for @bookmarkNoteTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get bookmarkNoteTag;
-
   /// No description provided for @bookmarkName.
   ///
   /// In en, this message translates to:
@@ -1838,12 +1826,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The bookmark could not be deleted. Please try again.'**
   String get failedToDeleteBookmark;
-
-  /// No description provided for @notesAndHighlightsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes & Highlights ({count})'**
-  String notesAndHighlightsTitle(int count);
 
   /// No description provided for @noHighlightsYet.
   ///
@@ -1887,12 +1869,6 @@ abstract class AppLocalizations {
   /// **'Long-press on text to create highlights'**
   String get longPressToCreateHighlight;
 
-  /// No description provided for @highlightName.
-  ///
-  /// In en, this message translates to:
-  /// **'Highlight #{index}'**
-  String highlightName(int index);
-
   /// No description provided for @paragraphIndex.
   ///
   /// In en, this message translates to:
@@ -1914,7 +1890,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeSumiDark.
   ///
   /// In en, this message translates to:
-  /// **'Sumi Dark'**
+  /// **'Sumi'**
   String get themeSumiDark;
 
   /// No description provided for @themeSumiDarkHint.
@@ -1958,18 +1934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn pages vertically'**
   String get pageTurnUpDownHint;
-
-  /// No description provided for @languageEnglishHint.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglishHint;
-
-  /// No description provided for @languageChineseHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese · 简体中文'**
-  String get languageChineseHint;
 
   /// No description provided for @timeToday.
   ///
@@ -2289,22 +2253,22 @@ abstract class AppLocalizations {
   /// **'{title}'**
   String notesBookSubtitle(String title);
 
-  /// No description provided for @notesContextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading notes'**
-  String get notesContextTitle;
-
   /// No description provided for @notesContextDescription.
   ///
   /// In en, this message translates to:
-  /// **'Tap to return, long-press to edit, swipe left to delete.'**
+  /// **'Tap to return to the text. Swipe left to delete.'**
   String get notesContextDescription;
+
+  /// No description provided for @notesContextDescriptionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit. Swipe left to delete.'**
+  String get notesContextDescriptionEdit;
 
   /// No description provided for @notesEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No reading notes yet'**
+  /// **'No highlights yet'**
   String get notesEmptyTitle;
 
   /// No description provided for @notesEmptyDescription.
@@ -2570,12 +2534,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search failed. Please try again.'**
   String get readerSearchFailed;
-
-  /// No description provided for @languageTraditionalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese · Traditional'**
-  String get languageTraditionalHint;
 
   /// No description provided for @pinUnlockBiometrics.
   ///
@@ -2904,7 +2862,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookmarksRemoved.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Bookmark removed} other{{count} bookmarks removed}}'**
+  /// **'{count, plural, =1{Bookmark deleted} other{{count} bookmarks deleted}}'**
   String bookmarksRemoved(int count);
 
   /// No description provided for @bookmarkFailed.

@@ -108,6 +108,18 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
   Color get floatingEdge =>
       paper ? Color.lerp(surface, textPrimary, 0.09)! : divider;
 
+  /// Track of a switch that is off. Outside the reader it is kept faint on
+  /// purpose: off asks for no attention, and the thumb's side shows the state.
+  Color get switchOff => paper
+      ? borderColor
+      : Color.lerp(
+          divider,
+          brightness == Brightness.dark
+              ? NyanColors.paperDarkBorder
+              : NyanColors.paperLightBorder,
+          0.3,
+        )!;
+
   /// Dims the page below a dialog or a sheet.
   Color get scrim => brightness == Brightness.dark
       ? NyanColors.readerScrim

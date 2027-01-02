@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nyan_read/core/models/highlight.dart';
@@ -137,7 +138,7 @@ Future<void> _pump(WidgetTester tester, DatabaseService db, Widget page,
 }
 
 void main() {
-  testWidgets('bookmarks: failed read shows error, no "0 saved", Retry works',
+  testWidgets('bookmarks: failed read shows error, no "0 bookmarks", Retry works',
       (tester) async {
     final db = _FlakyDb();
     await _pump(
@@ -147,7 +148,7 @@ void main() {
     );
 
     expect(find.text("Couldn't load bookmarks"), findsOneWidget);
-    expect(find.text('0 saved'), findsNothing);
+    expect(find.textContaining('0 bookmarks'), findsNothing);
     expect(find.text('No bookmarks yet'), findsNothing);
 
     db.failing = false;
@@ -155,11 +156,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text("Couldn't load bookmarks"), findsNothing);
-    expect(find.text('0 saved'), findsOneWidget);
+    expect(find.textContaining('0 bookmarks'), findsOneWidget);
     expect(find.text('No bookmarks yet'), findsOneWidget);
   });
 
-  testWidgets('notes: failed read shows error, no "(0)", Retry works',
+  testWidgets('notes: failed read shows error, no "0 highlights", Retry works',
       (tester) async {
     final db = _FlakyDb();
     await _pump(
@@ -170,16 +171,16 @@ void main() {
 
     expect(find.text("Couldn't load highlights"), findsOneWidget);
     expect(find.text('Highlights & Notes'), findsOneWidget);
-    expect(find.text('Notes & Highlights (0)'), findsNothing);
-    expect(find.text('No reading notes yet'), findsNothing);
+    expect(find.textContaining('0 highlights'), findsNothing);
+    expect(find.text('No highlights yet'), findsNothing);
 
     db.failing = false;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
     expect(find.text("Couldn't load highlights"), findsNothing);
-    expect(find.text('Notes & Highlights (0)'), findsOneWidget);
-    expect(find.text('No reading notes yet'), findsOneWidget);
+    expect(find.textContaining('0 highlights'), findsOneWidget);
+    expect(find.text('No highlights yet'), findsOneWidget);
   });
 
   for (final (name, page, prefix, one, two) in [
@@ -194,8 +195,8 @@ void main() {
       'bookmarks',
       const BookmarkListPage(bookId: 'b', bookTitle: 'T') as Widget,
       'snippet',
-      '已移除书签',
-      '已移除 2 个书签'
+      '已删除书签',
+      '已删除 2 个书签'
     ),
   ]) {
     Map<String, Map<String, dynamic>> rows(_MemoryDb db) =>
@@ -302,5 +303,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(db.highlights, hasLength(2));
     expect(find.text('撤销'), findsNothing);
+  });
+
+  testWidgets('notes: the pencil opens the editor', (tester) async {
+    await _pump(
+      tester,
+      _filledDb(),
+      NotesListPage(
+          bookId: 'b', bookTitle: 'T', onJumpToHighlight: (_) {}),
+      locale: _zh,
+    );
+    final pencil = find.byTooltip('编辑笔记').first;
+    expect(tester.getSize(pencil).shortestSide, greaterThanOrEqualTo(44));
+    await tester.tap(pencil);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+  });
+
+  for (final fromReader in [true, false]) {
+    testWidgets(
+        'notes: a tap ${fromReader ? 'goes back to the text' : 'edits when there is no text to go to'}',
+        (tester) async {
+      Object? result;
+      await _pump(
+        tester,
+        _filledDb(),
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => result = 
+                await Navigator.of(context).push<Object?>(
+              MaterialPageRoute<Object?>(
+                builder: (_) => NotesListPage(
+                  bookId: 'b',
+                  bookTitle: 'T',
+                  onJumpToHighlight: fromReader ? (_) {} : null,
+                ),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        locale: _zh,
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('excerpt 1'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), fromReader ? findsNothing : findsOneWidget);
+      expect(result, fromReader ? isA<Highlight>() : isNull);
+    });
+  }
+
+  testWidgets('a screen reader can delete without the swipe', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final db = _filledDb();
+    await _pump(
+        tester, db, const BookmarkListPage(bookId: 'b', bookTitle: 'T'),
+        locale: _zh);
+    tester.semantics.customAction(
+      find.semantics.byAction(SemanticsAction.customAction).first,
+      const CustomSemanticsAction(label: '删除'),
+    );
+    await tester.pumpAndSettle();
+    expect(db.bookmarks, hasLength(2));
+    expect(find.text('撤销'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('hint, day and card are read out one by one', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+        tester, _filledDb(), const BookmarkListPage(bookId: 'b', bookTitle: 'T'),
+        locale: _zh);
+    expect(tester.getSemantics(find.text('2026.12.20')).label, '2026.12.20');
+    expect(tester.getSemantics(find.text('snippet 0')).label,
+        allOf(contains('snippet 0'), isNot(contains('2026'))));
+    expect(tester.getSemantics(find.textContaining('左滑删除')).label,
+        isNot(contains('snippet')));
+    semantics.dispose();
   });
 }

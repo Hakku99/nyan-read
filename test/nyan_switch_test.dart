@@ -56,9 +56,22 @@ void main() {
       expect(trackDecoration(tester).color, preset.primary);
     });
 
-    testWidgets('OFF track is nyan.divider', (tester) async {
+    // §4.2.1: the track of an off switch stays quiet, outside the reader.
+    for (final (name, color) in [
+      (ThemePreset.creamLight, const Color(0xFFCAC2B5)),
+      (ThemePreset.sumiDark, const Color(0xFF4C4C4C)),
+    ]) {
+      test('OFF track in ${name.name}', () {
+        expect(
+          themePresets[name]!.switchOff.toARGB32(),
+          color.toARGB32(),
+        );
+      });
+    }
+
+    testWidgets('OFF track is nyan.switchOff', (tester) async {
       await pumpSwitch(tester, value: false);
-      expect(trackDecoration(tester).color, preset.divider);
+      expect(trackDecoration(tester).color, preset.switchOff);
     });
 
     testWidgets('disabled track is dimmed to 45% alpha', (tester) async {

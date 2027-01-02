@@ -2,8 +2,8 @@
   "@@locale": "zh",
   "settingsTitle": "设置",
   "appearance": "外观",
-  "themePreset": "预设主题",
-  "themePresetSubtitle": "阅读时的 Nyan Read 外观",
+  "themePreset": "主题",
+  "themePresetSubtitle": "书架、设置等页面的颜色；阅读页可另选",
   "readingSettings": "阅读设置",
   "reading": "阅读",
   "readerQuickProgressSubtitle": "章节跳转与阅读位置",
@@ -437,7 +437,7 @@
       }
     }
   },
-  "bookmarksSavedCount": "已存 {count} 个",
+  "bookmarksSavedCount": "{count} 个书签",
   "@bookmarksSavedCount": {
     "placeholders": {
       "count": {
@@ -446,11 +446,9 @@
     }
   },
   "noBookmarksYet": "暂无书签",
-  "bookmarkContextTitle": "阅读痕迹",
-  "bookmarkContextDescription": "点开片段返回原文，左滑即可删除。",
+  "bookmarkContextDescription": "点开回到原文，左滑删除。",
   "bookmarkEmptyDescription": "想重温的段落，会留在这里。",
   "bookmarkEmptyHint": "阅读时轻点书签即可保存",
-  "bookmarkNoteTag": "有笔记",
   "bookmarkName": "书签 #{index}",
   "@bookmarkName": {
     "placeholders": {
@@ -460,14 +458,6 @@
     }
   },
   "failedToDeleteBookmark": "删除书签失败，请重试",
-  "notesAndHighlightsTitle": "笔记与高亮 ({count})",
-  "@notesAndHighlightsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "noHighlightsYet": "暂无高亮",
   "highlightsCount": "{count} 条高亮",
   "@highlightsCount": {
@@ -482,14 +472,6 @@
   "failedToLoadHint": "读取本地数据失败，请重试。",
   "failedToSaveNote": "保存笔记失败，请重试",
   "longPressToCreateHighlight": "长按文本创建高亮",
-  "highlightName": "高亮 #{index}",
-  "@highlightName": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "paragraphIndex": "段落 {index}",
   "@paragraphIndex": {
     "placeholders": {
@@ -500,7 +482,7 @@
   },
   "themeCreamLight": "米白",
   "themeCreamLightHint": "温暖纸感，默认",
-  "themeSumiDark": "墨色黑",
+  "themeSumiDark": "墨色",
   "themeSumiDarkHint": "深夜护眼",
   "themeMatchSystem": "跟随系统",
   "themeMatchSystemHint": "随设备深色模式切换",
@@ -508,8 +490,6 @@
   "pageTurnLeftRightHint": "水平翻页",
   "pageTurnUpDown": "上下翻页",
   "pageTurnUpDownHint": "垂直翻页",
-  "languageEnglishHint": "English",
-  "languageChineseHint": "中文 · 简体中文",
   "timeToday": "今天",
   "timeYesterday": "昨天",
   "timeThreeDaysAgo": "3天前",
@@ -650,12 +630,12 @@
       }
     }
   },
-  "notesContextTitle": "片段与批注",
-  "notesContextDescription": "点开可回到原文，长按可编辑，左滑可删除。",
-  "notesEmptyTitle": "还没有留下片段",
-  "notesEmptyDescription": "想回看的句子与批注，会收在这里。",
+  "notesContextDescription": "点开回到原文，左滑删除。",
+  "notesContextDescriptionEdit": "点开可编辑，左滑删除。",
+  "notesEmptyTitle": "还没有高亮",
+  "notesEmptyDescription": "想回看的句子和笔记，会收在这里。",
   "notesEmptyHint": "阅读时长按文字即可创建高亮",
-  "noteTagLabel": "批注",
+  "noteTagLabel": "笔记",
   "failedToDeleteHighlight": "删除高亮失败，请重试",
   "keepScreenOn": "屏幕常亮",
   "keepScreenOnSubtitle": "阅读时保持亮屏，10 分钟无操作后恢复自动息屏",
@@ -718,7 +698,6 @@
   "readerSearchNone": "书中没有找到。",
   "readerSearchNonePdf": "没有找到。扫描版 PDF 只有图片没有文字，无法搜索。",
   "readerSearchFailed": "搜索失败，请重试。",
-  "languageTraditionalHint": "中文 · 繁体中文",
   "pinUnlockBiometrics": "使用生物识别解锁",
   "readerPageOfCount": "第 {current} / {total} 页",
   "@readerPageOfCount": {
@@ -822,7 +801,7 @@
       }
     }
   },
-  "bookmarksRemoved": "{count, plural, =1{已移除书签} other{已移除 {count} 个书签}}",
+  "bookmarksRemoved": "{count, plural, =1{已删除书签} other{已删除 {count} 个书签}}",
   "@bookmarksRemoved": {
     "placeholders": {
       "count": {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/nyan_spacing.dart';
+import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
-import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_theme_context.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -50,11 +50,6 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
               bottom: false,
               child: NyanPageHeader(
                 title: AppLocalizations.of(context)!.privacyPolicy,
-                leading: NyanRecessedIconButton(
-                  icon: NyanIcons.back,
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
               ),
             ),
             Expanded(
@@ -87,7 +82,10 @@ class _PrivacyPolicyPageState extends State<PrivacyPolicyPage> {
     final heading = line.startsWith('## ');
     final item = line.startsWith('- ');
     final nyan = context.nyanTheme;
-    final base = Theme.of(context).textTheme.bodyMedium!;
+    final base = Theme.of(context)
+        .textTheme
+        .bodyMedium!
+        .copyWith(fontSize: NyanTypography.row);
     final style = heading
         ? base.copyWith(fontWeight: FontWeight.w600, color: nyan.textPrimary)
         : base.copyWith(height: 1.6, color: nyan.textSecondary);

@@ -6,21 +6,8 @@ import '../../theme/nyan_typography.dart';
 import '../../theme/theme_presets.dart';
 import '../nyan_icons.dart';
 
-/// Canonical list-row primitive for settings, action sheets, and grouped lists.
-///
-/// Mirrors the Claude Design spec
-/// (`nyan-read-design-system/project/preview/list-row.html`):
-///
-///   • 12pt vertical / 16pt horizontal padding, 12pt leading↔content gap
-///   • minHeight 44pt (spec: `min-height: 44`)
-///   • Title `w500 15/1.2`, subtitle `w400 13/1.3 textSecondary`
-///   • Optional 32×32 [leadingIcon] chip — `NyanRadius.chip` (12pt) corners,
-///     9% primary / surfaceMuted (opaque), 16pt glyph in `primary`
-///   • Optional [showChevron] — `NyanIcons.chevronRight` (`ph-caret-right`)
-///     at 16pt, `textMuted` color
-///   • Optional [danger] flag swaps title + chip into the error palette
-///
-/// Source: `screens/_chrome.jsx` `ListRow` (canonical superset, Phase-4 HANDOFF).
+/// One row of settings, action sheets and grouped lists (§4.2.5: title 14,
+/// subtitle 12), at least as high as a tap area.
 class NyanListRow extends StatelessWidget {
   final Widget? leading;
 
@@ -80,8 +67,8 @@ class NyanListRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(NyanRadius.card),
       child: ConstrainedBox(
-        // Spec: `min-height: 44` (_chrome.jsx ListRow).
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints:
+            const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
         child: Padding(
           padding: contentPadding ??
               const EdgeInsets.symmetric(
@@ -103,27 +90,23 @@ class NyanListRow extends StatelessWidget {
                       style: titleStyle ??
                           TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            // Spec: `font:500 15/1.2` (_chrome.jsx ListRow).
-                            fontSize: 15,
+                            fontSize: NyanTypography.row,
                             fontWeight: FontWeight.w500,
-                            height: 1.2,
+                            height: 1.4,
                             color: titleColor,
                           ),
                     ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                    if (subtitle != null)
                       Text(
                         subtitle!,
-                        // Spec: `font:400 13/1.3 textSecondary` (_chrome.jsx).
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: 13,
+                          fontSize: NyanTypography.small,
                           fontWeight: FontWeight.w400,
-                          height: 1.3,
+                          height: 1.5,
                           color: nyan.textSecondary,
                         ),
                       ),
-                    ],
                   ],
                 ),
               ),
@@ -171,13 +154,12 @@ class NyanListRow extends StatelessWidget {
     );
   }
 
-  /// Trailing `ph-caret-right` — 16pt, `textMuted` (_chrome.jsx ListRow).
   Widget? _buildChevron(NyanTheme nyan) {
     if (!showChevron) return null;
     return Icon(
       NyanIcons.chevronRight,
       size: 16,
-      color: nyan.textMuted,
+      color: nyan.textSecondary,
     );
   }
 }

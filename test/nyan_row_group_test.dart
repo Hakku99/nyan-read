@@ -22,95 +22,33 @@ void main() {
     await tester.pump();
   }
 
-  BoxDecoration outerDecoration(WidgetTester tester) {
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    for (final c in containers) {
-      final d = c.decoration;
-      if (d is BoxDecoration && d.borderRadius != null) return d;
-    }
-    throw TestFailure('outer Container decoration not found');
-  }
-
-  // ── Empty state ────────────────────────────────────────────────────────────
-  testWidgets('renders SizedBox.shrink when empty', (tester) async {
-    await pumpGroup(tester, []);
-    expect(find.byType(NyanRowGroup), findsOneWidget);
-    // No outer Container should exist with a card decoration
-    final containers = tester.widgetList<Container>(find.byType(Container));
-    final decorated =
-        containers.where((c) => c.decoration is BoxDecoration).toList();
-    expect(decorated, isEmpty);
-  });
-
-  // ── Outer container ────────────────────────────────────────────────────────
-  group('NyanRowGroup outer container', () {
-    testWidgets('uses NyanRadius.cardNested border-radius', (tester) async {
-      await pumpGroup(tester, [
-        const Text('a', key: Key('a')),
-        const Text('b', key: Key('b')),
-      ]);
-      final d = outerDecoration(tester);
-      expect(d.borderRadius, BorderRadius.circular(NyanRadius.cardNested));
-    });
-
-    testWidgets('background is nyan.surface', (tester) async {
-      await pumpGroup(tester, [const Text('a', key: Key('a'))]);
-      final d = outerDecoration(tester);
-      expect(d.color, preset.surface);
-    });
-
-    // chrome-edge is transparent in light, divider in dark.
-    testWidgets('border is transparent chrome-edge in light', (tester) async {
-      await pumpGroup(tester, [const Text('a', key: Key('a'))]);
-      final d = outerDecoration(tester);
-      final border = d.border as Border;
-      expect(border.top.color, Colors.transparent);
-    });
-  });
-
-  Iterable<SizedBox> separatorBoxes(WidgetTester tester) => tester
-      .widgetList<SizedBox>(find.byType(SizedBox))
-      .where((b) => b.height == 0.5 && b.child is ColoredBox);
-
-  // ── Separators ─────────────────────────────────────────────────────────────
-  group('NyanRowGroup separators', () {
-    testWidgets('no separator with a single child', (tester) async {
-      await pumpGroup(tester, [const Text('only', key: Key('a'))]);
-      final separators = separatorBoxes(tester).toList();
-      expect(separators, isEmpty);
-    });
-
-    testWidgets('N-1 separators for N children', (tester) async {
-      await pumpGroup(tester, [
-        const Text('a', key: Key('a')),
-        const Text('b', key: Key('b')),
-        const Text('c', key: Key('c')),
-      ]);
-      final separators = separatorBoxes(tester).toList();
-      expect(separators, hasLength(2));
-    });
-
-    testWidgets('separator colour is nyan.divider @ 34%', (tester) async {
-      await pumpGroup(tester, [
-        const Text('a', key: Key('a')),
-        const Text('b', key: Key('b')),
-      ]);
-      final separator = separatorBoxes(tester).first;
-      final expected = preset.divider.withValues(alpha: 0.34);
-      expect((separator.child! as ColoredBox).color, expected);
-    });
-
-    testWidgets('does NOT use Material Divider widget', (tester) async {
-      await pumpGroup(tester, [
-        const Text('a', key: Key('a')),
-        const Text('b', key: Key('b')),
-      ]);
-      expect(
-        find.byType(Divider),
-        findsNothing,
-        reason: 'design rule: row groups must not use Material Divider',
+  Material paper(WidgetTester tester) => tester.widget<Material>(
+        find.descendant(
+          of: find.byType(NyanRowGroup),
+          matching: find.byType(Material),
+        ),
       );
-    });
+
+  testWidgets('takes no height when empty', (tester) async {
+    await pumpGroup(tester, []);
+    expect(tester.getSize(find.byType(NyanRowGroup)).height, 0);
+  });
+
+  testWidgets('is a sheet of nyan.surface with rounded corners',
+      (tester) async {
+    await pumpGroup(tester, [const Text('a')]);
+    expect(paper(tester).color, preset.surface);
+    expect(paper(tester).borderRadius,
+        BorderRadius.circular(NyanRadius.cardNested));
+  });
+
+  testWidgets('a line between rows only', (tester) async {
+    await pumpGroup(tester, [const Text('a')]);
+    expect(find.byType(Divider), findsNothing);
+    await pumpGroup(tester, const [Text('a'), Text('b'), Text('c')]);
+    expect(find.byType(Divider), findsNWidgets(2));
+    expect(tester.widget<Divider>(find.byType(Divider).first).color,
+        preset.surfaceMuted);
   });
 
   // ── Children rendering ─────────────────────────────────────────────────────

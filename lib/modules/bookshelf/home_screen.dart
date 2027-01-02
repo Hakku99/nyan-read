@@ -383,7 +383,6 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
           confirmLabel: loc.importGrantWarningUseFolder,
           cancelLabel: loc.importGrantWarningContinue,
           tone: NyanConfirmTone.warning,
-          plain: true,
         );
         // null = dismissed outside the dialog: abort rather than guess.
         if (useFolder == null || !context.mounted) return;
@@ -1485,7 +1484,6 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
     final loc = AppLocalizations.of(context)!;
     final finished = await showNyanConfirmDialog(
       context,
-      plain: true,
       title: loc.finishedPromptTitle,
       description: loc.finishedPromptBody(book.title),
       confirmLabel: loc.markFinished,

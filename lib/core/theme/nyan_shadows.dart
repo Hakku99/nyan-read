@@ -107,6 +107,10 @@ class NyanShadows {
     ];
   }
 
+  /// Cards lying on a page. In the dark their tone alone tells them from it.
+  static List<BoxShadow> onPage(NyanTheme nyan) =>
+      nyan.brightness == Brightness.dark ? const [] : settingsGrouped(nyan);
+
   /// Settings grouped cards — ultra-soft lift (was inlined as `_SettingsCard`).
   static List<BoxShadow> settingsGrouped(NyanTheme nyan) {
     if (nyan.brightness == Brightness.dark) {
