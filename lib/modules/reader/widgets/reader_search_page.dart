@@ -254,7 +254,7 @@ class _HitRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.body,
+                fontSize: NyanTypography.row,
                 height: 1.5,
                 // Quieter than the match, which would need more than weight.
                 color: nyan.textSecondary,

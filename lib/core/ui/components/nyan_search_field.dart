@@ -53,21 +53,21 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final fontSize = nyan.paper ? NyanTypography.body : 15.0;
+    final fontSize = nyan.paper ? NyanTypography.row : 15.0;
     final hasText = widget.controller.text.isNotEmpty;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       height: 44,
       decoration: BoxDecoration(
-        color: nyan.surface,
+        color: nyan.paper ? nyan.surfaceRaised : nyan.surface,
         borderRadius: BorderRadius.circular(
             nyan.paper ? NyanRadius.paperControl : NyanRadius.control),
         border: Border.all(
           color: _focused
-              ? nyan.primary
+              ? nyan.primary.withValues(alpha: nyan.paper ? 0.4 : 1)
               : nyan.paper
-                  ? nyan.borderColor
+                  ? nyan.floatingEdge
                   : nyan.divider.withValues(alpha: 0.50),
           width: 1.5,
         ),
@@ -116,6 +116,8 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
+                // The box around it is the field.
+                filled: nyan.paper ? false : null,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),

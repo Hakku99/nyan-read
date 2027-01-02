@@ -63,7 +63,7 @@ class ImportBookSheet extends StatelessWidget {
               loc.importBooksTitle,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.section,
+                fontSize: NyanTypography.heading,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
                 color: nyan.textPrimary,
@@ -135,7 +135,7 @@ class _WayRow extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.body,
+                      fontSize: NyanTypography.row,
                       fontWeight: FontWeight.w500,
                       height: 1.4,
                       color: nyan.textPrimary,

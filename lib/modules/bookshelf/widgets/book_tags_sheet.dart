@@ -116,7 +116,7 @@ class _BookTagsSheetState extends State<_BookTagsSheet> {
                 onSubmitted: (_) => _addTyped(),
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.body,
+                  fontSize: NyanTypography.row,
                   color: nyan.textPrimary,
                 ),
                 decoration: InputDecoration(

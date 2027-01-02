@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../models/book.dart';
 import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
 import '../nyan_icons.dart';
@@ -91,7 +92,7 @@ class NyanContinueReadingCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style:
-                            style(NyanTypography.body, weight: FontWeight.w600),
+                            style(NyanTypography.row, weight: FontWeight.w600),
                       ),
                       if (chapter != null)
                         Text(
@@ -119,6 +120,7 @@ class NyanContinueReadingCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: nyan.surface,
           borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+          boxShadow: NyanShadows.subtle(nyan),
         ),
         child: Row(
           crossAxisAlignment: collapsed

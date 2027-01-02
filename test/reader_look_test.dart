@@ -85,7 +85,7 @@ void main() {
         expect(contrast(nyan.textPrimary, Color.alphaBlend(mark, canvas)),
             greaterThanOrEqualTo(4.5));
       }
-      if (!dark) {
+      if (canvas == NyanColors.readerBgSepia) {
         // Yellow on sepia is no darker than the page; its line is.
         for (final pen in HighlightColors.all) {
           expect(contrast(highlightLine(pen), canvas), greaterThanOrEqualTo(3));
@@ -98,7 +98,6 @@ void main() {
       final float = floatingNyanTheme(page);
       expect(float.surface.computeLuminance(),
           greaterThan(canvas.computeLuminance()));
-      expect(contrast(float.floatingEdge, canvas), greaterThan(1.25));
       for (final ground in [float.surface, float.surfaceMuted]) {
         expect(contrast(float.textPrimary, ground), greaterThanOrEqualTo(4.5));
         expect(
@@ -108,6 +107,17 @@ void main() {
       }
       expect(contrast(float.errorPrimaryTextColor, float.surface),
           greaterThanOrEqualTo(4.5));
+      // The words of what is chosen, on every tint it may have.
+      for (final (ground, tint) in [
+        (float.surface, .12),
+        (float.surface, .20),
+        (float.surfaceMuted, .16),
+      ]) {
+        expect(
+            contrast(float.primaryDeep,
+                Color.lerp(ground, float.primary, tint)!),
+            greaterThanOrEqualTo(4.5));
+      }
       // A prompt over a dialog lies on the same paper.
       expect(floatingNyanTheme(float), same(float));
     });
@@ -182,7 +192,7 @@ void main() {
     }
   });
 
-  testWidgets('a chosen pill is a solid fill only on the new look',
+  testWidgets('a chosen pill is a tint without a line on the new look',
       (tester) async {
     Future<BoxDecoration> pill(ThemeData theme) async {
       await tester.pumpWidget(app(
@@ -197,11 +207,15 @@ void main() {
 
     expect((await pill(themePresets[ThemePreset.creamLight]!.themeData)).color,
         Colors.transparent);
-    expect((await pill(readerThemeData(NyanColors.paperLight))).color,
-        NyanColors.paperLightPrimary);
+    final paper = await pill(readerThemeData(NyanColors.paperLight));
+    expect(
+        paper.color,
+        Color.lerp(
+            NyanColors.paperLight, NyanColors.paperLightPrimary, 0.20));
+    expect(paper.border!.top.color, Colors.transparent);
   });
 
-  testWidgets('a chosen tab is an edge, so it does not outshine the content',
+  testWidgets('a chosen tab is a tint without a line',
       (tester) async {
     await tester.pumpWidget(app(SegmentedTabControl(
       tabs: const [SegmentedTab(label: 'a'), SegmentedTab(label: 'b')],
@@ -213,8 +227,8 @@ void main() {
             of: find.byType(AnimatedPositioned),
             matching: find.byType(Container)))
         .decoration! as BoxDecoration;
-    expect(chip.color, NyanColors.paperLight);
-    expect(chip.border!.top.color, NyanColors.paperLightPrimary);
+    expect(chip.color, NyanColors.paperLightPrimary.withValues(alpha: 0.16));
+    expect(chip.border, isNull);
     expect(tester.widget<Text>(find.text('a')).style!.fontWeight,
         FontWeight.w600);
   });
@@ -275,6 +289,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('second'), findsNothing);
     expect(SnackBarUtils.clearance.value, 0);
+  });
+
+  testWidgets('a mark has a line on sepia only', (tester) async {
+    for (final (canvas, lined) in [
+      (NyanColors.paperLight, false),
+      (NyanColors.paperDark, false),
+      (NyanColors.readerBgSepia, true),
+    ]) {
+      await tester.pumpWidget(app(Scaffold(
+        body: HighlightableText(
+          key: UniqueKey(),
+          text: 'harbour light',
+          paragraphIndex: 0,
+          highlights: [
+            Highlight(
+              id: 'h',
+              bookId: 'b',
+              paragraphIndex: 0,
+              startOffset: 0,
+              endOffset: 7,
+              selectedText: 'harbour',
+              colorCode: HighlightColors.all.first,
+              createdAt: DateTime(2026),
+            ),
+          ],
+          style: const TextStyle(fontSize: 18),
+          backgroundColor: canvas,
+          onTextSelected: (_, __, ___, ____, _____) {},
+        ),
+      )));
+      await tester.pumpAndSettle();
+      final text = tester.widget<EditableText>(find.byType(EditableText));
+      var marked = 0;
+      text.controller
+          .buildTextSpan(
+              context: tester.element(find.byType(EditableText)),
+              style: text.style,
+              withComposing: false)
+          .visitChildren((span) {
+        if (span.style?.backgroundColor != null) {
+          marked++;
+          expect(span.style!.decoration,
+              lined ? TextDecoration.underline : isNot(TextDecoration.underline));
+        }
+        return true;
+      });
+      expect(marked, 1);
+    }
   });
 
   testWidgets('choosing a pen lets go of the selection', (tester) async {

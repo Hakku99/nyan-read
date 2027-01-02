@@ -7,7 +7,6 @@ import '../../core/models/book.dart';
 import '../../core/models/highlight.dart';
 import '../../core/services/reader_preferences_service.dart';
 import '../../core/services/riverpod_providers.dart';
-import '../../core/theme/nyan_colors.dart';
 import '../../core/theme/nyan_radius.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
@@ -981,8 +980,10 @@ class _ReaderPageState extends ConsumerState<ReaderPage>
                               // Settings leave the page as it is: the reader
                               // is judging the text while changing it.
                               child: _openSheet == DockAction.chapters
-                                  ? const ColoredBox(
-                                      color: NyanColors.readerScrim)
+                                  // The paper's theme, not the app's.
+                                  ? Builder(
+                                      builder: (context) => ColoredBox(
+                                          color: context.nyanTheme.scrim))
                                   : const SizedBox.expand(),
                             ),
                           ),

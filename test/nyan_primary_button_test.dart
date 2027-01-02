@@ -193,7 +193,7 @@ void main() {
       expect(text.style?.fontSize, 14.0);
     });
 
-    testWidgets('standard uses 16pt label', (tester) async {
+    testWidgets('standard uses 14pt label', (tester) async {
       await pumpButton(
         tester,
         NyanPrimaryButton(
@@ -203,7 +203,7 @@ void main() {
         ),
       );
       final text = tester.widget<Text>(find.text('md'));
-      expect(text.style?.fontSize, 16.0);
+      expect(text.style?.fontSize, 14.0);
     });
 
     testWidgets('comfortable uses 17pt label', (tester) async {

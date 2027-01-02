@@ -4,7 +4,7 @@ import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_spacing.dart';
 import '../nyan_theme_context.dart';
 
-/// An icon button of the shelf toolbar. [isActive] gives it an accent edge:
+/// An icon button of the shelf toolbar. [isActive] lays a tint under it:
 /// what it stands for is not at its default (AGENTS.md §4.3).
 class NyanSquareActionButton extends StatelessWidget {
   const NyanSquareActionButton({
@@ -34,8 +34,8 @@ class NyanSquareActionButton extends StatelessWidget {
           padding: EdgeInsets.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           foregroundColor: isActive ? nyan.primaryDeep : nyan.textPrimary,
-          backgroundColor: isActive ? nyan.surface : null,
-          side: isActive ? BorderSide(color: nyan.primaryDeep, width: 1.5) : null,
+          backgroundColor:
+              isActive ? nyan.primary.withValues(alpha: 0.12) : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(NyanRadius.control),
           ),

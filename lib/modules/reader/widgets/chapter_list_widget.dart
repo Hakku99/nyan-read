@@ -297,7 +297,7 @@ class ChapterListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final color = isCurrent ? nyan.onPrimary : nyan.textPrimary;
+    final color = isCurrent ? nyan.primaryDeep : nyan.textPrimary;
     final radius = BorderRadius.circular(NyanRadius.paperControl);
 
     return MergeSemantics(
@@ -305,7 +305,7 @@ class ChapterListItem extends StatelessWidget {
         button: true,
         selected: isCurrent,
         child: Material(
-          color: isCurrent ? nyan.primary : Colors.transparent,
+          color: nyan.primary.withValues(alpha: isCurrent ? 0.12 : 0),
           borderRadius: radius,
           child: InkWell(
             onTap: onTap,
@@ -326,7 +326,7 @@ class ChapterListItem extends StatelessWidget {
                         fontFamily: NyanTypography.monoFontFamily,
                         fontSize: NyanTypography.small,
                         fontWeight: FontWeight.w500,
-                        color: isCurrent ? nyan.onPrimary : nyan.textSecondary,
+                        color: isCurrent ? nyan.primaryDeep : nyan.textSecondary,
                       ),
                     ),
                   ),
@@ -338,7 +338,7 @@ class ChapterListItem extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.body,
+                        fontSize: NyanTypography.row,
                         height: 1.35,
                         fontWeight:
                             isCurrent ? FontWeight.w600 : FontWeight.w400,

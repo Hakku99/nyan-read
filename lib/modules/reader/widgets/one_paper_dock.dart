@@ -104,7 +104,7 @@ class OnePaperDock extends StatelessWidget {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: nyan.borderColor,
+                      color: nyan.primary.withValues(alpha: 0.36),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -130,7 +130,7 @@ class OnePaperDock extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.section, // 20
+                          fontSize: NyanTypography.heading,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
                           color: nyan.textPrimary,
@@ -527,7 +527,7 @@ class _ProgressScrubberState extends State<_ProgressScrubber> {
                           overlayShape: SliderComponentShape.noOverlay,
                           activeTrackColor: nyan.primary,
                           inactiveTrackColor:
-                              nyan.textPrimary.withValues(alpha: 0.16),
+                              nyan.textPrimary.withValues(alpha: 0.10),
                           thumbColor: nyan.primary,
                         ),
                         child: Slider(
@@ -597,7 +597,7 @@ class _StepCaret extends StatelessWidget {
   }
 }
 
-/// One of the dock actions: icon over label, an accent edge when active.
+/// One of the dock actions: icon over label, on a tint when active.
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
     required this.action,
@@ -616,7 +616,7 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final color = selected ? nyan.textPrimary : nyan.textSecondary;
+    final color = selected ? nyan.primaryDeep : nyan.textSecondary;
     final radius = BorderRadius.circular(NyanRadius.paperControl);
 
     return Expanded(
@@ -633,11 +633,8 @@ class _ActionTile extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 curve: _kEasePaper,
-                // In front: behind, the edge would make the dock taller.
-                foregroundDecoration: BoxDecoration(
-                  border: Border.all(
-                      color: selected ? nyan.primary : Colors.transparent,
-                      width: 1.5),
+                decoration: BoxDecoration(
+                  color: nyan.primary.withValues(alpha: selected ? 0.12 : 0),
                   borderRadius: radius,
                 ),
                 padding: const EdgeInsets.symmetric(

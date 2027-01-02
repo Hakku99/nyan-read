@@ -10,9 +10,12 @@ class NyanTypography {
   /// Generic platform monospace for locators and other technical strings.
   static const String monoFontFamily = 'monospace';
 
-  /// AGENTS.md §4.2.5, together with [title], [section] and [body].
+  /// AGENTS.md §4.2.5, together with [title]. [section] and [body] are left to
+  /// the pages that have not moved over.
   static const double small = 12;
-  static const double label = 14;
+  static const double label = 13;
+  static const double row = 14;
+  static const double heading = 18;
 
   /// TXT / EPUB / PDF on a book, nothing else (AGENTS.md §4.2.5).
   static const double formatBadge = 9;

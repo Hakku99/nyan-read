@@ -173,10 +173,12 @@ class HighlightSwatch extends StatelessWidget {
               decoration: BoxDecoration(
                 color: parseHighlightColor(colorCode),
                 shape: BoxShape.circle,
-                // The pens are as light as the paper; the edge shows them.
+                // Only to round off the pen; its colour is what shows it.
                 border: Border.all(
-                  color: selected ? nyan.textPrimary : nyan.borderColor,
-                  width: selected ? 2 : 1,
+                  color: selected
+                      ? nyan.primaryDeep
+                      : nyan.textPrimary.withValues(alpha: 0.14),
+                  width: selected ? 1.5 : 1,
                 ),
               ),
               // Dark on every pen, in light and dark alike.
@@ -214,10 +216,10 @@ Color parseHighlightColor(String colorCode) {
 Color highlightFill(String colorCode, {required bool onDark}) =>
     parseHighlightColor(colorCode).withValues(alpha: onDark ? 0.3 : 0.4);
 
-/// The line under a mark on light paper, where the pens are about as light as
-/// the page itself: yellow on sepia differs in hue only.
+/// The line under a mark on sepia paper, where the pens are about as light as
+/// the page itself.
 Color highlightLine(String colorCode) => Color.lerp(
-    parseHighlightColor(colorCode), NyanColors.paperLightText, 0.55)!;
+    parseHighlightColor(colorCode), NyanColors.paperLightText, 0.75)!;
 
 /// Looks the selection up in the browser.
 Future<void> searchSelectionInBrowser(

@@ -145,7 +145,7 @@ class _BookEditPageState extends ConsumerState<BookEditPage> {
             maxLength: 200,
             style: TextStyle(
               fontFamily: NyanTypography.uiFontFamily,
-              fontSize: NyanTypography.body,
+              fontSize: NyanTypography.row,
               color: nyan.textPrimary,
             ),
             decoration: InputDecoration(

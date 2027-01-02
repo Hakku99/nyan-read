@@ -340,18 +340,6 @@ class _PdfPageOverlayState extends State<PdfPageOverlay> {
                           onDark: widget.markBlendMode == BlendMode.screen),
                       backgroundBlendMode: widget.markBlendMode,
                     ),
-                    child: widget.markBlendMode == BlendMode.screen
-                        ? null
-                        : Align(
-                            alignment: Alignment.bottomCenter,
-                            child: FractionallySizedBox(
-                              heightFactor: 0.08,
-                              child: ColoredBox(
-                                color: highlightLine(highlight.colorCode),
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-                          ),
                   ),
                 ),
               ),

@@ -53,7 +53,7 @@ class ReaderSettingsKnob extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.body,
+                    fontSize: NyanTypography.row,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
                     color: nyan.textPrimary,
@@ -163,7 +163,7 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
     final nyan = context.nyanTheme;
     final effective = widget.onChanged;
     final accent = nyan.primary;
-    final inactive = nyan.textPrimary.withValues(alpha: 0.16);
+    final inactive = nyan.textPrimary.withValues(alpha: 0.10);
 
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(

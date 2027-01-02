@@ -76,7 +76,7 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
     final Color trackBg = widget.backgroundColor ?? nyan.surfaceMuted;
 
     // emphasis + shelf both use a surface chip; only subtle uses the matcha tint.
-    final Color indicatorBg = subtle && !nyan.paper
+    final Color indicatorBg = subtle || nyan.paper
         ? nyan.primary.withValues(alpha: 0.16)
         : nyan.surface;
 
@@ -127,9 +127,6 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
                     borderRadius: BorderRadius.circular(paper
                         ? NyanRadius.paperControl - NyanSpacing.space4
                         : _kIndicatorRadius),
-                    border: paper
-                        ? Border.all(color: nyan.primary, width: 1.5)
-                        : null,
                     boxShadow: indicatorShadow,
                   ),
                 ),
@@ -142,7 +139,7 @@ class _SegmentedTabControlState extends State<SegmentedTabControl> {
                   // Shelf switcher: dark bold selected label (page-level voice).
                   // Other variants: matcha-deep selected label (in-panel voice).
                   final Color labelColor = paper
-                      ? (isSelected ? nyan.textPrimary : nyan.textSecondary)
+                      ? (isSelected ? nyan.primaryDeep : nyan.textSecondary)
                       : shelf
                       ? (isSelected ? nyan.textPrimary : nyan.textMuted)
                       : (isSelected ? nyan.primaryDeep : nyan.textSecondary);
