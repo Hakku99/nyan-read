@@ -2,9 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_spacing.dart';
-import '../../theme/theme_presets.dart';
-import 'nyan_sheet_appearance.dart';
-import '../nyan_icons.dart';
+import '../../theme/nyan_typography.dart';
+import '../nyan_theme_context.dart';
+
+/// The ways a sheet offers, on one inset area.
+class NyanActionSheetRows extends StatelessWidget {
+  const NyanActionSheetRows({super.key, required this.children});
+
+  final List<NyanActionSheetRow> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: context.nyanTheme.overlayField,
+        borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      );
+}
 
 class NyanActionSheetRow extends StatelessWidget {
   const NyanActionSheetRow({
@@ -13,73 +27,55 @@ class NyanActionSheetRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.showChevron = true,
+    this.danger = false,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final bool showChevron;
+
+  /// Something is lost by it.
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final nyan = resolveNyanTheme(theme);
-
+    final nyan = context.nyanTheme;
+    final color = danger ? nyan.errorPrimaryTextColor : nyan.textPrimary;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: NyanSheetAppearance.compactRowHorizontalPadding,
-          vertical: NyanSheetAppearance.compactRowVerticalPadding,
-        ),
+        padding: const EdgeInsets.all(NyanSpacing.space12),
         child: Row(
+          spacing: NyanSpacing.space12,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.09),
-                borderRadius: BorderRadius.circular(NyanRadius.small),
-              ),
-              child: Icon(
-                icon,
-                color: theme.colorScheme.primary,
-                size: 17,
-              ),
-            ),
-            const SizedBox(width: NyanSpacing.space12),
+            Icon(icon, size: 22, color: color),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    // Spec (list-row.html): font:600 16px/1.2.
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      height: 1.2,
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.row,
+                      fontWeight: FontWeight.w500,
+                      height: 1.4,
+                      color: color,
                     ),
                   ),
-                  const SizedBox(height: NyanSpacing.space4),
                   Text(
                     subtitle,
-                    style: NyanSheetAppearance.compactDescriptionStyle(theme),
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.small,
+                      height: 1.4,
+                      color: nyan.textSecondary,
+                    ),
                   ),
                 ],
               ),
             ),
-            if (showChevron) ...[
-              const SizedBox(width: NyanSpacing.space12),
-              Icon(
-                NyanIcons.chevronRight,
-                size: 18,
-                // Spec: text-secondary @ 44% opacity.
-                color: nyan.textSecondary.withValues(alpha: 0.44),
-              ),
-            ],
           ],
         ),
       ),

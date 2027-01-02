@@ -13,6 +13,7 @@ import 'package:nyan_read/core/services/feature_manager.dart';
 import 'package:nyan_read/core/services/privacy_screen_service.dart';
 import 'package:nyan_read/core/services/riverpod_providers.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
+import 'package:nyan_read/core/ui/components/nyan_primary_button.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/l10n/app_localizations_en.dart';
 import 'package:nyan_read/modules/bookshelf/bookshelf_view_model_provider.dart';
@@ -114,6 +115,10 @@ void main() {
     await pumpShelf(tester, fail: true);
     expect(find.text(loc.failedToLoadShelf), findsOneWidget);
     expect(find.text(loc.emptyShelfTitle), findsNothing);
+    // As wide as its words, not as the page (the notes page has the same).
+    expect(
+        tester.getSize(find.widgetWithText(NyanPrimaryButton, loc.retry)).width,
+        lessThan(160));
 
     db.fail = false;
     await tester.tap(find.text(loc.retry));

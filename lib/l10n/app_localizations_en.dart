@@ -647,9 +647,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock';
 
   @override
-  String get pinEyebrow => 'Private Shelf';
-
-  @override
   String get pinEnter => 'Enter your PIN';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyan_read/core/theme/nyan_colors.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_switch.dart';
 
@@ -56,7 +57,7 @@ void main() {
       expect(trackDecoration(tester).color, preset.primary);
     });
 
-    // §4.2.1: the track of an off switch stays quiet, outside the reader.
+    // §4.2.1: the track of an off switch stays quiet, everywhere.
     for (final (name, color) in [
       (ThemePreset.creamLight, const Color(0xFFCAC2B5)),
       (ThemePreset.sumiDark, const Color(0xFF4C4C4C)),
@@ -64,6 +65,20 @@ void main() {
       test('OFF track in ${name.name}', () {
         expect(
           themePresets[name]!.switchOff.toARGB32(),
+          color.toARGB32(),
+        );
+      });
+    }
+
+    for (final (name, paper, color) in [
+      ('light', NyanColors.paperLight, const Color(0xFFCAC5BC)),
+      ('sepia', NyanColors.readerBgSepia, const Color(0xFFC0B9A9)),
+      ('dark', NyanColors.paperDark, const Color(0xFF5D5D5D)),
+      ('charcoal', NyanColors.readerBgCharcoal, const Color(0xFF5D5D5D)),
+    ]) {
+      test('OFF track in the reader on $name paper', () {
+        expect(
+          floatingNyanTheme(readerNyanTheme(paper)).switchOff.toARGB32(),
           color.toARGB32(),
         );
       });

@@ -1,13 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:nyan_read/core/theme/nyan_colors.dart';
-import 'package:nyan_read/core/theme/nyan_radius.dart';
-import 'package:nyan_read/core/theme/nyan_shadows.dart';
 import 'package:nyan_read/core/theme/nyan_spacing.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
+import 'package:nyan_read/core/ui/nyan_theme_context.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import '../../../core/services/biometric_service.dart';
 import '../../../core/services/pin_service.dart';
@@ -18,10 +16,7 @@ enum PinOverlayMode { setup, verify, change }
 
 enum _PinInputError { mismatch, unavailable }
 
-/// Full-screen PIN takeover (U16). Light branch uses resolved NyanTheme tokens;
-/// dark branch uses bespoke ink literals (`#1D211E` / `#E8E1D5`) matching the
-/// handoff mock.
-/// Source: `screens/bundle4.jsx` `PinOverlay`.
+/// Full-screen PIN page: set, confirm or enter the code of the private shelf.
 class PinOverlayPage extends StatefulWidget {
   final PinOverlayMode mode;
   final VoidCallback? onSuccess;
@@ -287,25 +282,7 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final nyan = resolveNyanTheme(Theme.of(context));
-    final isDark = nyan.brightness == Brightness.dark;
-
-    // Background + foreground ink — bespoke in dark, token-resolved in light.
-    final bg = isDark ? NyanColors.pinOverlayInkBackground : nyan.background;
-    final fg = isDark ? NyanColors.pinOverlayInk : nyan.textPrimary;
-
-    // Colours resolved for PinInputWidget.
-    final dotFill = nyan.primary; // primary (matcha/sage) fills dots
-    final dotRing = fg.withValues(alpha: 0.26);
-    final dotError = nyan.errorPrimaryTextColor;
-    final keyBg = isDark
-        ? NyanColors.pinOverlayInk.withValues(alpha: 0.09)
-        : nyan.surface;
-    final keyShadow = isDark ? const <BoxShadow>[] : NyanShadows.subtle(nyan);
-    final keyText = fg;
-    final ghostColor = isDark
-        ? NyanColors.pinOverlayInk.withValues(alpha: 0.52)
-        : nyan.textMuted;
+    final nyan = context.nyanTheme;
 
     final isLocked = _lockoutSeconds > 0;
     final notice = isLocked
@@ -319,116 +296,46 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
                     ? loc.pinIncorrect
                     : loc.pinMismatch,
               };
-    // Spacing around subtitle: shrinks when error hint takes space.
-    final subtitleBottom = notice != null ? 22.0 : 38.0;
-    final padAboveKeypad = notice != null ? 28.0 : 42.0;
 
     return Scaffold(
-      backgroundColor: bg,
       body: SafeArea(
         child: Stack(
           children: [
-            // Soft matcha bloom behind the medallion — paper-warm, very low alpha.
-            Positioned(
-              top: MediaQuery.of(context).size.height * 0.13,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  width: 360,
-                  height: 360,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        nyan.primary.withValues(alpha: 0.15),
-                        nyan.primary.withValues(alpha: 0),
-                      ],
-                      stops: const [0.0, 0.68],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Main content — vertically centred.
             Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: NyanSpacing.space24 + 4, // mock: 28px
-                ),
+                    horizontal: NyanSpacing.space24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Lock medallion — 76×76 card-radius tile, shadow + ring.
                     Container(
-                      width: 76,
-                      height: 76,
+                      width: 64,
+                      height: 64,
                       decoration: BoxDecoration(
-                        // color-mix(in srgb, primary 11%, surface) — opaque blend, not alpha
-                        color: Color.lerp(nyan.surface, nyan.primary, 0.11)!,
-                        borderRadius: BorderRadius.circular(NyanRadius.card),
-                        boxShadow: NyanShadows.lightCard(nyan),
-                        border: Border.all(
-                          color: nyan.primary.withValues(alpha: 0.26),
-                          width: 1,
-                        ),
+                        color: nyan.primary.withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        NyanIcons.lockFilled,
-                        size: 31,
-                        color: nyan.primary,
-                      ),
+                      child: Icon(NyanIcons.lock, size: 28, color: nyan.primary),
                     ),
-                    const SizedBox(height: 22),
-
-                    // "PRIVACY SHELF" eyebrow — .nyan-caption has text-transform:uppercase
-                    Text(
-                      loc.pinEyebrow.toUpperCase(),
-                      style: NyanTypography.eyebrowStyle(nyan.primaryDeep),
-                    ),
-                    const SizedBox(height: 9),
-
-                    // Title — 22pt / w600 / -0.2 tracking
+                    const SizedBox(height: NyanSpacing.space16),
                     Text(
                       _title(loc),
-                      style: TextStyle(
-                        fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                        color: fg,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Subtitle
-                    Text(
-                      _subtitle(loc),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.45,
-                        color: isDark
-                            ? NyanColors.pinOverlayInk.withValues(alpha: 0.55)
-                            : nyan.textMuted,
+                        fontSize: NyanTypography.heading,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                        color: nyan.textPrimary,
                       ),
                     ),
-                    SizedBox(height: subtitleBottom),
-
-                    // PIN dots (shaking + error-coloured inside widget)
+                    const SizedBox(height: NyanSpacing.space8),
+                    _buildMessage(context, notice ?? _subtitle(loc),
+                        isNotice: notice != null),
+                    const SizedBox(height: NyanSpacing.space20),
                     PinInputWidget(
                       key: ValueKey(_widgetGeneration),
                       onPinComplete: _handlePinComplete,
-                      dotFill: dotFill,
-                      dotRing: dotRing,
-                      dotError: dotError,
-                      keyBackground: keyBg,
-                      keyShadow: keyShadow,
-                      keyText: keyText,
-                      ghostColor: ghostColor,
                       isError: _inputError != null,
                       pinEnabled: !isLocked && !_isRecovering,
                       showBiometric: _biometricAvailable &&
@@ -436,75 +343,32 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
                       onBiometricTap: _handleBiometric,
                       onError: _onWidgetErrorAnimationDone,
                     ),
-
-                    if (notice != null) ...[
-                      const SizedBox(height: NyanSpacing.space16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            NyanIcons.warningCircleFilled,
-                            size: 15,
-                            color: dotError,
-                          ),
-                          const SizedBox(width: NyanSpacing.space8),
-                          Flexible(
-                            child: Text(
-                              notice,
-                              style: TextStyle(
-                                fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: NyanTypography.meta,
-                                fontWeight: FontWeight.w500,
-                                color: dotError,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-
-                    SizedBox(height: padAboveKeypad),
-
-                    // Footer — "Forgot PIN?" or device-only reassurance.
-                    _buildFooter(loc, nyan, isDark),
-                    const SizedBox(height: NyanSpacing.space24),
+                    const SizedBox(height: NyanSpacing.space16),
+                    _buildFooter(loc, nyan),
                   ],
                 ),
               ),
             ),
-
-            // Cancel X (top-right).
             Positioned(
-              top: NyanSpacing.space16,
-              right: NyanSpacing.space16,
-              child: SizedBox(
-                width: 42,
-                height: 42,
-                child: Material(
-                  color: Colors.transparent,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: _isRecovering
-                        ? null
-                        : () {
-                            widget.onCancel?.call();
-                            Navigator.of(context).pop(false);
-                          },
-                    customBorder: const CircleBorder(),
-                    child: Center(
-                      child: Icon(
-                        NyanIcons.close,
-                        size: 20,
-                        semanticLabel: MaterialLocalizations.of(context)
-                            .closeButtonLabel,
-                        color: isDark
-                            ? NyanColors.pinOverlayInk.withValues(alpha: 0.52)
-                            : nyan.textMuted,
-                      ),
-                    ),
-                  ),
+              top: NyanSpacing.space12,
+              right: NyanSpacing.space12,
+              child: IconButton(
+                onPressed: _isRecovering
+                    ? null
+                    : () {
+                        widget.onCancel?.call();
+                        Navigator.of(context).pop(false);
+                      },
+                constraints: const BoxConstraints.tightFor(
+                    width: NyanSpacing.minTapTarget,
+                    height: NyanSpacing.minTapTarget),
+                icon: Icon(
+                  NyanIcons.close,
+                  size: 20,
+                  semanticLabel:
+                      MaterialLocalizations.of(context).closeButtonLabel,
                 ),
+                color: nyan.textSecondary,
               ),
             ),
           ],
@@ -513,20 +377,58 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
     );
   }
 
-  Widget _buildFooter(AppLocalizations loc, NyanTheme nyan, bool isDark) {
+  /// What to do, or what went wrong in its place. Always two lines high, so
+  /// the keypad stays where it is under the finger (AGENTS.md §4.1).
+  Widget _buildMessage(BuildContext context, String text,
+      {required bool isNotice}) {
+    final nyan = context.nyanTheme;
+    final color = isNotice ? nyan.errorPrimaryTextColor : nyan.textSecondary;
+    const lineHeight = 1.5;
+    final line =
+        MediaQuery.textScalerOf(context).scale(NyanTypography.label) *
+            lineHeight;
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: line * 2),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            if (isNotice)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: NyanSpacing.space4),
+                  child: Icon(NyanIcons.error, size: 16, color: color),
+                ),
+              ),
+            TextSpan(text: text),
+          ],
+        ),
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: NyanTypography.uiFontFamily,
+          fontSize: NyanTypography.label,
+          fontWeight: isNotice ? FontWeight.w500 : FontWeight.w400,
+          height: lineHeight,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(AppLocalizations loc, NyanTheme nyan) {
     if (widget.mode == PinOverlayMode.verify && widget.onForgotPin != null) {
       return TextButton(
         onPressed: _handleForgotPin,
         style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space12),
+          minimumSize: const Size.square(NyanSpacing.minTapTarget),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
           loc.pinForgot,
           style: TextStyle(
             fontFamily: NyanTypography.uiFontFamily,
-            fontSize: NyanTypography.meta,
+            fontSize: NyanTypography.label,
             fontWeight: FontWeight.w500,
             color: nyan.primaryDeep,
           ),
@@ -534,28 +436,26 @@ class _PinOverlayPageState extends State<PinOverlayPage> {
       );
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          NyanIcons.shieldCheckFilled,
-          size: 14,
-          color: nyan.primary,
-        ),
-        const SizedBox(width: 6),
-        Text(
-          loc.pinStoredDeviceOnly,
-          style: TextStyle(
-            fontFamily: NyanTypography.uiFontFamily,
-            fontSize: 12,
-            fontWeight: FontWeight.w400,
-            color: isDark
-                ? NyanColors.pinOverlayInk.withValues(alpha: 0.52)
-                : nyan.textMuted,
+    // As high as the button, so all steps have the keypad at one height.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: NyanSpacing.minTapTarget),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: NyanSpacing.space4,
+        children: [
+          Icon(NyanIcons.shield, size: 16, color: nyan.textSecondary),
+          Flexible(
+            child: Text(
+              loc.pinStoredDeviceOnly,
+              style: TextStyle(
+                fontFamily: NyanTypography.uiFontFamily,
+                fontSize: NyanTypography.small,
+                color: nyan.textSecondary,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

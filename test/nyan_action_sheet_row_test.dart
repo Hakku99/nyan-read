@@ -1,154 +1,70 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nyan_read/core/theme/nyan_radius.dart';
-import 'package:nyan_read/core/theme/nyan_spacing.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_action_sheet_row.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 
 void main() {
-  Future<void> pumpRow(
-    WidgetTester tester, {
-    bool showChevron = true,
-  }) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: themePresets[ThemePreset.creamLight]!.themeData,
-        home: Scaffold(
-          body: NyanActionSheetRow(
+  final nyan = themePresets[ThemePreset.creamLight]!;
+  late int taps;
+
+  Future<void> pumpRow(WidgetTester tester, {bool danger = false}) {
+    taps = 0;
+    return tester.pumpWidget(MaterialApp(
+      theme: nyan.themeData,
+      home: Scaffold(
+        body: NyanActionSheetRows(children: [
+          NyanActionSheetRow(
             icon: NyanIcons.book,
             title: 'Import',
             subtitle: 'Add a book file',
-            onTap: () {},
-            showChevron: showChevron,
+            danger: danger,
+            onTap: () => taps++,
           ),
-        ),
+        ]),
       ),
-    );
-    await tester.pump();
+    ));
   }
 
-  // ── Smoke ────────────────────────────────────────────────────────────────
-  testWidgets('renders title and subtitle', (tester) async {
+  TextStyle styleOf(WidgetTester tester, String text) =>
+      tester.widget<Text>(find.text(text)).style!;
+
+  testWidgets('title 14/500, subtitle 12, bare 22 icon, no arrow',
+      (tester) async {
     await pumpRow(tester);
-    expect(find.text('Import'), findsOneWidget);
-    expect(find.text('Add a book file'), findsOneWidget);
+    expect(styleOf(tester, 'Import').fontSize, 14);
+    expect(styleOf(tester, 'Import').fontWeight, FontWeight.w500);
+    expect(styleOf(tester, 'Import').color, nyan.textPrimary);
+    expect(styleOf(tester, 'Add a book file').fontSize, 12);
+    expect(styleOf(tester, 'Add a book file').color, nyan.textSecondary);
+    expect(tester.widget<Icon>(find.byType(Icon)).size, 22);
+    expect(find.byIcon(NyanIcons.chevronRight), findsNothing);
   });
 
-  // ── Title style (spec: 600 16/1.2) ──────────────────────────────────────
-  group('NyanActionSheetRow title style (spec: 600 16/1.2)', () {
-    testWidgets('title is w600, 16pt, height 1.2', (tester) async {
-      await pumpRow(tester);
-      final text = tester.widget<Text>(find.text('Import'));
-      expect(text.style?.fontWeight, FontWeight.w600);
-      expect(text.style?.fontSize, 16.0);
-      expect(text.style?.height, 1.2);
-    });
+  testWidgets('rows lie on the inset tone', (tester) async {
+    await pumpRow(tester);
+    final inset = tester.widget<Material>(find
+        .descendant(
+            of: find.byType(NyanActionSheetRows),
+            matching: find.byType(Material))
+        .first);
+    expect(inset.color, nyan.overlayField);
   });
 
-  // ── Icon chip ────────────────────────────────────────────────────────────
-  group('NyanActionSheetRow icon chip', () {
-    testWidgets('chip is 36×36 with NyanRadius.small', (tester) async {
-      await pumpRow(tester);
-      // The chip is the Container ancestor of the icon.
-      final container = tester.widget<Container>(
-        find
-            .ancestor(
-              of: find.byIcon(NyanIcons.book),
-              matching: find.byType(Container),
-            )
-            .first,
-      );
-      expect(container.constraints?.maxWidth, 36);
-      expect(container.constraints?.maxHeight, 36);
-      final decoration = container.decoration as BoxDecoration;
-      expect(
-        decoration.borderRadius,
-        BorderRadius.circular(NyanRadius.small),
-      );
-    });
-
-    testWidgets('icon glyph is 17pt', (tester) async {
-      await pumpRow(tester);
-      final icon = tester.widget<Icon>(find.byIcon(NyanIcons.book));
-      expect(icon.size, 17);
-    });
+  testWidgets('what loses something is written in the error colour (§4.1)',
+      (tester) async {
+    await pumpRow(tester, danger: true);
+    expect(styleOf(tester, 'Import').color, nyan.errorPrimaryTextColor);
+    expect(tester.widget<Icon>(find.byType(Icon)).color,
+        nyan.errorPrimaryTextColor);
   });
 
-  // ── Chevron ──────────────────────────────────────────────────────────────
-  group('NyanActionSheetRow chevron', () {
-    testWidgets('chevron is visible by default', (tester) async {
-      await pumpRow(tester);
-      expect(find.byIcon(NyanIcons.chevronRight), findsOneWidget);
-    });
-
-    testWidgets('chevron is hidden when showChevron=false', (tester) async {
-      await pumpRow(tester, showChevron: false);
-      expect(find.byIcon(NyanIcons.chevronRight), findsNothing);
-    });
-
-    testWidgets('chevron color is nyan.textSecondary @ 44%', (tester) async {
-      final nyan = themePresets[ThemePreset.creamLight]!;
-      await pumpRow(tester);
-      final icon = tester.widget<Icon>(
-        find.byIcon(NyanIcons.chevronRight),
-      );
-      expect(
-        icon.color,
-        nyan.textSecondary.withValues(alpha: 0.44),
-      );
-    });
-
-    testWidgets('chevron is 18pt', (tester) async {
-      await pumpRow(tester);
-      final icon = tester.widget<Icon>(
-        find.byIcon(NyanIcons.chevronRight),
-      );
-      expect(icon.size, 18);
-    });
-  });
-
-  // ── Row padding ──────────────────────────────────────────────────────────
-  group('NyanActionSheetRow padding', () {
-    testWidgets('uses compactRowHorizontalPadding and compactRowVerticalPadding',
-        (tester) async {
-      await pumpRow(tester);
-      final padding = tester.widget<Padding>(
-        find
-            .ancestor(
-              of: find.byType(Row),
-              matching: find.byType(Padding),
-            )
-            .first,
-      );
-      expect(
-        padding.padding,
-        const EdgeInsets.symmetric(
-          horizontal: NyanSpacing.space16,
-          vertical: NyanSpacing.space12,
-        ),
-      );
-    });
-  });
-
-  // ── Tap callback ─────────────────────────────────────────────────────────
-  testWidgets('onTap fires when row is tapped', (tester) async {
-    var tapped = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: themePresets[ThemePreset.creamLight]!.themeData,
-        home: Scaffold(
-          body: NyanActionSheetRow(
-            icon: NyanIcons.book,
-            title: 'Go',
-            subtitle: 'Sub',
-            onTap: () => tapped = true,
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
+  testWidgets('the whole row can be tapped and is tall enough',
+      (tester) async {
+    await pumpRow(tester);
+    expect(tester.getSize(find.byType(InkWell)).height,
+        greaterThanOrEqualTo(44));
     await tester.tap(find.byType(InkWell));
-    expect(tapped, isTrue);
+    expect(taps, 1);
   });
 }

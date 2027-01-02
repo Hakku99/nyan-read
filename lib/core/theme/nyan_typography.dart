@@ -45,17 +45,6 @@ class NyanTypography {
   static const double buttonCompact = 14;
   static const double buttonComfortable = 17;
 
-  /// Privacy PIN overlay keypad glyph sizes — design-system handoff exception.
-  /// Reserved for the U16 PIN keypad ONLY:
-  ///   [pinKeyDigit] → 27pt w500, the 0–9 keypad digits
-  ///   [pinKeyGlyph] → 24pt, the backspace icon
-  /// Both sit off the 6-step ladder; they MUST NOT appear in body copy,
-  /// headings, or any other surface.
-  ///
-  /// Source: `nyan-read-design-system/project/screens/bundle4.jsx` `NumPad`
-  static const double pinKeyDigit = 27;
-  static const double pinKeyGlyph = 24;
-
   /// Admin Panel switch/flag row main label — design-system handoff exception.
   /// Reserved for [_AdminSwitchRow] and [_AdminFlagRow]
   /// main labels ONLY. Sits between [meta] 13 and [body] 16; it MUST NOT appear

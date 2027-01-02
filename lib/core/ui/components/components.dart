@@ -13,6 +13,7 @@ export 'nyan_inline_ad_card.dart';
 export 'nyan_list_row.dart';
 export 'nyan_overlay_style.dart';
 export 'nyan_page_header.dart';
+export 'nyan_page_message.dart';
 export 'nyan_pill_button.dart';
 export 'nyan_primary_button.dart';
 export 'nyan_progress_dialog.dart';

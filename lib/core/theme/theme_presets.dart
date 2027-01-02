@@ -108,10 +108,10 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
   Color get floatingEdge =>
       paper ? Color.lerp(surface, textPrimary, 0.09)! : divider;
 
-  /// Track of a switch that is off. Outside the reader it is kept faint on
-  /// purpose: off asks for no attention, and the thumb's side shows the state.
+  /// Track of a switch that is off. Faint on purpose: off asks for no
+  /// attention, and the side the thumb is on shows the state.
   Color get switchOff => paper
-      ? borderColor
+      ? Color.lerp(surface, borderColor, 0.45)!
       : Color.lerp(
           divider,
           brightness == Brightness.dark
@@ -435,9 +435,9 @@ final Map<ThemePreset, NyanTheme> themePresets = {
     // was marginal at ~4.5:1 — Fix #2B.
     primaryButtonBackground: NyanColors.creamPrimaryDeep,
     primaryButtonForeground: NyanColors.creamSurface,
-    successColor: NyanColors.creamSuccess,
+    successColor: NyanColors.creamPrimary,
     warningColor: NyanColors.highlightOrange,
-    infoColor: NyanColors.readerInfoBlue,
+    infoColor: NyanColors.creamTextSecondary,
     errorBackgroundColor: NyanColors.errorBackgroundLight,
     errorPrimaryTextColor: NyanColors.errorPrimaryLight,
     errorSecondaryTextColor: NyanColors.errorSecondaryLight,
@@ -469,9 +469,9 @@ final Map<ThemePreset, NyanTheme> themePresets = {
     // (#1A1A1A), the inverse of Cream Light's cream-on-matcha.
     primaryButtonBackground: NyanColors.inkNightPrimaryFill,
     primaryButtonForeground: NyanColors.inkNightOnPrimary,
-    successColor: NyanColors.inkNightSuccess,
+    successColor: NyanColors.inkNightPrimary,
     warningColor: NyanColors.highlightOrange,
-    infoColor: NyanColors.readerInfoBlue,
+    infoColor: NyanColors.inkNightTextSecondary,
     errorBackgroundColor: NyanColors.errorBackgroundDark,
     errorPrimaryTextColor: NyanColors.errorPrimaryDark,
     errorSecondaryTextColor: NyanColors.errorSecondaryDark,

@@ -1245,12 +1245,6 @@ abstract class AppLocalizations {
   /// **'Unlock'**
   String get unlock;
 
-  /// No description provided for @pinEyebrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Private Shelf'**
-  String get pinEyebrow;
-
   /// No description provided for @pinEnter.
   ///
   /// In en, this message translates to:
