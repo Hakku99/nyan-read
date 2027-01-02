@@ -2,8 +2,8 @@
   "@@locale": "en",
   "settingsTitle": "Settings",
   "appearance": "Appearance",
-  "themePreset": "Theme Preset",
-  "themePresetSubtitle": "How Nyan Read looks while you read.",
+  "themePreset": "Theme",
+  "themePresetSubtitle": "Colours of the shelf, settings and other pages. The reading page can have its own.",
   "readingSettings": "Reading Settings",
   "reading": "Reading",
   "readerQuickProgressSubtitle": "Chapter seek and position",
@@ -461,7 +461,7 @@
       }
     }
   },
-  "bookmarksSavedCount": "{count} saved",
+  "bookmarksSavedCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
   "@bookmarksSavedCount": {
     "placeholders": {
       "count": {
@@ -470,11 +470,9 @@
     }
   },
   "noBookmarksYet": "No bookmarks yet",
-  "bookmarkContextTitle": "Reading marks",
   "bookmarkContextDescription": "Tap a passage to return. Swipe left to delete.",
   "bookmarkEmptyDescription": "Passages worth returning to will gather here.",
   "bookmarkEmptyHint": "Tap the bookmark while reading to save one.",
-  "bookmarkNoteTag": "Note",
   "bookmarkName": "Bookmark #{index}",
   "@bookmarkName": {
     "placeholders": {
@@ -484,14 +482,6 @@
     }
   },
   "failedToDeleteBookmark": "The bookmark could not be deleted. Please try again.",
-  "notesAndHighlightsTitle": "Notes & Highlights ({count})",
-  "@notesAndHighlightsTitle": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "noHighlightsYet": "No highlights yet",
   "highlightsCount": "{count, plural, =1{1 highlight} other{{count} highlights}}",
   "@highlightsCount": {
@@ -506,14 +496,6 @@
   "failedToLoadHint": "Reading from storage failed. Please try again.",
   "failedToSaveNote": "The note could not be saved. Please try again.",
   "longPressToCreateHighlight": "Long-press on text to create highlights",
-  "highlightName": "Highlight #{index}",
-  "@highlightName": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
   "paragraphIndex": "Paragraph {index}",
   "@paragraphIndex": {
     "placeholders": {
@@ -524,7 +506,7 @@
   },
   "themeCreamLight": "Off-white",
   "themeCreamLightHint": "Warm paper — the default",
-  "themeSumiDark": "Sumi Dark",
+  "themeSumiDark": "Sumi",
   "themeSumiDarkHint": "Ink night for low light",
   "themeMatchSystem": "Match System",
   "themeMatchSystemHint": "Follow your device setting",
@@ -532,8 +514,6 @@
   "pageTurnLeftRightHint": "Turn pages horizontally",
   "pageTurnUpDown": "Up & Down",
   "pageTurnUpDownHint": "Turn pages vertically",
-  "languageEnglishHint": "English",
-  "languageChineseHint": "Chinese · 简体中文",
   "timeToday": "Today",
   "timeYesterday": "Yesterday",
   "timeThreeDaysAgo": "3 days ago",
@@ -674,9 +654,9 @@
       }
     }
   },
-  "notesContextTitle": "Reading notes",
-  "notesContextDescription": "Tap to return, long-press to edit, swipe left to delete.",
-  "notesEmptyTitle": "No reading notes yet",
+  "notesContextDescription": "Tap to return to the text. Swipe left to delete.",
+  "notesContextDescriptionEdit": "Tap to edit. Swipe left to delete.",
+  "notesEmptyTitle": "No highlights yet",
   "notesEmptyDescription": "Lines worth returning to will gather here.",
   "notesEmptyHint": "Long-press while reading to save a highlight or note.",
   "noteTagLabel": "Note",
@@ -742,7 +722,6 @@
   "readerSearchNone": "Not found in this book.",
   "readerSearchNonePdf": "Not found. Scanned PDFs contain pictures, not text, and cannot be searched.",
   "readerSearchFailed": "Search failed. Please try again.",
-  "languageTraditionalHint": "Chinese · Traditional",
   "pinUnlockBiometrics": "Unlock with biometrics",
   "readerPageOfCount": "Page {current} of {total}",
   "@readerPageOfCount": {
@@ -846,7 +825,7 @@
       }
     }
   },
-  "bookmarksRemoved": "{count, plural, =1{Bookmark removed} other{{count} bookmarks removed}}",
+  "bookmarksRemoved": "{count, plural, =1{Bookmark deleted} other{{count} bookmarks deleted}}",
   "@bookmarksRemoved": {
     "placeholders": {
       "count": {

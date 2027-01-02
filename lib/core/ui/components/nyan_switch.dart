@@ -6,7 +6,7 @@ import '../nyan_theme_context.dart';
 /// Spec-matched toggle switch (`primitives.jsx` `NyanSwitch`).
 ///
 /// Track: 44×26pt pill. Thumb: 20×20pt surface circle with 3pt inset.
-/// OFF track = `nyan.divider`. ON track = `nyan.primary`.
+/// OFF track = `nyan.switchOff`. ON track = `nyan.primary`.
 /// Null [onChanged] renders the switch in a non-interactive (disabled) state.
 class NyanSwitch extends StatelessWidget {
   const NyanSwitch({
@@ -22,8 +22,6 @@ class NyanSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     final enabled = onChanged != null;
-    // The page's own paper on the new look, so "off" needs a visible track.
-    final off = nyan.paper ? nyan.borderColor : nyan.divider;
 
     return Semantics(
       toggled: value,
@@ -39,7 +37,7 @@ class NyanSwitch extends StatelessWidget {
           height: 26,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            color: (value ? nyan.primary : off)
+            color: (value ? nyan.primary : nyan.switchOff)
                 .withValues(alpha: enabled ? 1.0 : 0.45),
           ),
           child: AnimatedAlign(

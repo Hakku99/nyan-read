@@ -15,10 +15,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearance => 'Appearance';
 
   @override
-  String get themePreset => 'Theme Preset';
+  String get themePreset => 'Theme';
 
   @override
-  String get themePresetSubtitle => 'How Nyan Read looks while you read.';
+  String get themePresetSubtitle =>
+      'Colours of the shelf, settings and other pages. The reading page can have its own.';
 
   @override
   String get readingSettings => 'Reading Settings';
@@ -970,14 +971,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '$count saved';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks',
+      one: '1 bookmark',
+    );
+    return '$_temp0';
   }
 
   @override
   String get noBookmarksYet => 'No bookmarks yet';
-
-  @override
-  String get bookmarkContextTitle => 'Reading marks';
 
   @override
   String get bookmarkContextDescription =>
@@ -991,9 +995,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkEmptyHint => 'Tap the bookmark while reading to save one.';
 
   @override
-  String get bookmarkNoteTag => 'Note';
-
-  @override
   String bookmarkName(int index) {
     return 'Bookmark #$index';
   }
@@ -1001,11 +1002,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get failedToDeleteBookmark =>
       'The bookmark could not be deleted. Please try again.';
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return 'Notes & Highlights ($count)';
-  }
 
   @override
   String get noHighlightsYet => 'No highlights yet';
@@ -1040,11 +1036,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Long-press on text to create highlights';
 
   @override
-  String highlightName(int index) {
-    return 'Highlight #$index';
-  }
-
-  @override
   String paragraphIndex(int index) {
     return 'Paragraph $index';
   }
@@ -1056,7 +1047,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeCreamLightHint => 'Warm paper — the default';
 
   @override
-  String get themeSumiDark => 'Sumi Dark';
+  String get themeSumiDark => 'Sumi';
 
   @override
   String get themeSumiDarkHint => 'Ink night for low light';
@@ -1078,12 +1069,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageTurnUpDownHint => 'Turn pages vertically';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => 'Chinese · 简体中文';
 
   @override
   String get timeToday => 'Today';
@@ -1310,14 +1295,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notesContextTitle => 'Reading notes';
-
-  @override
   String get notesContextDescription =>
-      'Tap to return, long-press to edit, swipe left to delete.';
+      'Tap to return to the text. Swipe left to delete.';
 
   @override
-  String get notesEmptyTitle => 'No reading notes yet';
+  String get notesContextDescriptionEdit =>
+      'Tap to edit. Swipe left to delete.';
+
+  @override
+  String get notesEmptyTitle => 'No highlights yet';
 
   @override
   String get notesEmptyDescription =>
@@ -1468,9 +1454,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readerSearchFailed => 'Search failed. Please try again.';
-
-  @override
-  String get languageTraditionalHint => 'Chinese · Traditional';
 
   @override
   String get pinUnlockBiometrics => 'Unlock with biometrics';
@@ -1689,8 +1672,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count bookmarks removed',
-      one: 'Bookmark removed',
+      other: '$count bookmarks deleted',
+      one: 'Bookmark deleted',
     );
     return '$_temp0';
   }

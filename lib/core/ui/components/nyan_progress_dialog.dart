@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
+import '../../theme/nyan_typography.dart';
+import '../nyan_theme_context.dart';
 import 'nyan_overlay_style.dart';
 import 'nyan_primary_button.dart';
 
@@ -24,11 +28,7 @@ class NyanProgressDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final palette = NyanOverlayStyle.tonePalette(
-      context,
-      NyanOverlayTone.success,
-    );
+    final nyan = context.nyanTheme;
 
     return PopScope(
       canPop: false,
@@ -41,42 +41,47 @@ class NyanProgressDialog extends StatelessWidget {
             maxWidth: 284,
             minHeight: 168,
           ),
-          child: NyanOverlayPanel(
-            padding: const EdgeInsets.fromLTRB(
-              NyanSpacing.space24,
-              NyanSpacing.space24,
-              NyanSpacing.space24,
-              NyanSpacing.space24,
+          child: Container(
+            padding: const EdgeInsets.all(NyanSpacing.space24),
+            decoration: BoxDecoration(
+              color: nyan.surfaceRaised,
+              borderRadius: BorderRadius.circular(NyanRadius.dock),
+              border: Border.all(color: nyan.floatingEdge),
+              boxShadow: NyanShadows.lightCard(nyan),
             ),
-            shadows: NyanOverlayStyle.loadingShadow(context),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon == null)
-                  _NyanDialogDots(color: palette.foreground)
+                  _NyanDialogDots(color: nyan.primary)
                 else
                   Icon(
                     icon,
-                    color: palette.foreground,
+                    color: nyan.primary,
                     size: 22,
                   ),
                 const SizedBox(height: NyanSpacing.space16),
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.heading,
                     fontWeight: FontWeight.w600,
-                    height: 1.08,
+                    height: 1.3,
+                    color: nyan.textPrimary,
                   ),
                 ),
-                const SizedBox(height: NyanSpacing.space12),
+                const SizedBox(height: NyanSpacing.space8),
                 Text(
                   description,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.3,
-                    color: palette.secondary,
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.label,
+                    height: 1.5,
+                    color: nyan.textSecondary,
                   ),
                 ),
                 if (cancelLabel != null) ...[
@@ -85,7 +90,6 @@ class NyanProgressDialog extends StatelessWidget {
                     label: cancelLabel!,
                     onPressed: onCancel,
                     variant: NyanPrimaryButtonVariant.ghost,
-                    size: NyanPrimaryButtonSize.compact,
                   ),
                 ],
               ],

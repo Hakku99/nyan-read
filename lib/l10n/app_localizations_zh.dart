@@ -15,10 +15,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearance => '外观';
 
   @override
-  String get themePreset => '预设主题';
+  String get themePreset => '主题';
 
   @override
-  String get themePresetSubtitle => '阅读时的 Nyan Read 外观';
+  String get themePresetSubtitle => '书架、设置等页面的颜色；阅读页可另选';
 
   @override
   String get readingSettings => '阅读设置';
@@ -916,17 +916,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '已存 $count 个';
+    return '$count 个书签';
   }
 
   @override
   String get noBookmarksYet => '暂无书签';
 
   @override
-  String get bookmarkContextTitle => '阅读痕迹';
-
-  @override
-  String get bookmarkContextDescription => '点开片段返回原文，左滑即可删除。';
+  String get bookmarkContextDescription => '点开回到原文，左滑删除。';
 
   @override
   String get bookmarkEmptyDescription => '想重温的段落，会留在这里。';
@@ -935,20 +932,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarkEmptyHint => '阅读时轻点书签即可保存';
 
   @override
-  String get bookmarkNoteTag => '有笔记';
-
-  @override
   String bookmarkName(int index) {
     return '书签 #$index';
   }
 
   @override
   String get failedToDeleteBookmark => '删除书签失败，请重试';
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return '笔记与高亮 ($count)';
-  }
 
   @override
   String get noHighlightsYet => '暂无高亮';
@@ -974,11 +963,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get longPressToCreateHighlight => '长按文本创建高亮';
 
   @override
-  String highlightName(int index) {
-    return '高亮 #$index';
-  }
-
-  @override
   String paragraphIndex(int index) {
     return '段落 $index';
   }
@@ -990,7 +974,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get themeCreamLightHint => '温暖纸感，默认';
 
   @override
-  String get themeSumiDark => '墨色黑';
+  String get themeSumiDark => '墨色';
 
   @override
   String get themeSumiDarkHint => '深夜护眼';
@@ -1012,12 +996,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pageTurnUpDownHint => '垂直翻页';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => '中文 · 简体中文';
 
   @override
   String get timeToday => '今天';
@@ -1215,22 +1193,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notesContextTitle => '片段与批注';
+  String get notesContextDescription => '点开回到原文，左滑删除。';
 
   @override
-  String get notesContextDescription => '点开可回到原文，长按可编辑，左滑可删除。';
+  String get notesContextDescriptionEdit => '点开可编辑，左滑删除。';
 
   @override
-  String get notesEmptyTitle => '还没有留下片段';
+  String get notesEmptyTitle => '还没有高亮';
 
   @override
-  String get notesEmptyDescription => '想回看的句子与批注，会收在这里。';
+  String get notesEmptyDescription => '想回看的句子和笔记，会收在这里。';
 
   @override
   String get notesEmptyHint => '阅读时长按文字即可创建高亮';
 
   @override
-  String get noteTagLabel => '批注';
+  String get noteTagLabel => '笔记';
 
   @override
   String get failedToDeleteHighlight => '删除高亮失败，请重试';
@@ -1360,9 +1338,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readerSearchFailed => '搜索失败，请重试。';
-
-  @override
-  String get languageTraditionalHint => '中文 · 繁体中文';
 
   @override
   String get pinUnlockBiometrics => '使用生物识别解锁';
@@ -1550,8 +1525,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已移除 $count 个书签',
-      one: '已移除书签',
+      other: '已删除 $count 个书签',
+      one: '已删除书签',
     );
     return '$_temp0';
   }
@@ -1622,7 +1597,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get themePreset => '主題';
 
   @override
-  String get themePresetSubtitle => '閱讀時的 Nyan Read 外觀';
+  String get themePresetSubtitle => '書架、設定等頁面的顏色；閱讀頁可另選';
 
   @override
   String get readingSettings => '閱讀設定';
@@ -2520,17 +2495,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '已存 $count 個';
+    return '$count 個書籤';
   }
 
   @override
   String get noBookmarksYet => '尚無書籤';
 
   @override
-  String get bookmarkContextTitle => '閱讀痕跡';
-
-  @override
-  String get bookmarkContextDescription => '點開片段返回原文，左滑即可刪除。';
+  String get bookmarkContextDescription => '點開回到原文，左滑刪除。';
 
   @override
   String get bookmarkEmptyDescription => '想重溫的段落，會留在這裡。';
@@ -2539,20 +2511,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookmarkEmptyHint => '閱讀時輕點書籤即可儲存';
 
   @override
-  String get bookmarkNoteTag => '有筆記';
-
-  @override
   String bookmarkName(int index) {
     return '書籤 #$index';
   }
 
   @override
   String get failedToDeleteBookmark => '刪除書籤失敗，請重試';
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return '筆記與劃線 ($count)';
-  }
 
   @override
   String get noHighlightsYet => '尚無劃線';
@@ -2578,11 +2542,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get longPressToCreateHighlight => '長按文字建立劃線';
 
   @override
-  String highlightName(int index) {
-    return '劃線 #$index';
-  }
-
-  @override
   String paragraphIndex(int index) {
     return '段落 $index';
   }
@@ -2594,7 +2553,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get themeCreamLightHint => '溫暖紙感，預設';
 
   @override
-  String get themeSumiDark => '墨色黑';
+  String get themeSumiDark => '墨色';
 
   @override
   String get themeSumiDarkHint => '深夜護眼';
@@ -2616,12 +2575,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pageTurnUpDownHint => '垂直翻頁';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => '中文 · 簡體中文';
 
   @override
   String get timeToday => '今天';
@@ -2819,22 +2772,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notesContextTitle => '片段與註記';
+  String get notesContextDescription => '點開回到原文，左滑刪除。';
 
   @override
-  String get notesContextDescription => '點開可回到原文，長按可編輯，左滑可刪除。';
+  String get notesContextDescriptionEdit => '點開可編輯，左滑刪除。';
 
   @override
-  String get notesEmptyTitle => '還沒有留下片段';
+  String get notesEmptyTitle => '還沒有劃線';
 
   @override
-  String get notesEmptyDescription => '想回看的句子與註記，會收在這裡。';
+  String get notesEmptyDescription => '想回看的句子和筆記，會收在這裡。';
 
   @override
   String get notesEmptyHint => '閱讀時長按文字即可建立劃線';
 
   @override
-  String get noteTagLabel => '註記';
+  String get noteTagLabel => '筆記';
 
   @override
   String get failedToDeleteHighlight => '刪除劃線失敗，請重試';
@@ -2964,9 +2917,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get readerSearchFailed => '搜尋失敗，請重試。';
-
-  @override
-  String get languageTraditionalHint => '中文 · 繁體中文';
 
   @override
   String get pinUnlockBiometrics => '使用生物識別解鎖';
@@ -3154,8 +3104,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已移除 $count 個書籤',
-      one: '已移除書籤',
+      other: '已刪除 $count 個書籤',
+      one: '已刪除書籤',
     );
     return '$_temp0';
   }

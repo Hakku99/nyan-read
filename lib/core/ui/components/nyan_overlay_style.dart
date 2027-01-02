@@ -149,10 +149,11 @@ class NyanOverlayStyle {
     final theme = Theme.of(context);
     final nyanTheme = context.nyanTheme;
     // The tint below is light on a dark theme and would brighten the page.
-    if (nyanTheme.paper) return nyanTheme.scrim;
+    if (nyanTheme.paper || nyanTheme.brightness == Brightness.dark) {
+      return nyanTheme.scrim;
+    }
     final tint = Color.lerp(theme.shadowColor, nyanTheme.textSecondary, 0.08)!;
-    return tint.withValues(
-        alpha: theme.brightness == Brightness.dark ? 0.56 : 0.2);
+    return tint.withValues(alpha: 0.2);
   }
 
   static List<BoxShadow> dialogShadow(BuildContext context) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/components/nyan_list_row.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
@@ -32,21 +33,21 @@ void main() {
       expect(find.text('Sub'), findsOneWidget);
     });
 
-    testWidgets('title uses w500 + 1.2 line-height by default',
+    testWidgets('title is 14 in w500 by default',
         (tester) async {
       await pumpRow(tester, const NyanListRow(title: 'Hello'));
       final text = tester.widget<Text>(find.text('Hello'));
       expect(text.style?.fontWeight, FontWeight.w500);
-      expect(text.style?.height, 1.2);
+      expect(text.style?.fontSize, NyanTypography.row);
     });
 
-    testWidgets('subtitle uses 1.3 line-height', (tester) async {
+    testWidgets('subtitle is 12', (tester) async {
       await pumpRow(
         tester,
         const NyanListRow(title: 'T', subtitle: 'S'),
       );
       final sub = tester.widget<Text>(find.text('S'));
-      expect(sub.style?.height, 1.3);
+      expect(sub.style?.fontSize, NyanTypography.small);
     });
 
     testWidgets('custom titleStyle overrides default', (tester) async {
