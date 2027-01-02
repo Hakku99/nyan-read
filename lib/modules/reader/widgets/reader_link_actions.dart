@@ -113,7 +113,7 @@ class _NoteSheet extends StatelessWidget {
                   note,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.body,
+                    fontSize: NyanTypography.row,
                     height: 1.6,
                     color: nyan.textPrimary,
                   ),

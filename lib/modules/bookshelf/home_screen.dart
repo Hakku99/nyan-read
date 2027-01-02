@@ -1078,7 +1078,7 @@ class _HomeScreenContentState extends ConsumerState<_HomeScreenContent>
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.body,
+                fontSize: NyanTypography.row,
                 fontWeight: FontWeight.w600,
                 color: nyan.textPrimary,
               ),

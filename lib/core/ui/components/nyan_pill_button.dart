@@ -45,14 +45,21 @@ class NyanPillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
 
-    // On the new look the choice is a solid fill, and the others show an edge
-    // (AGENTS.md §4.3).
+    // On the new look tone alone does it, without a line (AGENTS.md §4.3).
     final (Color bg, Color borderColor, Color textColor) = switch ((
       nyan.paper,
       selected
     )) {
-      (true, true) => (nyan.primary, nyan.primary, nyan.onPrimary),
-      (true, false) => (nyan.surface, nyan.borderColor, nyan.textPrimary),
+      (true, true) => (
+          Color.lerp(nyan.surface, nyan.primary, 0.20)!,
+          Colors.transparent,
+          nyan.primaryDeep
+        ),
+      (true, false) => (
+          nyan.surface,
+          Colors.transparent,
+          nyan.textSecondary
+        ),
       (false, true) => (Colors.transparent, nyan.primaryDeep, nyan.primaryDeep),
       // Out of use, as the filters are during multi-select.
       (false, false) when onPressed == null => (
@@ -91,7 +98,12 @@ class NyanPillButton extends StatelessWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: _buildChip(
-                bg, borderColor, textColor, radius, nyan.paper ? 1 : 1.5),
+                bg,
+                borderColor,
+                textColor,
+                radius,
+                nyan.paper ? 1 : 1.5,
+                nyan.paper && selected ? FontWeight.w600 : FontWeight.w500),
           ),
         ),
       ),
@@ -99,7 +111,7 @@ class NyanPillButton extends StatelessWidget {
   }
 
   Widget _buildChip(Color bg, Color borderColor, Color textColor,
-      BorderRadius radius, double borderWidth) {
+      BorderRadius radius, double borderWidth, FontWeight weight) {
     return AnimatedContainer(
       duration: _kDuration,
       curve: _kCurve,
@@ -138,8 +150,8 @@ class NyanPillButton extends StatelessWidget {
                   Flexible(
                     child: shrinkLabel
                         ? FittedBox(
-                            fit: BoxFit.scaleDown, child: _label(textColor))
-                        : _label(textColor),
+                            fit: BoxFit.scaleDown, child: _label(textColor, weight))
+                        : _label(textColor, weight),
                   ),
                 ],
               ),
@@ -150,7 +162,7 @@ class NyanPillButton extends StatelessWidget {
     );
   }
 
-  Widget _label(Color color) => Text(
+  Widget _label(Color color, FontWeight weight) => Text(
         label,
         maxLines: 1,
         overflow: shrinkLabel ? null : TextOverflow.ellipsis,
@@ -159,7 +171,7 @@ class NyanPillButton extends StatelessWidget {
         style: TextStyle(
           fontFamily: NyanTypography.uiFontFamily,
           fontSize: 14,
-          fontWeight: FontWeight.w500,
+          fontWeight: weight,
           height: 1.0,
           color: color,
         ),

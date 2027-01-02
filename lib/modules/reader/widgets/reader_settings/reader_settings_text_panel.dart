@@ -356,7 +356,6 @@ class _StepButton extends StatelessWidget {
       color: nyan.surface,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: nyan.borderColor),
       ),
       child: InkWell(
         onTap: onTap,

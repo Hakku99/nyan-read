@@ -93,33 +93,35 @@ class NyanColors {
   static const Color readerBgSumi = Color(0xFF242424);
   static const Color readerBgCharcoal = Color(0xFF141414);
   static const Color readerBgSepiaRaised = Color(0xFFF7F0DE);
-  static const Color readerBgCharcoalRaised = Color(0xFF242321);
+  static const Color readerBgCharcoalRaised = Color(0xFF242424);
 
   // ===========================================================================
-  // Palette of AGENTS.md §4.2.1. The reader uses it already, see
-  // [readerNyanTheme]; the other pages follow one by one.
+  // The reader's palette (AGENTS.md §4.2.1), see [readerNyanTheme]. The other
+  // pages keep the app's own themes.
   // ===========================================================================
-  static const Color paperLightBackground = Color(0xFFEEF0EA);
-  static const Color paperLight = Color(0xFFF7F6F0);
-  static const Color paperLightRaised = Color(0xFFFDFCF8);
-  static const Color paperLightMuted = Color(0xFFE4E7DF);
-  static const Color paperLightText = Color(0xFF23271F);
-  static const Color paperLightTextSecondary = Color(0xFF5C6256);
-  static const Color paperLightBorder = Color(0xFF7F8675);
-  static const Color paperLightPrimary = Color(0xFF5D6D40);
-  static const Color paperLightOnPrimary = Color(0xFFF7F6F0);
-  static const Color paperLightError = Color(0xFF9C4A38);
+  static const Color paperLightBackground = Color(0xFFF6F3EA);
+  static const Color paperLight = Color(0xFFFBF8F0);
+  static const Color paperLightRaised = Color(0xFFFFFDF8);
+  static const Color paperLightMuted = Color(0xFFF1ECDD);
+  static const Color paperLightText = Color(0xFF4A453E);
+  static const Color paperLightTextSecondary = Color(0xFF696257);
+  static const Color paperLightBorder = Color(0xFF8A8172);
+  static const Color paperLightPrimary = Color(0xFF66724D);
+  /// Words on a tint of [paperLightPrimary].
+  static const Color paperLightPrimaryDeep = Color(0xFF4B5637);
+  static const Color paperLightOnPrimary = Color(0xFFFFFDF8);
+  static const Color paperLightError = Color(0xFF9C5C49);
 
-  static const Color paperDarkBackground = Color(0xFF1C1A17);
-  static const Color paperDark = Color(0xFF26231F);
-  static const Color paperDarkRaised = Color(0xFF353029);
-  static const Color paperDarkMuted = Color(0xFF302C27);
-  static const Color paperDarkText = Color(0xFFDDD5C7);
-  static const Color paperDarkTextSecondary = Color(0xFFA8A092);
-  static const Color paperDarkBorder = Color(0xFF7D7568);
-  static const Color paperDarkPrimary = Color(0xFFA9B98A);
-  static const Color paperDarkOnPrimary = Color(0xFF1C1F16);
-  static const Color paperDarkError = Color(0xFFE09A86);
+  static const Color paperDarkBackground = Color(0xFF121212);
+  static const Color paperDark = Color(0xFF242424);
+  static const Color paperDarkRaised = Color(0xFF303030);
+  static const Color paperDarkMuted = Color(0xFF2E2E2E);
+  static const Color paperDarkText = Color(0xFFE2E2E2);
+  static const Color paperDarkTextSecondary = Color(0xFFABABAB);
+  static const Color paperDarkBorder = Color(0xFF858585);
+  static const Color paperDarkPrimary = Color(0xFFE2E2E2);
+  static const Color paperDarkOnPrimary = Color(0xFF1A1A1A);
+  static const Color paperDarkError = Color(0xFFE59B85);
 
   /// Top edge of a bottom sheet on the old dark look.
   static const Color sheetCatchLight = Color(0x0DFFFFFF);
@@ -127,7 +129,7 @@ class NyanColors {
   /// Behind bottom sheets.
   static const Color sheetScrim = Color(0x57282420);
 
-  /// Behind the reader's chapter list and dialogs.
+  /// Behind what floats over a dark page; [sheetScrim] would colour it.
   static const Color readerScrim = Color(0x73000000);
 
   /// Yellow is too light to read as a label on the notes page.

@@ -180,7 +180,7 @@ class _NyanSecureEntryDialogState extends State<NyanSecureEntryDialog> {
                               widget.title,
                               style: TextStyle(
                                 fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: NyanTypography.section,
+                                fontSize: NyanTypography.heading,
                                 fontWeight: FontWeight.w600,
                                 height: 1.3,
                                 color: nyan.textPrimary,

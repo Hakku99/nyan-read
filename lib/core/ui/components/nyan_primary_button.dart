@@ -68,14 +68,14 @@ class NyanPrimaryButton extends StatelessWidget {
       NyanPrimaryButtonSize.standard => (
           44.0,
           24.0,
-          NyanTypography.body, // 16
+          NyanTypography.row,
           18.0,
         ),
       NyanPrimaryButtonSize.comfortable => (
           52.0,
           28.0,
           nyan.paper
-              ? NyanTypography.body
+              ? NyanTypography.row
               : NyanTypography.buttonComfortable, // 17
           18.0,
         ),
@@ -147,9 +147,6 @@ class NyanPrimaryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(
               nyan.paper ? NyanRadius.paperControl : NyanRadius.input),
-          side: nyan.paper && isGhost
-              ? BorderSide(color: nyan.borderColor)
-              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

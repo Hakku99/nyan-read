@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/models/book.dart';
 import '../../../core/theme/nyan_radius.dart';
+import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/ui/components/nyan_book_grid_card.dart';
@@ -14,6 +15,7 @@ import '../../../l10n/app_localizations.dart';
 BoxDecoration bookListDecoration(BuildContext context) => BoxDecoration(
       color: context.nyanTheme.surface,
       borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+      boxShadow: NyanShadows.subtle(context.nyanTheme),
     );
 
 /// A book in the list view of the shelf and of the search page.
@@ -97,7 +99,7 @@ class BookListRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: NyanTypography.body,
+                            fontSize: NyanTypography.row,
                             fontWeight: FontWeight.w500,
                             height: 1.3,
                             color: nyan.textPrimary,

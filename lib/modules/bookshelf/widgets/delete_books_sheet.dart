@@ -155,7 +155,7 @@ class _DeleteBooksSheetContentState extends State<DeleteBooksSheetContent> {
                     children: [
                       Text(
                         loc.deleteBooksTitle(widget.books.length),
-                        style: style(NyanTypography.section,
+                        style: style(NyanTypography.heading,
                             weight: FontWeight.w600),
                       ),
                       const SizedBox(height: NyanSpacing.space4),

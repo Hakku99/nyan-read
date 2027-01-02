@@ -121,7 +121,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
                         loc.editNote,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.section,
+                          fontSize: NyanTypography.heading,
                           fontWeight: FontWeight.w600,
                           height: 1.3,
                           color: nyan.textPrimary,
@@ -137,7 +137,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
                           height: NyanSpacing.minTapTarget,
                         ),
                         icon: Icon(NyanIcons.delete,
-                            size: 20, color: nyan.errorPrimaryTextColor),
+                            size: 20, color: nyan.textSecondary),
                       ),
                   ],
                 ),
@@ -168,7 +168,7 @@ class _HighlightNoteDialogState extends State<HighlightNoteDialog> {
                 scrollPadding: const EdgeInsets.only(bottom: 120),
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.body,
+                  fontSize: NyanTypography.row,
                   height: 1.5,
                   color: nyan.textPrimary,
                 ),

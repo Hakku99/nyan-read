@@ -186,7 +186,7 @@ class _BookDetailsPageState extends ConsumerState<BookDetailsPage> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.section,
+                      fontSize: NyanTypography.heading,
                       fontWeight: FontWeight.w600,
                       height: 1.35,
                       color: nyan.textPrimary,

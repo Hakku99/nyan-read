@@ -35,14 +35,15 @@ class NyanShadows {
   /// shadow where the sheet touches, a wide one for its height.
   static List<BoxShadow> _floating(NyanTheme nyan) {
     final dark = nyan.brightness == Brightness.dark;
+    final ink = dark ? Colors.black : nyan.textPrimary;
     return [
       BoxShadow(
-        color: Colors.black.withValues(alpha: dark ? 0.45 : 0.10),
+        color: ink.withValues(alpha: dark ? 0.24 : 0.04),
         blurRadius: 4,
         offset: const Offset(0, 1),
       ),
       BoxShadow(
-        color: Colors.black.withValues(alpha: dark ? 0.50 : 0.16),
+        color: ink.withValues(alpha: dark ? 0.36 : 0.10),
         blurRadius: 28,
         offset: const Offset(0, 8),
       ),

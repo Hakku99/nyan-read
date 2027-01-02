@@ -103,7 +103,7 @@ class _ReaderTopOverlay extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: NyanTypography.body,
+                                fontSize: NyanTypography.row,
                                 fontWeight: FontWeight.w600,
                                 height: 1.25,
                                 color: nyan.textPrimary,
@@ -221,16 +221,14 @@ class _TopOverlayIconButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                border: Border.all(
-                    color: active ? nyan.primary : Colors.transparent,
-                    width: 1.5),
+                color: nyan.primary.withValues(alpha: active ? 0.12 : 0),
                 borderRadius: BorderRadius.circular(NyanRadius.paperControl),
               ),
               child: Center(
                 child: Icon(
                   icon,
                   size: iconSize,
-                  color: active ? nyan.textPrimary : color,
+                  color: active ? nyan.primaryDeep : color,
                 ),
               ),
             ),

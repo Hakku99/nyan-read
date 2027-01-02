@@ -157,8 +157,8 @@ class _ThemeCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: isSelected ? nyan.primary : nyan.borderColor,
-            width: isSelected ? 2 : 1,
+            color: isSelected ? nyan.primary : nyan.floatingEdge,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: InkWell(

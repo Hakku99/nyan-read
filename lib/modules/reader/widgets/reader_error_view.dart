@@ -187,7 +187,7 @@ class _ReaderErrorViewState extends State<ReaderErrorView> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.section,
+                    fontSize: NyanTypography.heading,
                     fontWeight: FontWeight.w600,
                     color: nyan.textPrimary,
                     height: 1.3,

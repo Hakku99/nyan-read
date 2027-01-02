@@ -196,7 +196,9 @@ class NyanSelectableCover extends StatelessWidget {
                     icon: NyanIcons.check,
                     iconColor: nyan.onPrimary,
                   )
-                : _CoverBadge(color: nyan.surface, edge: nyan.textSecondary),
+                : _CoverBadge(
+                    color: nyan.surface,
+                    edge: Color.lerp(nyan.surface, nyan.textSecondary, 0.45)!),
           ),
       ],
     );
@@ -256,7 +258,7 @@ class _CoverBadge extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: color,
-          border: Border.all(color: edge, width: 2),
+          border: Border.all(color: edge, width: 1.5),
         ),
         child: icon == null ? null : Icon(icon, size: 14, color: iconColor),
       );

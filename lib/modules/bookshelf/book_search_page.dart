@@ -230,7 +230,7 @@ class _BookSearchPageState extends ConsumerState<BookSearchPage> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.body,
+                      fontSize: NyanTypography.row,
                       height: 1.3,
                       color: nyan.textPrimary,
                     ),

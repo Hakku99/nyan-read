@@ -106,7 +106,7 @@ class ReaderBrightnessPopover extends StatelessWidget {
             loc.readerBrightness,
             style: TextStyle(
               fontFamily: NyanTypography.uiFontFamily,
-              fontSize: NyanTypography.body,
+              fontSize: NyanTypography.row,
               fontWeight: FontWeight.w600,
               height: 1.15,
               color: nyan.textPrimary,
@@ -120,7 +120,7 @@ class ReaderBrightnessPopover extends StatelessWidget {
             '${(v.clamp(0.0, 1.0) * 100).round()}%',
             style: TextStyle(
               fontFamily: NyanTypography.monoFontFamily,
-              fontSize: NyanTypography.body,
+              fontSize: NyanTypography.row,
               fontWeight: FontWeight.w600,
               height: 1.0,
               color: nyan.textPrimary,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/nyan_colors.dart';
 import '../theme/nyan_spacing.dart';
 import 'nyan_theme_context.dart';
 
@@ -40,10 +39,7 @@ Future<T?> showNyanSheet<T>({
     barrierDismissible: isDismissible,
     // barrierLabel is required by accessibility when barrierDismissible=true.
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    // The warm tint would colour a dark page, which is plain grey.
-    barrierColor: nyan.brightness == Brightness.dark && !nyan.paper
-        ? NyanColors.readerScrim
-        : NyanColors.sheetScrim,
+    barrierColor: nyan.scrim,
     // --dur-chrome: 280ms entry; exit mirrors entry via reverse animation.
     transitionDuration: const Duration(milliseconds: 280),
     pageBuilder: (ctx, animation, secondaryAnimation) {

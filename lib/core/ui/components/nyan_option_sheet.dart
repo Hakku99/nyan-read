@@ -135,9 +135,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
                   height: 5,
                   decoration: BoxDecoration(
                     // Spec: `var(--grabber)` = primary @ 36% light / 50% dark.
-                    color: nyan.paper
-                        ? nyan.borderColor
-                        : nyan.brightness == Brightness.dark
+                    color: nyan.brightness == Brightness.dark
                         ? nyan.primary.withValues(alpha: 0.50)
                         : nyan.primary.withValues(alpha: 0.36),
                     borderRadius: BorderRadius.circular(NyanSpacing.space4 / 2),
@@ -167,7 +165,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
                             fontFamily: NyanTypography.uiFontFamily,
                             // Spec: `font: "600 18px/1.2"` — One Paper sheet title.
                             fontSize:
-                                nyan.paper ? NyanTypography.section : 18,
+                                nyan.paper ? NyanTypography.heading : 18,
                             fontWeight: FontWeight.w600,
                             height: 1.2,
                             letterSpacing: -0.1,
@@ -275,7 +273,7 @@ class _RadioRow<T> extends StatelessWidget {
           // Spec: selected row = `color-mix(in srgb, primary 8%, transparent)`.
           decoration: BoxDecoration(
             color: isSelected
-                ? nyan.primary.withValues(alpha: nyan.paper ? 1 : 0.08)
+                ? nyan.primary.withValues(alpha: nyan.paper ? 0.12 : 0.08)
                 : Colors.transparent,
             borderRadius: radius,
           ),
@@ -306,16 +304,16 @@ class _RadioRow<T> extends StatelessWidget {
                       item.label,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.body,
+                        fontSize: nyan.paper
+                            ? NyanTypography.row
+                            : NyanTypography.body,
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.w500,
                         height: 1.2,
                         color: !isSelected
                             ? nyan.textPrimary
-                            : nyan.paper
-                                ? nyan.onPrimary
-                                : nyan.primaryDeep,
+                            : nyan.primaryDeep,
                       ),
                     ),
                     if (item.hint != null) ...[
@@ -328,9 +326,7 @@ class _RadioRow<T> extends StatelessWidget {
                           fontSize: nyan.paper ? NyanTypography.small : 12.5,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
-                          color: nyan.paper && isSelected
-                              ? nyan.onPrimary
-                              : nyan.textSecondary,
+                          color: nyan.textSecondary,
                         ),
                       ),
                     ],
@@ -342,7 +338,7 @@ class _RadioRow<T> extends StatelessWidget {
               if (!nyan.paper)
                 _RadioIndicator(isSelected: isSelected, nyan: nyan)
               else if (isSelected)
-                Icon(NyanIcons.check, size: 20, color: nyan.onPrimary),
+                Icon(NyanIcons.check, size: 20, color: nyan.primaryDeep),
             ],
           ),
         ),
@@ -389,7 +385,9 @@ class _ActionRow<T> extends StatelessWidget {
                       item.label,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.body,
+                        fontSize: nyan.paper
+                            ? NyanTypography.row
+                            : NyanTypography.body,
                         fontWeight: FontWeight.w500,
                         height: 1.2,
                         color: nyan.textPrimary,

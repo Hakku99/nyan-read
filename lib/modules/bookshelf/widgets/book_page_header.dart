@@ -34,7 +34,7 @@ class BookPageHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.body,
+                    fontSize: NyanTypography.row,
                     fontWeight: FontWeight.w600,
                     color: context.nyanTheme.textPrimary,
                   ),

@@ -83,7 +83,7 @@ class RestReminderOverlay extends StatelessWidget {
                 Text(
                   loc.restReminderTitle,
                   textAlign: TextAlign.center,
-                  style: style(NyanTypography.section, FontWeight.w600,
+                  style: style(NyanTypography.heading, FontWeight.w600,
                       nyan.textPrimary),
                 ),
                 const SizedBox(height: NyanSpacing.space8),

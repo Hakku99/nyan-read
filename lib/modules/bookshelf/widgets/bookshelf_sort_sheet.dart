@@ -76,7 +76,7 @@ class _BookshelfSortSheetState extends State<_BookshelfSortSheet> {
               loc.sortShelfBy,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.section,
+                fontSize: NyanTypography.heading,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
                 color: context.nyanTheme.textPrimary,
@@ -149,7 +149,7 @@ class _FieldRow extends StatelessWidget {
                           label,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: NyanTypography.body,
+                            fontSize: NyanTypography.row,
                             fontWeight:
                                 isSelected ? FontWeight.w600 : FontWeight.w500,
                             height: 1.4,

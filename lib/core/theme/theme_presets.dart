@@ -106,15 +106,18 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
   /// Edge of what floats over the page (dialogs, sheets, popovers): soft, as
   /// the raised paper and its shadow already tell the layers apart.
   Color get floatingEdge =>
-      paper ? Color.lerp(surface, textPrimary, 0.2)! : divider;
+      paper ? Color.lerp(surface, textPrimary, 0.09)! : divider;
+
+  /// Dims the page below a dialog or a sheet.
+  Color get scrim => brightness == Brightness.dark
+      ? NyanColors.readerScrim
+      : NyanColors.sheetScrim;
 
   ThemeData get themeData {
     final transparentSurface = surface.withValues(alpha: 0);
     final inputRadius = paper ? NyanRadius.paperControl : NyanRadius.input;
     final sheetRadius = paper ? NyanRadius.paperDialog : NyanRadius.sheet;
     final panelRadius = paper ? NyanRadius.paperDialog : NyanRadius.panel;
-    // Fields are controls: their edge has to be seen.
-    final fieldEdge = paper ? borderColor : divider;
     final softError = brightness == Brightness.dark
         ? errorSecondaryTextColor
         : errorPrimaryTextColor;
@@ -212,24 +215,27 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface,
+        // Told from the paper by its tone, not by a line.
+        fillColor: paper ? surfaceMuted : surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: NyanSpacing.space16,
           vertical: NyanSpacing.space12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: BorderSide(color: fieldEdge),
+          borderSide: BorderSide(color: divider),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(inputRadius),
-          borderSide: BorderSide(color: fieldEdge),
+          borderSide: BorderSide(color: divider),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(inputRadius),
           borderSide: BorderSide(color: primary, width: 1.5),
         ),
         labelStyle: TextStyle(color: textSecondary),
+        // Without an outline there is no line for a label to sit on.
+        floatingLabelBehavior: paper ? FloatingLabelBehavior.never : null,
         hintStyle: TextStyle(color: textSecondary.withValues(alpha: 0.7)),
       ),
       // Dialogs and sheets sit on the highest elevation tier (surfaceRaised).
@@ -272,8 +278,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
           ? TextSelectionThemeData(
               cursorColor: primary,
               selectionHandleColor: primary,
-              selectionColor: primary.withValues(
-                  alpha: brightness == Brightness.dark ? 0.4 : 0.5),
+              selectionColor: primary.withValues(alpha: 0.3),
             )
           : null,
       shadowColor: textPrimary,
@@ -476,11 +481,12 @@ NyanTheme readerNyanTheme(Color canvas) {
       dark ? NyanColors.paperDarkPrimary : NyanColors.paperLightPrimary;
   final onPrimary =
       dark ? NyanColors.paperDarkOnPrimary : NyanColors.paperLightOnPrimary;
-  final error = dark ? NyanColors.paperDarkError : NyanColors.paperLightError;
   // The table's greys are made for its own two papers. On sepia they miss the
   // contrast they need, and the muted fill cannot be told from the page.
   Color grey(Color color) =>
-      standard ? color : Color.lerp(color, text, 0.15)!;
+      standard ? color : Color.lerp(color, text, 0.2)!;
+  final error =
+      grey(dark ? NyanColors.paperDarkError : NyanColors.paperLightError);
   final secondary = grey(dark
       ? NyanColors.paperDarkTextSecondary
       : NyanColors.paperLightTextSecondary);
@@ -503,7 +509,7 @@ NyanTheme readerNyanTheme(Color canvas) {
   return base.copyWith(
     paper: true,
     primary: primary,
-    primaryDeep: primary,
+    primaryDeep: dark ? primary : NyanColors.paperLightPrimaryDeep,
     accent: primary,
     surface: canvas,
     surfaceRaised: raised,

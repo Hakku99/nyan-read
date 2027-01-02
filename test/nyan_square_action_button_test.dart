@@ -21,19 +21,25 @@ void main() {
         ),
       ));
 
+  Color? ground(WidgetTester tester) => tester
+      .widget<Material>(find.descendant(
+          of: find.byType(IconButton), matching: find.byType(Material)))
+      .color;
+
   BorderSide edge(WidgetTester tester) => (tester
           .widget<Material>(find.descendant(
               of: find.byType(IconButton), matching: find.byType(Material)))
           .shape! as RoundedRectangleBorder)
       .side;
 
-  testWidgets('only the active state has an edge', (tester) async {
+  testWidgets('only the active state has a ground, and never a line', (tester) async {
     await pump(tester);
-    expect(edge(tester), BorderSide.none);
+    expect(ground(tester), Colors.transparent);
     await pump(tester, isActive: true);
     await tester.pumpAndSettle();
-    expect(edge(tester).color, NyanColors.creamPrimaryDeep);
-    expect(edge(tester).width, 1.5);
+    expect(ground(tester),
+        NyanColors.creamPrimary.withValues(alpha: 0.12));
+    expect(edge(tester), BorderSide.none);
   });
 
   testWidgets('has a name, a 44 pt target and answers a tap', (tester) async {
