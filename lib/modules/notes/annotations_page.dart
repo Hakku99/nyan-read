@@ -127,6 +127,7 @@ class AnnotationsPage<T> extends StatelessWidget {
                 padding: const EdgeInsets.only(
                     top: NyanSpacing.space16, bottom: NyanSpacing.space8),
                 child: Semantics(
+                  container: true,
                   header: true,
                   child: Text(
                     days[index],
@@ -172,6 +173,8 @@ class _SwipeToDelete extends StatelessWidget {
     final nyan = context.nyanTheme;
     final dark = nyan.brightness == Brightness.dark;
     return Semantics(
+      // Or the first card is read out as one with the hint and the day.
+      container: true,
       // A screen reader cannot swipe a card away.
       customSemanticsActions: {
         CustomSemanticsAction(label: loc.delete): onDelete,

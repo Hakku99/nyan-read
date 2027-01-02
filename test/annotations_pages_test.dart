@@ -369,4 +369,17 @@ void main() {
     expect(find.text('撤销'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('hint, day and card are read out one by one', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+        tester, _filledDb(), const BookmarkListPage(bookId: 'b', bookTitle: 'T'),
+        locale: _zh);
+    expect(tester.getSemantics(find.text('2026.12.20')).label, '2026.12.20');
+    expect(tester.getSemantics(find.text('snippet 0')).label,
+        allOf(contains('snippet 0'), isNot(contains('2026'))));
+    expect(tester.getSemantics(find.textContaining('左滑删除')).label,
+        isNot(contains('snippet')));
+    semantics.dispose();
+  });
 }
