@@ -149,42 +149,50 @@ class _StatusVisual {
   final Color tile;
 }
 
+/// A toast is a floating layer; the app themes have a tone of its own for it.
+Color _cardColor(NyanTheme nyan) =>
+    nyan.paper ? nyan.surface : nyan.surfaceRaised;
+
 _StatusVisual _statusVisual(NyanResponseStatus status, NyanTheme nyan) {
+  final card = _cardColor(nyan);
   switch (status) {
     case NyanResponseStatus.success:
       return _StatusVisual(
         icon: NyanIcons.checkCircle,
         spin: false,
         foreground: nyan.successColor,
-        tile: Color.lerp(nyan.surface, nyan.successColor, 0.13)!,
+        tile: Color.lerp(card, nyan.successColor, 0.13)!,
       );
     case NyanResponseStatus.error:
       return _StatusVisual(
         icon: NyanIcons.error,
         spin: false,
         foreground: nyan.errorPrimaryTextColor,
-        tile: nyan.errorBackgroundColor,
+        // The dark error fill is brown, which the dark theme has none of.
+        tile: nyan.brightness == Brightness.dark
+            ? nyan.overlayField
+            : nyan.errorBackgroundColor,
       );
     case NyanResponseStatus.skipped:
       return _StatusVisual(
         icon: NyanIcons.skipNext,
         spin: false,
         foreground: nyan.textMuted,
-        tile: nyan.surfaceMuted,
+        tile: nyan.overlayField,
       );
     case NyanResponseStatus.info:
       return _StatusVisual(
         icon: NyanIcons.info,
         spin: false,
         foreground: nyan.infoColor,
-        tile: Color.lerp(nyan.surface, nyan.infoColor, 0.13)!,
+        tile: nyan.overlayField,
       );
     case NyanResponseStatus.loading:
       return _StatusVisual(
         icon: NyanIcons.circleNotch,
         spin: true,
         foreground: nyan.primary,
-        tile: Color.lerp(nyan.surface, nyan.primary, 0.12)!,
+        tile: Color.lerp(card, nyan.primary, 0.12)!,
       );
   }
 }
@@ -263,9 +271,7 @@ class NyanResponse extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: nyan.paper
-                                ? NyanTypography.small
-                                : NyanTypography.responseDescription,
+                            fontSize: NyanTypography.small,
                             fontWeight: FontWeight.w400,
                             height: 1.35,
                             color: nyan.textSecondary,
@@ -436,7 +442,7 @@ class _ActionButton extends StatelessWidget {
 }
 
 BoxDecoration _cardDecoration(NyanTheme nyan) => BoxDecoration(
-      color: nyan.surface,
+      color: _cardColor(nyan),
       borderRadius: BorderRadius.circular(
           nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
       border: Border.all(
@@ -763,7 +769,7 @@ class _CardContent extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.responseDescription,
+                    fontSize: NyanTypography.small,
                     fontWeight: FontWeight.w400,
                     height: 1.35,
                     color: nyan.textSecondary,

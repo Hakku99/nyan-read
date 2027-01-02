@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/nyan_radius.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
+import '../../../core/ui/components/nyan_action_sheet_row.dart';
 import '../../../core/ui/components/nyan_one_paper_sheet.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
@@ -80,78 +80,16 @@ class ImportBookSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: NyanSpacing.space12),
-            Material(
-              color: nyan.overlayField,
-              borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final (icon, title, subtitle, onTap) in ways)
-                    _WayRow(
-                      icon: icon,
-                      title: title,
-                      subtitle: subtitle,
-                      onTap: onTap!,
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WayRow extends StatelessWidget {
-  const _WayRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final nyan = context.nyanTheme;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(NyanSpacing.space12),
-        child: Row(
-          spacing: NyanSpacing.space12,
-          children: [
-            Icon(icon, size: 22, color: nyan.textPrimary),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.row,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                      color: nyan.textPrimary,
-                    ),
+            NyanActionSheetRows(
+              children: [
+                for (final (icon, title, subtitle, onTap) in ways)
+                  NyanActionSheetRow(
+                    icon: icon,
+                    title: title,
+                    subtitle: subtitle,
+                    onTap: onTap!,
                   ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.small,
-                      height: 1.4,
-                      color: nyan.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
           ],
         ),

@@ -158,7 +158,7 @@ class PrivacyLockService {
 
   Future<ForgotPinOutcome> _eraseShelf(BuildContext context) async {
     final loc = AppLocalizations.of(context)!;
-    if (!await showEraseShelfConfirmSheet(context)) {
+    if (!await confirmEraseShelf(context)) {
       return ForgotPinOutcome.cancelled;
     }
     if (!context.mounted) return ForgotPinOutcome.cancelled;

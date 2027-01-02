@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 
-import '../../core/theme/nyan_radius.dart';
 import '../../core/theme/nyan_spacing.dart';
 import '../../core/theme/nyan_typography.dart';
 import '../../core/ui/components/components.dart';
 import '../../core/ui/nyan_icons.dart';
 import '../../core/ui/nyan_sheet.dart';
 import '../../core/ui/nyan_theme_context.dart';
-
-/// Confirm-sheet button height: same 50pt as the delete-confirm buttons
-/// (`bundle3.jsx` `DeleteConfirmSheet`), the sheet this one is modelled on.
-const double _kConfirmButtonHeight = 50;
 
 /// What the user picked on the "Forgot PIN?" sheet.
 enum ForgotPinChoice { verifyDevice, eraseShelf }
@@ -42,58 +37,52 @@ Future<ForgotPinChoice?> showForgotPinSheet(
       final nyan = ctx.nyanTheme;
       return NyanOnePaperSheet(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            NyanSpacing.space16,
-            NyanSpacing.space16,
-            NyanSpacing.space16,
-            NyanSpacing.space16,
-          ),
+          padding: const EdgeInsets.fromLTRB(NyanSpacing.space20,
+              NyanSpacing.space12, NyanSpacing.space20, NyanSpacing.space20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
-                child: Text(
-                  loc.pinForgotSheetTitle,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.section,
-                    fontWeight: FontWeight.w600,
-                    color: nyan.textPrimary,
-                  ),
+              Text(
+                loc.pinForgotSheetTitle,
+                style: TextStyle(
+                  fontFamily: NyanTypography.uiFontFamily,
+                  fontSize: NyanTypography.heading,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  color: nyan.textPrimary,
                 ),
               ),
-              const SizedBox(height: NyanSpacing.space8),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
-                child: Text(
-                  loc.pinForgotSheetBody,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w400,
-                    height: 1.45,
-                    color: nyan.textSecondary,
-                  ),
+              const SizedBox(height: NyanSpacing.space4),
+              Text(
+                loc.pinForgotSheetBody,
+                style: TextStyle(
+                  fontFamily: NyanTypography.uiFontFamily,
+                  fontSize: NyanTypography.label,
+                  height: 1.5,
+                  color: nyan.textSecondary,
                 ),
               ),
               const SizedBox(height: NyanSpacing.space12),
-              if (deviceAuthAvailable)
-                NyanActionSheetRow(
-                  icon: NyanIcons.fingerprint,
-                  title: loc.pinForgotVerifyTitle,
-                  subtitle: loc.pinForgotVerifySubtitle,
-                  onTap: () =>
-                      Navigator.of(ctx).pop(ForgotPinChoice.verifyDevice),
-                ),
-              NyanActionSheetRow(
-                icon: NyanIcons.delete,
-                title: loc.pinForgotEraseTitle,
-                subtitle: loc.pinForgotEraseSubtitle,
-                onTap: () => Navigator.of(ctx).pop(ForgotPinChoice.eraseShelf),
+              NyanActionSheetRows(
+                children: [
+                  if (deviceAuthAvailable)
+                    NyanActionSheetRow(
+                      icon: NyanIcons.fingerprint,
+                      title: loc.pinForgotVerifyTitle,
+                      subtitle: loc.pinForgotVerifySubtitle,
+                      onTap: () =>
+                          Navigator.of(ctx).pop(ForgotPinChoice.verifyDevice),
+                    ),
+                  NyanActionSheetRow(
+                    icon: NyanIcons.delete,
+                    title: loc.pinForgotEraseTitle,
+                    subtitle: loc.pinForgotEraseSubtitle,
+                    danger: true,
+                    onTap: () =>
+                        Navigator.of(ctx).pop(ForgotPinChoice.eraseShelf),
+                  ),
+                ],
               ),
             ],
           ),
@@ -105,116 +94,15 @@ Future<ForgotPinChoice?> showForgotPinSheet(
 
 /// Destructive confirmation for the erase path. Returns true only on an
 /// explicit tap of the Erase button.
-Future<bool> showEraseShelfConfirmSheet(BuildContext context) async {
-  final result = await showNyanSheet<bool>(
-    context: context,
-    builder: (ctx) {
-      final loc = AppLocalizations.of(ctx)!;
-      final nyan = ctx.nyanTheme;
-      return NyanOnePaperSheet(
-        child: Padding(
-          padding: const EdgeInsets.all(NyanSpacing.space16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
-                child: Text(
-                  loc.pinEraseConfirmTitle,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.section,
-                    fontWeight: FontWeight.w600,
-                    color: nyan.textPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: NyanSpacing.space8),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: NyanSpacing.space8),
-                child: Text(
-                  loc.pinEraseConfirmBody,
-                  style: TextStyle(
-                    fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: NyanTypography.meta,
-                    fontWeight: FontWeight.w400,
-                    height: 1.5,
-                    color: nyan.textSecondary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: NyanSpacing.space16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: loc.cancel,
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(ctx).pop(false),
-                        child: Container(
-                          height: _kConfirmButtonHeight,
-                          decoration: BoxDecoration(
-                            borderRadius:
-                                BorderRadius.circular(NyanRadius.cardNested),
-                            border: Border.all(
-                              color: nyan.divider.withValues(alpha: 0.60),
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            loc.cancel,
-                            style: TextStyle(
-                              fontFamily: NyanTypography.uiFontFamily,
-                              fontSize: NyanTypography.body,
-                              fontWeight: FontWeight.w600,
-                              color: nyan.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: NyanSpacing.space8),
-                  Expanded(
-                    child: Semantics(
-                      button: true,
-                      label: loc.pinEraseConfirmAction,
-                      excludeSemantics: true,
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(ctx).pop(true),
-                        child: Container(
-                          height: _kConfirmButtonHeight,
-                          decoration: BoxDecoration(
-                            color: nyan.errorPrimaryTextColor,
-                            borderRadius:
-                                BorderRadius.circular(NyanRadius.cardNested),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            loc.pinEraseConfirmAction,
-                            style: TextStyle(
-                              fontFamily: NyanTypography.uiFontFamily,
-                              fontSize: NyanTypography.body,
-                              fontWeight: FontWeight.w600,
-                              color: nyan.surface,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    },
+Future<bool> confirmEraseShelf(BuildContext context) async {
+  final loc = AppLocalizations.of(context)!;
+  final erase = await showNyanConfirmDialog(
+    context,
+    title: loc.pinEraseConfirmTitle,
+    description: loc.pinEraseConfirmBody,
+    confirmLabel: loc.pinEraseConfirmAction,
+    cancelLabel: loc.cancel,
+    tone: NyanConfirmTone.danger,
   );
-  return result ?? false;
+  return erase ?? false;
 }

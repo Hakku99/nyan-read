@@ -20,6 +20,7 @@ import 'package:nyan_read/core/services/bookshelf_preferences_service.dart';
 import 'package:nyan_read/core/services/database_service.dart';
 import 'package:nyan_read/core/services/pin_service.dart';
 import 'package:nyan_read/core/theme/theme_presets.dart';
+import 'package:nyan_read/core/ui/components/nyan_primary_button.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:nyan_read/modules/bookshelf/bookshelf_view_model.dart';
@@ -172,6 +173,32 @@ void main() {
     await drainToasts(tester);
   });
 
+  testWidgets('erasing: Cancel stands out, Erase is only a word in red',
+      (tester) async {
+    await start(tester, service.runForgotPinFlow);
+    await tester.tap(find.text('Erase private shelf'));
+    await tester.pumpAndSettle();
+
+    NyanPrimaryButton button(String label) =>
+        tester.widget(find.widgetWithText(NyanPrimaryButton, label));
+    expect(button('Cancel').variant, NyanPrimaryButtonVariant.primary);
+    expect(button('Erase').variant, NyanPrimaryButtonVariant.ghost);
+    expect(button('Erase').labelColor, preset.errorPrimaryTextColor);
+  });
+
+  testWidgets('tapping beside the erase question changes nothing',
+      (tester) async {
+    final outcome = await start(tester, service.runForgotPinFlow);
+    await tester.tap(find.text('Erase private shelf'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(outcome(), ForgotPinOutcome.cancelled);
+    expect(db.privateCount, 1);
+    expect(await pin.verifyPin('1234'), isTrue);
+  });
+
   testWidgets('declining the erase confirmation changes nothing',
       (tester) async {
     final outcome = await start(tester, service.runForgotPinFlow);
@@ -242,6 +269,37 @@ void main() {
     await start(tester, service.showPinSetupGuarded);
 
     expect(find.text('Set a PIN'), findsOneWidget);
+  });
+
+  testWidgets('keys stay under the finger when an error comes and goes',
+      (tester) async {
+    phoneSizedView(tester);
+    await tester.pumpWidget(app(PinOverlayPage(
+      mode: PinOverlayMode.verify,
+      pinService: pin,
+      onForgotPin: (_) async => ForgotPinOutcome.cancelled,
+    )));
+    await tester.pumpAndSettle();
+    final key = tester.getCenter(find.text('5'));
+    final forgot = tester.getCenter(find.text('Forgot PIN?'));
+    void expectStill() {
+      expect(tester.getCenter(find.text('5')), key);
+      expect(tester.getCenter(find.text('Forgot PIN?')), forgot);
+    }
+
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('0'));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('Incorrect PIN', findRichText: true),
+        findsOneWidget);
+    expectStill();
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('Incorrect PIN', findRichText: true),
+        findsNothing);
+    expectStill();
   });
 
   group('PinOverlayPage forgot button', () {

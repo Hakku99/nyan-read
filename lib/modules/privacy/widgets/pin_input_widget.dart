@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:nyan_read/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:nyan_read/l10n/app_localizations.dart';
+import 'package:nyan_read/core/theme/nyan_shadows.dart';
+import 'package:nyan_read/core/theme/nyan_spacing.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
+import 'package:nyan_read/core/ui/nyan_theme_context.dart';
 
-// Internal layout constants sourced from bundle4.jsx NumPad — not exposed as
-// NyanSpacing tokens since these are PIN keypad-exclusive values.
 const double _kKeySize = 74;
 const double _kKeyColGap = 20; // gap between keys in a row
 const double _kKeyRowGap = 15; // gap between rows
@@ -15,34 +16,8 @@ const double _kDotSize = 13;
 const double _kDotGap = 17; // gap between dots in the row
 
 /// Minimalist 4-digit PIN input — dot row + numeric keypad.
-///
-/// The host [PinOverlayPage] resolves all colours from the active theme (or the
-/// bespoke ink palette for dark mode) and passes them in. This widget is
-/// colour-agnostic; every tint is a parameter.
-/// Source: `screens/bundle4.jsx` `PinDots` + `NumPad`.
 class PinInputWidget extends StatefulWidget {
   final Function(String pin) onPinComplete;
-
-  /// Colour for a filled dot (primary in light; bespoke ink in dark).
-  final Color dotFill;
-
-  /// Colour for the unfilled dot ring border — `nyan.textPrimary @ 26%`.
-  final Color dotRing;
-
-  /// Colour for dots + message when there is a PIN mismatch.
-  final Color dotError;
-
-  /// Number-key background (`nyan.surface` in light; tinted in dark).
-  final Color keyBackground;
-
-  /// Elevation shadow for number keys (empty in dark — tint provides contrast).
-  final List<BoxShadow> keyShadow;
-
-  /// Digit text colour — `nyan.textPrimary`.
-  final Color keyText;
-
-  /// Ghost-key (delete / biometric) icon colour — `nyan.textMuted`.
-  final Color ghostColor;
 
   final bool isError;
 
@@ -60,13 +35,6 @@ class PinInputWidget extends StatefulWidget {
   const PinInputWidget({
     super.key,
     required this.onPinComplete,
-    required this.dotFill,
-    required this.dotRing,
-    required this.dotError,
-    required this.keyBackground,
-    required this.keyShadow,
-    required this.keyText,
-    required this.ghostColor,
     this.isError = false,
     this.pinEnabled = true,
     this.showBiometric = false,
@@ -150,67 +118,30 @@ class _PinInputWidgetState extends State<PinInputWidget>
           },
           child: _buildPinDots(),
         ),
-        const SizedBox(height: 42),
+        const SizedBox(height: NyanSpacing.space32),
         _buildKeypad(),
       ],
     );
   }
 
   Widget _buildPinDots() {
+    final nyan = context.nyanTheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      spacing: _kDotGap,
       children: List.generate(4, (i) {
         final isFilled = i < _pin.length;
-        final dotColor = widget.isError ? widget.dotError : widget.dotFill;
-        // Spec: each container is 13×13 with gap:17. The halo uses inset:-6
-        // (overflows 6px on every side). Clip.none lets the halo bleed without
-        // widening the item, keeping gap math identical to the CSS flex layout.
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _kDotGap / 2),
-          child: SizedBox(
-            width: _kDotSize,
-            height: _kDotSize,
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                // Soft halo — positioned -6px outside the 13×13 container.
-                Positioned(
-                  top: -6,
-                  left: -6,
-                  child: AnimatedOpacity(
-                    opacity: isFilled ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 220),
-                    child: AnimatedScale(
-                      scale: isFilled ? 1.0 : 0.4,
-                      duration: const Duration(milliseconds: 220),
-                      child: Container(
-                        width: _kDotSize + 12, // 13 + 6*2
-                        height: _kDotSize + 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: dotColor.withValues(alpha: 0.16),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // The dot itself
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  width: _kDotSize,
-                  height: _kDotSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isFilled ? dotColor : Colors.transparent,
-                    border: Border.all(
-                      color: isFilled ? dotColor : widget.dotRing,
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: _kDotSize,
+          height: _kDotSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: !isFilled
+                ? nyan.switchOff
+                : widget.isError
+                    ? nyan.errorPrimaryTextColor
+                    : nyan.primary,
           ),
         );
       }),
@@ -245,6 +176,11 @@ class _PinInputWidgetState extends State<PinInputWidget>
   }
 
   Widget _buildKey(int? key) {
+    final nyan = context.nyanTheme;
+    // Locked keys look it.
+    final ink = widget.pinEnabled
+        ? nyan.textPrimary
+        : nyan.textSecondary.withValues(alpha: 0.45);
     if (key == null) {
       // Empty cell or biometric
       return SizedBox(
@@ -253,9 +189,8 @@ class _PinInputWidgetState extends State<PinInputWidget>
         child: widget.showBiometric
             ? _ghostButton(
                 icon: NyanIcons.fingerprint,
-                size: NyanTypography.pinKeyGlyph,
-                // Biometric uses primary colour per spec — dotFill is primary.
-                color: widget.dotFill,
+                size: 24,
+                color: nyan.primary,
                 onTap: widget.onBiometricTap ?? () {},
                 semanticLabel: AppLocalizations.of(context)!.pinUnlockBiometrics,
               )
@@ -266,8 +201,8 @@ class _PinInputWidgetState extends State<PinInputWidget>
     if (key == -1) {
       return _ghostButton(
         icon: NyanIcons.backspace,
-        size: NyanTypography.pinKeyGlyph,
-        color: widget.ghostColor,
+        size: 24,
+        color: ink,
         onTap: widget.pinEnabled ? _onDeletePressed : null,
         semanticLabel: AppLocalizations.of(context)!.delete,
         width: _kKeySize,
@@ -275,15 +210,14 @@ class _PinInputWidgetState extends State<PinInputWidget>
       );
     }
 
-    // Number key — surface card with subtle shadow
     return SizedBox(
       width: _kKeySize,
       height: _kKeySize,
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: widget.keyBackground,
-          boxShadow: widget.keyShadow,
+          color: nyan.surface,
+          boxShadow: NyanShadows.onPage(nyan),
         ),
         child: Material(
           color: Colors.transparent,
@@ -292,16 +226,16 @@ class _PinInputWidgetState extends State<PinInputWidget>
           child: InkWell(
             onTap: widget.pinEnabled ? () => _onNumberPressed(key) : null,
             customBorder: const CircleBorder(),
-            splashColor: widget.keyText.withValues(alpha: 0.08),
-            highlightColor: widget.keyText.withValues(alpha: 0.04),
+            splashColor: ink.withValues(alpha: 0.08),
+            highlightColor: ink.withValues(alpha: 0.04),
             child: Center(
               child: Text(
                 key.toString(),
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.pinKeyDigit,
+                  fontSize: NyanTypography.title,
                   fontWeight: FontWeight.w500,
-                  color: widget.pinEnabled ? widget.keyText : widget.ghostColor,
+                  color: ink,
                   height: 1,
                 ),
               ),

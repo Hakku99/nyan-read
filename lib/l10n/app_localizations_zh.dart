@@ -617,9 +617,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlock => '解锁';
 
   @override
-  String get pinEyebrow => '私密书架';
-
-  @override
   String get pinEnter => '输入 PIN 码';
 
   @override
@@ -2194,9 +2191,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get unlock => '解鎖';
-
-  @override
-  String get pinEyebrow => '私密書架';
 
   @override
   String get pinEnter => '輸入 PIN 碼';

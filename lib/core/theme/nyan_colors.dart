@@ -13,7 +13,6 @@ class NyanColors {
   // Darkened from #706A5A to ensure ≥5:1 WCAG AA margin on creamBackground/creamSurface.
   static const Color creamTextMuted = Color(0xFF6B6559);
   static const Color creamDivider = Color(0xFFE5DED2);
-  static const Color creamSuccess = Color(0xFF4F6B1E);
 
   // ── Sumi Dark — v6 MONO ladder (design-system handoff 2026-06) ───────────
   // Ground-up redesign OFF the matcha/olive family: surfaces are a TRUE-NEUTRAL
@@ -48,15 +47,12 @@ class NyanColors {
   static const Color inkNightDivider = Color(0xFF333333);
   // Explicit card edge / raised hairline ring — crisp against the void.
   static const Color inkNightBorder = Color(0xFF474747);
-  // Semantic success stays green (not a brand accent).
-  static const Color inkNightSuccess = Color(0xFF8FBF8F);
 
   static const Color highlightYellow = Color(0xFFF2E58A);
   static const Color highlightGreen = Color(0xFFA8D18D);
   static const Color highlightBlue = Color(0xFF9EC5E8);
   static const Color highlightPink = Color(0xFFE8A0BF);
   static const Color highlightOrange = Color(0xFFF2BE7E);
-  static const Color readerInfoBlue = Color(0xFF7FABAC);
 
   // Warm-clay error palette (design-system handoff 2026-06): a desaturated
   // terracotta that shares the warm-paper chroma, so errors read as calm and
@@ -178,20 +174,6 @@ class NyanColors {
 
   /// NyanConfirmDialog badge 薄荷描边（~42% alpha）。
   static const Color confirmBadgeBorder = Color(0x6BDCE4D3);
-
-  // ===========================================================================
-  // Privacy PIN overlay — dark takeover ink (U16 handoff)
-  // The full-screen PIN overlay's DARK variant uses bespoke ink literals that
-  // sit OUTSIDE both NyanTheme presets, matching the U16 mock exactly (the mock
-  // hardcodes #1D211E / #E8E1D5 rather than the standard sumi tokens
-  // #181B16 / #ECE6DB). Referenced directly only by the PIN overlay widgets.
-  // Source: screens/bundle4.jsx `PinOverlay` (dark branch).
-  // ===========================================================================
-  /// Dark takeover page-void background (mock `bg`, dark branch).
-  static const Color pinOverlayInkBackground = Color(0xFF1D211E);
-
-  /// Dark takeover foreground ink — title, dots, keypad glyphs (mock `fg`).
-  static const Color pinOverlayInk = Color(0xFFE8E1D5);
 
   static const Color white = Colors.white;
   static const Color transparent = Colors.transparent;
