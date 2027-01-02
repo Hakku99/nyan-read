@@ -20,6 +20,8 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/',
+      // On the bottom page the router leaves the app without asking a PopScope.
+      onExit: HomeScreen.mayLeave,
       builder: (context, state) => const HomeScreen(),
     ),
     GoRoute(

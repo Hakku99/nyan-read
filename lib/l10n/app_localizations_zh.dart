@@ -15,10 +15,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearance => '外观';
 
   @override
-  String get themePreset => '预设主题';
+  String get themePreset => '主题';
 
   @override
-  String get themePresetSubtitle => '阅读时的 Nyan Read 外观';
+  String get themePresetSubtitle => '书架、设置等页面的颜色；阅读页可另选';
 
   @override
   String get readingSettings => '阅读设置';
@@ -230,12 +230,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookDetails => '书籍详情';
 
   @override
-  String get bookDetailsOverviewSection => '概览';
-
-  @override
-  String get bookDetailsSourceSection => '来源';
-
-  @override
   String get originalPath => '原始路径';
 
   @override
@@ -254,19 +248,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get format => '格式';
 
   @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
-
-  @override
   String get privacy => '隐私';
 
   @override
-  String get privateShelf => '隐私书架';
+  String get privateShelf => '私密书架';
 
   @override
   String get publicShelf => '公开书架';
@@ -288,9 +273,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get bookDetailsSourceSummaryImported => '导入的文件';
-
-  @override
-  String get bookDetailsFullTitle => '完整书名';
 
   @override
   String get fileLocation => '文件位置';
@@ -357,9 +339,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get couldNotLaunchEmail => '无法启动邮件客户端';
 
   @override
-  String failedToOpenEmail(String error) {
-    return '打开邮件失败: $error';
-  }
+  String get failedToOpenEmail => '无法打开邮件应用';
 
   @override
   String get addNote => '添加笔记';
@@ -371,7 +351,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addNoteHint => '写点什么…';
 
   @override
-  String get deleteNote => '删除笔记';
+  String get deleteHighlight => '删除高亮';
+
+  @override
+  String get deleteHighlightTitle => '删除这条高亮？';
+
+  @override
+  String get deleteHighlightBody => '写在上面的笔记也会一起删除，无法恢复。';
 
   @override
   String get delete => '删除';
@@ -476,10 +462,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sortAddedDescSub => '最新添加的在前';
 
   @override
-  String get lockPrivacyShelf => '锁定隐私书架';
+  String get lockPrivacyShelf => '锁定私密书架';
 
   @override
-  String get unlockPrivacyShelf => '解锁隐私书架';
+  String get unlockPrivacyShelf => '解锁私密书架';
 
   @override
   String deleteBooksTitle(int count) {
@@ -511,7 +497,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get alsoDeleteFilesFromDevice => '同时删除设备上的文件';
 
   @override
-  String get alsoDeleteFilesFromDeviceDesc => '原始 EPUB/PDF 文件将被永久删除，而不只是移出书架。';
+  String get alsoDeleteFilesFromDeviceDesc => '原始文件将被永久删除，而不只是移出书架。';
 
   @override
   String get deleteButton => '删除';
@@ -536,13 +522,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importFiles => '导入文件';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择 $count 本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => '正在读';
+
+  @override
+  String importBooksTo(String shelf) {
+    return '添加到$shelf。支持 TXT、EPUB、PDF。';
+  }
+
+  @override
   String get importBooksTitle => '导入书籍';
-
-  @override
-  String get importBooksSubtitle => '继续向书架添加书籍。';
-
-  @override
-  String get importBooksEmptySubtitle => '导入第一本书，开始阅读。';
 
   @override
   String get importFilesSubtitle => '浏览并打开 .txt、.epub 或 .pdf 文件';
@@ -567,12 +565,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shelfFilterNoMatches => '该筛选下暂无书籍';
-
-  @override
-  String get supportedFormats => '支持的格式';
-
-  @override
-  String get supportedFormatsSubtitle => '纯文本、电子书和文档文件。';
 
   @override
   String get supportedFormatsDescription =>
@@ -601,7 +593,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emptyShelfMessage => '这里空空如也，导入一本书吧？';
 
   @override
-  String get privacyShelfLocked => '隐私书架已锁定';
+  String get privacyShelfLocked => '私密书架已锁定';
 
   @override
   String get setPrivacyPassword => '设置隐私密码';
@@ -616,7 +608,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passwordsDoNotMatch => '密码不匹配';
 
   @override
-  String get unlockPrivacyShelfTitle => '解锁隐私书架';
+  String get unlockPrivacyShelfTitle => '解锁私密书架';
 
   @override
   String get invalidPassword => '密码错误';
@@ -625,7 +617,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unlock => '解锁';
 
   @override
-  String get pinEyebrow => '隐私书架';
+  String get pinEyebrow => '私密书架';
 
   @override
   String get pinEnter => '输入 PIN 码';
@@ -637,10 +629,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinConfirm => '确认 PIN 码';
 
   @override
-  String get pinSubtitleVerify => '输入 PIN 码以打开隐私书架。';
+  String get pinSubtitleVerify => '输入 PIN 码以打开私密书架。';
 
   @override
-  String get pinSubtitleSetup => '设置一个 4 位数字 PIN 码，保护您的隐私书架。';
+  String get pinSubtitleSetup => '设置一个 4 位数字 PIN 码，保护您的私密书架。';
 
   @override
   String get pinSubtitleConfirm => '再次输入 PIN 码以确认。';
@@ -666,10 +658,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinStoredDeviceOnly => '仅存储在此设备上';
 
   @override
-  String get pinBiometricReason => '验证您的身份以打开隐私书架。';
+  String get pinBiometricReason => '验证您的身份以打开私密书架。';
 
   @override
-  String get pinForgotDeviceReason => '验证您的身份以重设隐私书架 PIN。';
+  String get pinForgotDeviceReason => '验证您的身份以重设私密书架 PIN。';
 
   @override
   String get pinDeviceAuthUnavailable => '设备验证暂时不可用。';
@@ -678,7 +670,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinForgotSheetTitle => '忘记 PIN？';
 
   @override
-  String get pinForgotSheetBody => '选择找回隐私书架的方式。';
+  String get pinForgotSheetBody => '选择找回私密书架的方式。';
 
   @override
   String get pinForgotVerifyTitle => '使用设备锁验证';
@@ -687,28 +679,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pinForgotVerifySubtitle => '通过指纹、面容或手机锁屏验证后设置新 PIN，私密书籍会完整保留。';
 
   @override
-  String get pinForgotEraseTitle => '清空隐私书架';
+  String get pinForgotEraseTitle => '清空私密书架';
 
   @override
   String get pinForgotEraseSubtitle => '删除所有私密书籍，并重新设置 PIN。';
 
   @override
-  String get pinEraseConfirmTitle => '清空隐私书架？';
+  String get pinEraseConfirmTitle => '清空私密书架？';
 
   @override
-  String get pinEraseConfirmBody => '所有私密书籍及其阅读进度、书签和高亮都会被删除，且无法恢复。公共书架不受影响。';
+  String get pinEraseConfirmBody => '所有私密书籍及其阅读进度、书签和高亮都会被删除，且无法恢复。公开书架不受影响。';
 
   @override
   String get pinEraseConfirmAction => '清空';
 
   @override
-  String get pinEraseDone => '隐私书架已清空';
+  String get pinEraseDone => '私密书架已清空';
 
   @override
   String get pinEraseDoneDesc => '下次打开时可以设置新的 PIN。';
 
   @override
-  String get pinEraseFailed => '无法清空隐私书架，PIN 保持不变。';
+  String get pinEraseFailed => '无法清空私密书架，PIN 保持不变。';
 
   @override
   String get fontSize => '字体大小';
@@ -717,7 +709,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lineHeight => '行高';
 
   @override
-  String get themeCream => '奶油';
+  String get themeCream => '米白';
 
   @override
   String get themeSepia => '棕褐';
@@ -755,9 +747,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSoftwareDimModeActive => '已进入屏幕调暗模式';
 
   @override
-  String get readerBrightnessHint => '调整阅读光线';
-
-  @override
   String get readerWarmth => '暖色温';
 
   @override
@@ -779,12 +768,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerTypographyFineTuneSubtitle => '字体大小与行高';
 
   @override
-  String get readerFontSizeHint => '调大或调小';
-
-  @override
-  String get readerLineHeightHint => '调整阅读节奏';
-
-  @override
   String get readerBrightnessDim => '暗';
 
   @override
@@ -794,7 +777,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerBrightnessBright => '亮';
 
   @override
-  String get readerWarmthLow => '低';
+  String get readerWarmthLow => '关';
 
   @override
   String get readerWarmthMedium => '中';
@@ -933,17 +916,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '已存 $count 个';
+    return '$count 个书签';
   }
 
   @override
   String get noBookmarksYet => '暂无书签';
 
   @override
-  String get bookmarkContextTitle => '阅读痕迹';
-
-  @override
-  String get bookmarkContextDescription => '点开片段返回原文，左滑即可删除。';
+  String get bookmarkContextDescription => '点开回到原文，左滑删除。';
 
   @override
   String get bookmarkEmptyDescription => '想重温的段落，会留在这里。';
@@ -952,22 +932,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarkEmptyHint => '阅读时轻点书签即可保存';
 
   @override
-  String get bookmarkNoteTag => '有笔记';
-
-  @override
   String bookmarkName(int index) {
     return '书签 #$index';
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return '删除书签失败：$error';
-  }
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return '笔记与高亮 ($count)';
-  }
+  String get failedToDeleteBookmark => '删除书签失败，请重试';
 
   @override
   String get noHighlightsYet => '暂无高亮';
@@ -987,17 +957,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get failedToLoadHint => '读取本地数据失败，请重试。';
 
   @override
-  String failedToSaveNote(String error) {
-    return '保存笔记失败：$error';
-  }
+  String get failedToSaveNote => '保存笔记失败，请重试';
 
   @override
   String get longPressToCreateHighlight => '长按文本创建高亮';
-
-  @override
-  String highlightName(int index) {
-    return '高亮 #$index';
-  }
 
   @override
   String paragraphIndex(int index) {
@@ -1005,13 +968,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get themeCreamLight => '奶油白';
+  String get themeCreamLight => '米白';
 
   @override
   String get themeCreamLightHint => '温暖纸感，默认';
 
   @override
-  String get themeSumiDark => '墨色黑';
+  String get themeSumiDark => '墨色';
 
   @override
   String get themeSumiDarkHint => '深夜护眼';
@@ -1033,12 +996,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pageTurnUpDownHint => '垂直翻页';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => '中文 · 简体中文';
 
   @override
   String get timeToday => '今天';
@@ -1138,9 +1095,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importNothingRestored => '没有可恢复的内容：没有匹配的书，或本地进度更新。';
 
   @override
-  String importFailed(String error) {
-    return '导入失败：$error';
-  }
+  String get importFailed => '导入失败，请检查文件后重试';
 
   @override
   String importNothingSucceeded(int count) {
@@ -1182,9 +1137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportSaved => '导出已保存到设备';
 
   @override
-  String exportFailed(String error) {
-    return '导出失败：$error';
-  }
+  String get exportFailed => '导出失败，请重试';
 
   @override
   String get searchHint => '搜索书名或作者';
@@ -1223,19 +1176,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return '删除书籍失败：$error';
-  }
+  String get errorDeletingBooks => '删除失败，请重试';
 
   @override
-  String undoFailed(String error) {
-    return '撤销失败：$error';
-  }
+  String get undoFailed => '撤销失败，请重试';
 
   @override
-  String errorMovingBooks(String error) {
-    return '移动书籍失败：$error';
-  }
+  String get errorMovingBooks => '移动失败，请重试';
 
   @override
   String get timeEarlier => '更早';
@@ -1246,27 +1193,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notesContextTitle => '片段与批注';
+  String get notesContextDescription => '点开回到原文，左滑删除。';
 
   @override
-  String get notesContextDescription => '点开可回到原文，长按可编辑，左滑可删除。';
+  String get notesContextDescriptionEdit => '点开可编辑，左滑删除。';
 
   @override
-  String get notesEmptyTitle => '还没有留下片段';
+  String get notesEmptyTitle => '还没有高亮';
 
   @override
-  String get notesEmptyDescription => '想回看的句子与批注，会收在这里。';
+  String get notesEmptyDescription => '想回看的句子和笔记，会收在这里。';
 
   @override
   String get notesEmptyHint => '阅读时长按文字即可创建高亮';
 
   @override
-  String get noteTagLabel => '批注';
+  String get noteTagLabel => '笔记';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return '删除高亮失败：$error';
-  }
+  String get failedToDeleteHighlight => '删除高亮失败，请重试';
 
   @override
   String get keepScreenOn => '屏幕常亮';
@@ -1395,9 +1340,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get readerSearchFailed => '搜索失败，请重试。';
 
   @override
-  String get languageTraditionalHint => '中文 · 繁体中文';
-
-  @override
   String get pinUnlockBiometrics => '使用生物识别解锁';
 
   @override
@@ -1497,6 +1439,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfPasswordEnter => '输入密码';
 
   @override
+  String get pdfPasswordOpen => '打开';
+
+  @override
   String get pdfPasswordWrong => '密码不正确，无法打开此 PDF。';
 
   @override
@@ -1565,6 +1510,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bookmarkRemoved => '已移除书签';
 
   @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 条高亮',
+      one: '已删除高亮',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 个书签',
+      one: '已删除书签',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bookmarkFailed => '书签操作失败，请重试';
 
   @override
@@ -1593,6 +1560,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get highlightOrange => '橙色高亮';
+
+  @override
+  String get discardChangesTitle => '放弃修改？';
+
+  @override
+  String get discardChangesBody => '这里的修改还没有保存。';
+
+  @override
+  String get discardChanges => '放弃';
+
+  @override
+  String get keepEditing => '继续编辑';
+
+  @override
+  String get restReminderTitle => '让眼睛休息一下';
+
+  @override
+  String get restReminderBody => '先把目光移开书页，看看远处。';
+
+  @override
+  String get restReminderRemaining => '剩余时间';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1609,7 +1597,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get themePreset => '主題';
 
   @override
-  String get themePresetSubtitle => '閱讀時的 Nyan Read 外觀';
+  String get themePresetSubtitle => '書架、設定等頁面的顏色；閱讀頁可另選';
 
   @override
   String get readingSettings => '閱讀設定';
@@ -1821,12 +1809,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookDetails => '書籍詳情';
 
   @override
-  String get bookDetailsOverviewSection => '概覽';
-
-  @override
-  String get bookDetailsSourceSection => '來源';
-
-  @override
   String get originalPath => '原始路徑';
 
   @override
@@ -1845,19 +1827,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get format => '格式';
 
   @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
-
-  @override
   String get privacy => '隱私';
 
   @override
-  String get privateShelf => '隱私書架';
+  String get privateShelf => '私密書架';
 
   @override
   String get publicShelf => '公開書架';
@@ -1879,9 +1852,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get bookDetailsSourceSummaryImported => '匯入的檔案';
-
-  @override
-  String get bookDetailsFullTitle => '完整書名';
 
   @override
   String get fileLocation => '檔案位置';
@@ -1948,9 +1918,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get couldNotLaunchEmail => '無法啟動郵件應用程式';
 
   @override
-  String failedToOpenEmail(String error) {
-    return '開啟郵件失敗: $error';
-  }
+  String get failedToOpenEmail => '無法開啟郵件應用程式';
 
   @override
   String get addNote => '新增筆記';
@@ -1962,7 +1930,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get addNoteHint => '寫點什麼…';
 
   @override
-  String get deleteNote => '刪除筆記';
+  String get deleteHighlight => '刪除高亮';
+
+  @override
+  String get deleteHighlightTitle => '刪除這條高亮？';
+
+  @override
+  String get deleteHighlightBody => '寫在上面的筆記也會一起刪除，無法復原。';
 
   @override
   String get delete => '刪除';
@@ -2067,10 +2041,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get sortAddedDescSub => '最近加入的在前';
 
   @override
-  String get lockPrivacyShelf => '鎖定隱私書架';
+  String get lockPrivacyShelf => '鎖定私密書架';
 
   @override
-  String get unlockPrivacyShelf => '解鎖隱私書架';
+  String get unlockPrivacyShelf => '解鎖私密書架';
 
   @override
   String deleteBooksTitle(int count) {
@@ -2102,7 +2076,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get alsoDeleteFilesFromDevice => '同時刪除裝置上的檔案';
 
   @override
-  String get alsoDeleteFilesFromDeviceDesc => '原始 EPUB/PDF 檔案將被永久刪除，而不只是移出書架。';
+  String get alsoDeleteFilesFromDeviceDesc => '原始檔案將被永久刪除，而不只是移出書架。';
 
   @override
   String get deleteButton => '刪除';
@@ -2127,13 +2101,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importFiles => '匯入檔案';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已選擇 $count 本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => '正在讀';
+
+  @override
+  String importBooksTo(String shelf) {
+    return '加入$shelf。支援 TXT、EPUB、PDF。';
+  }
+
+  @override
   String get importBooksTitle => '匯入書籍';
-
-  @override
-  String get importBooksSubtitle => '繼續向書架新增書籍。';
-
-  @override
-  String get importBooksEmptySubtitle => '匯入第一本書，開始閱讀。';
 
   @override
   String get importFilesSubtitle => '瀏覽並開啟 .txt、.epub 或 .pdf 檔案';
@@ -2158,12 +2144,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get shelfFilterNoMatches => '該篩選下尚無書籍';
-
-  @override
-  String get supportedFormats => '支援的格式';
-
-  @override
-  String get supportedFormatsSubtitle => '純文字、電子書和文件檔案。';
 
   @override
   String get supportedFormatsDescription =>
@@ -2192,7 +2172,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get emptyShelfMessage => '這裡空空如也，匯入一本書吧？';
 
   @override
-  String get privacyShelfLocked => '隱私書架已鎖定';
+  String get privacyShelfLocked => '私密書架已鎖定';
 
   @override
   String get setPrivacyPassword => '設定隱私密碼';
@@ -2207,7 +2187,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get passwordsDoNotMatch => '兩次密碼不一致';
 
   @override
-  String get unlockPrivacyShelfTitle => '解鎖隱私書架';
+  String get unlockPrivacyShelfTitle => '解鎖私密書架';
 
   @override
   String get invalidPassword => '密碼錯誤';
@@ -2216,7 +2196,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get unlock => '解鎖';
 
   @override
-  String get pinEyebrow => '隱私書架';
+  String get pinEyebrow => '私密書架';
 
   @override
   String get pinEnter => '輸入 PIN 碼';
@@ -2228,10 +2208,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinConfirm => '確認 PIN 碼';
 
   @override
-  String get pinSubtitleVerify => '輸入 PIN 碼以開啟隱私書架。';
+  String get pinSubtitleVerify => '輸入 PIN 碼以開啟私密書架。';
 
   @override
-  String get pinSubtitleSetup => '設定一個 4 位數字 PIN 碼，保護您的隱私書架。';
+  String get pinSubtitleSetup => '設定一個 4 位數字 PIN 碼，保護您的私密書架。';
 
   @override
   String get pinSubtitleConfirm => '再次輸入 PIN 碼以確認。';
@@ -2257,10 +2237,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinStoredDeviceOnly => '僅儲存在此裝置上';
 
   @override
-  String get pinBiometricReason => '驗證您的身份以開啟隱私書架。';
+  String get pinBiometricReason => '驗證您的身份以開啟私密書架。';
 
   @override
-  String get pinForgotDeviceReason => '驗證您的身份以重設隱私書架 PIN。';
+  String get pinForgotDeviceReason => '驗證您的身份以重設私密書架 PIN。';
 
   @override
   String get pinDeviceAuthUnavailable => '裝置驗證暫時不可用。';
@@ -2269,7 +2249,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinForgotSheetTitle => '忘記 PIN？';
 
   @override
-  String get pinForgotSheetBody => '選擇找回隱私書架的方式。';
+  String get pinForgotSheetBody => '選擇找回私密書架的方式。';
 
   @override
   String get pinForgotVerifyTitle => '使用裝置鎖驗證';
@@ -2278,13 +2258,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinForgotVerifySubtitle => '透過指紋、臉部或手機螢幕鎖定驗證後設定新 PIN，私密書籍會完整保留。';
 
   @override
-  String get pinForgotEraseTitle => '清空隱私書架';
+  String get pinForgotEraseTitle => '清空私密書架';
 
   @override
   String get pinForgotEraseSubtitle => '刪除所有私密書籍，並重新設定 PIN。';
 
   @override
-  String get pinEraseConfirmTitle => '清空隱私書架？';
+  String get pinEraseConfirmTitle => '清空私密書架？';
 
   @override
   String get pinEraseConfirmBody => '所有私密書籍及其閱讀進度、書籤和劃線都會被刪除，且無法恢復。公開書架不受影響。';
@@ -2293,13 +2273,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pinEraseConfirmAction => '清空';
 
   @override
-  String get pinEraseDone => '隱私書架已清空';
+  String get pinEraseDone => '私密書架已清空';
 
   @override
   String get pinEraseDoneDesc => '下次開啟時可以設定新的 PIN。';
 
   @override
-  String get pinEraseFailed => '無法清空隱私書架，PIN 保持不變。';
+  String get pinEraseFailed => '無法清空私密書架，PIN 保持不變。';
 
   @override
   String get fontSize => '字型大小';
@@ -2308,7 +2288,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get lineHeight => '行高';
 
   @override
-  String get themeCream => '奶油';
+  String get themeCream => '米白';
 
   @override
   String get themeSepia => '棕褐';
@@ -2346,9 +2326,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerSoftwareDimModeActive => '已進入螢幕調暗模式';
 
   @override
-  String get readerBrightnessHint => '調整閱讀光線';
-
-  @override
   String get readerWarmth => '暖色溫';
 
   @override
@@ -2370,12 +2347,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerTypographyFineTuneSubtitle => '字型大小與行高';
 
   @override
-  String get readerFontSizeHint => '調大或調小';
-
-  @override
-  String get readerLineHeightHint => '調整閱讀節奏';
-
-  @override
   String get readerBrightnessDim => '暗';
 
   @override
@@ -2385,7 +2356,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerBrightnessBright => '亮';
 
   @override
-  String get readerWarmthLow => '低';
+  String get readerWarmthLow => '關';
 
   @override
   String get readerWarmthMedium => '中';
@@ -2524,17 +2495,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '已存 $count 個';
+    return '$count 個書籤';
   }
 
   @override
   String get noBookmarksYet => '尚無書籤';
 
   @override
-  String get bookmarkContextTitle => '閱讀痕跡';
-
-  @override
-  String get bookmarkContextDescription => '點開片段返回原文，左滑即可刪除。';
+  String get bookmarkContextDescription => '點開回到原文，左滑刪除。';
 
   @override
   String get bookmarkEmptyDescription => '想重溫的段落，會留在這裡。';
@@ -2543,22 +2511,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookmarkEmptyHint => '閱讀時輕點書籤即可儲存';
 
   @override
-  String get bookmarkNoteTag => '有筆記';
-
-  @override
   String bookmarkName(int index) {
     return '書籤 #$index';
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return '刪除書籤失敗：$error';
-  }
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return '筆記與劃線 ($count)';
-  }
+  String get failedToDeleteBookmark => '刪除書籤失敗，請重試';
 
   @override
   String get noHighlightsYet => '尚無劃線';
@@ -2578,17 +2536,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get failedToLoadHint => '讀取本機資料失敗，請重試。';
 
   @override
-  String failedToSaveNote(String error) {
-    return '儲存筆記失敗：$error';
-  }
+  String get failedToSaveNote => '儲存筆記失敗，請重試';
 
   @override
   String get longPressToCreateHighlight => '長按文字建立劃線';
-
-  @override
-  String highlightName(int index) {
-    return '劃線 #$index';
-  }
 
   @override
   String paragraphIndex(int index) {
@@ -2596,13 +2547,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get themeCreamLight => '奶油白';
+  String get themeCreamLight => '米白';
 
   @override
   String get themeCreamLightHint => '溫暖紙感，預設';
 
   @override
-  String get themeSumiDark => '墨色黑';
+  String get themeSumiDark => '墨色';
 
   @override
   String get themeSumiDarkHint => '深夜護眼';
@@ -2624,12 +2575,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pageTurnUpDownHint => '垂直翻頁';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => '中文 · 簡體中文';
 
   @override
   String get timeToday => '今天';
@@ -2729,9 +2674,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get importNothingRestored => '沒有可恢復的內容：沒有相符的書，或本機進度較新。';
 
   @override
-  String importFailed(String error) {
-    return '匯入失敗：$error';
-  }
+  String get importFailed => '匯入失敗，請檢查檔案後重試';
 
   @override
   String importNothingSucceeded(int count) {
@@ -2773,9 +2716,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get exportSaved => '匯出已儲存到裝置';
 
   @override
-  String exportFailed(String error) {
-    return '匯出失敗：$error';
-  }
+  String get exportFailed => '匯出失敗，請重試';
 
   @override
   String get searchHint => '搜尋書名或作者';
@@ -2814,19 +2755,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return '刪除書籍失敗：$error';
-  }
+  String get errorDeletingBooks => '刪除失敗，請重試';
 
   @override
-  String undoFailed(String error) {
-    return '復原失敗：$error';
-  }
+  String get undoFailed => '復原失敗，請重試';
 
   @override
-  String errorMovingBooks(String error) {
-    return '移動書籍失敗：$error';
-  }
+  String get errorMovingBooks => '移動失敗，請重試';
 
   @override
   String get timeEarlier => '更早';
@@ -2837,27 +2772,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get notesContextTitle => '片段與註記';
+  String get notesContextDescription => '點開回到原文，左滑刪除。';
 
   @override
-  String get notesContextDescription => '點開可回到原文，長按可編輯，左滑可刪除。';
+  String get notesContextDescriptionEdit => '點開可編輯，左滑刪除。';
 
   @override
-  String get notesEmptyTitle => '還沒有留下片段';
+  String get notesEmptyTitle => '還沒有劃線';
 
   @override
-  String get notesEmptyDescription => '想回看的句子與註記，會收在這裡。';
+  String get notesEmptyDescription => '想回看的句子和筆記，會收在這裡。';
 
   @override
   String get notesEmptyHint => '閱讀時長按文字即可建立劃線';
 
   @override
-  String get noteTagLabel => '註記';
+  String get noteTagLabel => '筆記';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return '刪除劃線失敗：$error';
-  }
+  String get failedToDeleteHighlight => '刪除劃線失敗，請重試';
 
   @override
   String get keepScreenOn => '螢幕保持開啟';
@@ -2986,9 +2919,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get readerSearchFailed => '搜尋失敗，請重試。';
 
   @override
-  String get languageTraditionalHint => '中文 · 繁體中文';
-
-  @override
   String get pinUnlockBiometrics => '使用生物識別解鎖';
 
   @override
@@ -3088,6 +3018,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get pdfPasswordEnter => '輸入密碼';
 
   @override
+  String get pdfPasswordOpen => '開啟';
+
+  @override
   String get pdfPasswordWrong => '密碼不正確，無法開啟此 PDF。';
 
   @override
@@ -3156,6 +3089,28 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get bookmarkRemoved => '已移除書籤';
 
   @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已刪除 $count 條劃線',
+      one: '已刪除劃線',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已刪除 $count 個書籤',
+      one: '已刪除書籤',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bookmarkFailed => '書籤操作失敗，請重試';
 
   @override
@@ -3184,4 +3139,25 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get highlightOrange => '橙色劃線';
+
+  @override
+  String get discardChangesTitle => '放棄修改？';
+
+  @override
+  String get discardChangesBody => '這裡的修改還沒有儲存。';
+
+  @override
+  String get discardChanges => '放棄';
+
+  @override
+  String get keepEditing => '繼續編輯';
+
+  @override
+  String get restReminderTitle => '讓眼睛休息一下';
+
+  @override
+  String get restReminderBody => '先把目光移開書頁，看看遠處。';
+
+  @override
+  String get restReminderRemaining => '剩餘時間';
 }

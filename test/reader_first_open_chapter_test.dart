@@ -11,6 +11,10 @@ import '../tool/reader_baseline/baseline_support.dart';
 /// A book nobody has opened yet.
 class _NewBookDb extends DatabaseService {
   @override
+  Future<void> updateBookPosition(
+      String bookId, String positionType, String positionPayload,
+      {double? progress}) async {}
+  @override
   Future<Map<String, dynamic>?> getBookPosition(String bookId) async => null;
   @override
   Future<List<Map<String, dynamic>>> getHighlights(String bookId) async =>
@@ -32,10 +36,12 @@ void main() {
             for (var i = 0; i < 20; i++) '正文第$i段，用来占满一页。' * 4,
           ],
         ]));
+    final saved = <String?>[];
     final controller = ReaderController(
       Book(id: 'b', title: 't', author: '', filePath: file!.path, format: 'txt'),
       readerPreferencesService: prefs,
       databaseService: _NewBookDb(),
+      onChapterSaved: saved.add,
     );
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -54,6 +60,11 @@ void main() {
     expect(controller.errorState, isNull);
     expect(controller.chapters, hasLength(3));
     expect(controller.currentChapterIndex, 0);
+
+    // The shelf gets the name with the position, not at some other time.
+    expect(saved, isEmpty);
+    await tester.runAsync(controller.progressManager.saveCurrentPosition);
+    expect(saved, ['第1章 测试']);
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
     await tester.pump(const Duration(seconds: 1));

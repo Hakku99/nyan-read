@@ -1,18 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:nyan_read/core/theme/nyan_radius.dart';
 import 'package:nyan_read/core/theme/nyan_shadows.dart';
+import 'package:nyan_read/core/theme/nyan_spacing.dart';
 import 'package:nyan_read/core/theme/nyan_typography.dart';
+import 'package:nyan_read/core/ui/components/nyan_floating.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
+import 'package:nyan_read/core/ui/nyan_theme_context.dart';
 import '../../../core/models/highlight.dart';
 import '../../../core/utils/snackbar_utils.dart';
 import '../../../core/utils/text_search_launcher.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/nyan_colors.dart';
-import '../../../core/theme/theme_presets.dart';
 
-/// Custom floating text-selection toolbar — icon+label actions, warm divider,
-/// 5 Nyan highlight-color dots.  Matches U5 design spec.
+/// Floating menu over selected text: the five pens, then copy and search.
 class TextSelectionMenu extends StatelessWidget {
   final String selectedText;
   final Offset position;
@@ -32,61 +35,101 @@ class TextSelectionMenu extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final nyan = Theme.of(context).extension<NyanTheme>()!;
+  Widget build(BuildContext context) => NyanFloating(builder: _buildMenu);
+
+  Widget _buildMenu(BuildContext context) {
+    final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
-    // Opt out of text scaling so icon size (18pt) and label size (10pt) stay
-    // at their spec pixel values regardless of the device's accessibility scale.
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+    final radius = BorderRadius.circular(NyanRadius.paperDialog);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: NyanShadows.lightCard(nyan),
+      ),
       child: Material(
-        color: Colors.transparent,
-        // Force the icon theme so the overlay's ambient icon style cannot
-        // override the matcha-green color we explicitly pass to each Icon.
-        child: IconTheme(
-          data: IconThemeData(color: nyan.primary, size: 18),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              // Floats over the reader canvas (Sumi #242424 > flat surface),
-              // so it rises to surfaceRaised to out-step the page behind it.
-              color: nyan.surfaceRaised,
-              borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-              border: Border.all(color: nyan.borderColor, width: 1),
-              boxShadow: NyanShadows.lightCard(nyan),
+        color: nyan.surface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: nyan.floatingEdge),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: NyanSpacing.space8, vertical: NyanSpacing.space4),
+          // One row, to cover as little of the text as it can; a narrow screen
+          // or large print takes a second one.
+          child: Wrap(
+            children: [
+              for (final code in HighlightColors.all)
+                HighlightSwatch(
+                  colorCode: code,
+                  onTap: () => onHighlight(code),
+                ),
+              _ActionButton(
+                icon: NyanIcons.copy,
+                label: loc.selectionCopy,
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: selectedText));
+                  onCopy();
+                },
+              ),
+              _ActionButton(
+                icon: NyanIcons.search,
+                label: loc.selectionSearch,
+                onTap: onSearch,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.nyanTheme.textPrimary;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: NyanSpacing.minTapTarget,
+              minHeight: NyanSpacing.minTapTarget,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Row(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: NyanSpacing.space4),
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
-                // gap: 4 between every flex child, matching spec's `gap: 4`.
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _ActionButton(
-                    icon: NyanIcons.copy,
-                    label: loc.selectionCopy,
-                    nyan: nyan,
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: selectedText));
-                      onCopy();
-                    },
-                  ),
-                  const SizedBox(width: 4),
-                  _ActionButton(
-                    icon: NyanIcons.search,
-                    label: loc.selectionSearch,
-                    nyan: nyan,
-                    onTap: onSearch,
-                  ),
-                  const SizedBox(width: 4),
-                  _Divider(nyan: nyan),
-                  const SizedBox(width: 4),
-                  for (int i = 0; i < HighlightColors.all.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 4),
-                    _ColorButton(
-                      colorCode: HighlightColors.all[i],
-                      nyan: nyan,
-                      onTap: () => onHighlight(HighlightColors.all[i]),
+                  Icon(icon, size: 20, color: color),
+                  const SizedBox(height: NyanSpacing.space4),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: NyanTypography.uiFontFamily,
+                      fontSize: NyanTypography.small,
+                      fontWeight: FontWeight.w500,
+                      height: 1.0,
+                      color: color,
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -97,121 +140,52 @@ class TextSelectionMenu extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final NyanTheme nyan;
-  final VoidCallback onTap;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.nyan,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(NyanRadius.chip),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 18, color: nyan.primary),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: NyanTypography.uiFontFamily,
-                fontSize: 10,
-                height: 1,
-                color: nyan.textMuted,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  final NyanTheme nyan;
-
-  const _Divider({required this.nyan});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 0.72,
-      height: 32,
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      color: nyan.divider.withValues(alpha: 0.6),
-    );
-  }
-}
-
-class _ColorButton extends StatelessWidget {
-  final String colorCode;
-  final NyanTheme nyan;
-  final VoidCallback onTap;
-
-  const _ColorButton({
+/// One of the five pens, in the colour it is stored as. The selection menu and
+/// the note dialog share it.
+class HighlightSwatch extends StatelessWidget {
+  const HighlightSwatch({
+    super.key,
     required this.colorCode,
-    required this.nyan,
     required this.onTap,
+    this.selected = false,
   });
 
-  // Ink-tinted dot colors (HL_DOTS in U5 spec). These are the display colors
-  // for the selection menu circles — more saturated than the paper highlight
-  // colors stored in the DB. Source: colors_and_type.css --hl-ink-*.
-  // HL_DOTS order from U5 spec (bundle2-screens.jsx):
-  // yellow=#D8C06B  green=#A9C08E  blue=#7FABAC  pink=#CDA2A8  orange=#DBB686
-  // Blue uses readerInfoBlue (#7FABAC), NOT highlightInkBlue (#B9C1C2).
-  static const Map<String, Color> _inkDotColors = {
-    HighlightColors.yellow: NyanColors.highlightInkYellow,
-    HighlightColors.green: NyanColors.highlightInkGreen,
-    HighlightColors.blue: NyanColors.readerInfoBlue,
-    HighlightColors.pink: NyanColors.highlightInkPink,
-    HighlightColors.orange: NyanColors.highlightInkOrange,
-  };
+  final String colorCode;
+  final VoidCallback onTap;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final dotColor = _inkDotColors[colorCode] ?? NyanColors.highlightInkYellow;
+    final nyan = context.nyanTheme;
     return Semantics(
       button: true,
+      selected: selected,
       label: highlightColorLabel(AppLocalizations.of(context)!, colorCode),
-      child: InkWell(
+      child: InkResponse(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(32),
-        child: SizedBox(
-          width: 32,
-          height: 32,
+        radius: NyanSpacing.minTapTarget / 2,
+        child: SizedBox.square(
+          dimension: NyanSpacing.minTapTarget,
           child: Center(
             child: Container(
-              width: 22,
-              height: 22,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
-                color: dotColor,
+                color: parseHighlightColor(colorCode),
                 shape: BoxShape.circle,
+                // Only to round off the pen; its colour is what shows it.
                 border: Border.all(
-                  // Ring matches the menu's own (now raised) background so the
-                  // swatch reads as cut into the surface.
-                  color: nyan.surfaceRaised.withValues(alpha: 0.8),
-                  width: 1.5,
+                  color: selected
+                      ? nyan.primaryDeep
+                      : nyan.textPrimary.withValues(alpha: 0.14),
+                  width: selected ? 1.5 : 1,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.10),
-                    blurRadius: 3,
-                    offset: const Offset(0, 1),
-                  ),
-                ],
               ),
+              // Dark on every pen, in light and dark alike.
+              child: selected
+                  ? const Icon(NyanIcons.check,
+                      size: 16, color: NyanColors.paperLightText)
+                  : null,
             ),
           ),
         ),
@@ -234,8 +208,18 @@ Color parseHighlightColor(String colorCode) {
   final value = int.tryParse(colorCode.replaceFirst('#', ''), radix: 16);
   return value == null
       ? NyanColors.highlightYellow
-      : Color(0xFF000000 | value);
+      : Color(value).withValues(alpha: 1);
 }
+
+/// A pen's mark on the page. Light ink on dark paper loses too much contrast
+/// under the full mark (4.5:1, AGENTS.md §4.2.1).
+Color highlightFill(String colorCode, {required bool onDark}) =>
+    parseHighlightColor(colorCode).withValues(alpha: onDark ? 0.3 : 0.4);
+
+/// The line under a mark on sepia paper, where the pens are about as light as
+/// the page itself.
+Color highlightLine(String colorCode) => Color.lerp(
+    parseHighlightColor(colorCode), NyanColors.paperLightText, 0.75)!;
 
 /// Looks the selection up in the browser.
 Future<void> searchSelectionInBrowser(
@@ -257,8 +241,8 @@ Future<void> searchSelectionInBrowser(
       tone: NyanSnackTone.error);
 }
 
-/// Positions [TextSelectionMenu] above or below the selection anchor,
-/// keeping the menu within screen bounds.
+/// Puts [TextSelectionMenu] above the selection, or below it where there is no
+/// room, and always on the screen.
 class PositionedSelectionMenu extends StatelessWidget {
   final TextSelectionToolbarAnchors anchors;
   final Widget child;
@@ -270,39 +254,43 @@ class PositionedSelectionMenu extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    // menuHeight is an estimate; the real height is constrained by the child.
-    const double menuHeight = 56;
-    const double menuMargin = 8;
+  Widget build(BuildContext context) => CustomSingleChildLayout(
+        delegate: _SelectionMenuLayout(anchors, MediaQuery.paddingOf(context)),
+        child: child,
+      );
+}
 
-    final primary = anchors.primaryAnchor;
-    final secondary = anchors.secondaryAnchor;
+class _SelectionMenuLayout extends SingleChildLayoutDelegate {
+  const _SelectionMenuLayout(this.anchors, this.insets);
 
-    final screenSize = MediaQuery.sizeOf(context);
+  final TextSelectionToolbarAnchors anchors;
+  final EdgeInsets insets;
 
-    // Prefer above the selection; fall back to below when near top edge.
-    final double top;
-    if (primary.dy - menuHeight - menuMargin >= 0) {
-      top = primary.dy - menuHeight - menuMargin;
-    } else if (secondary != null) {
-      top = secondary.dy + menuMargin;
-    } else {
-      top = primary.dy + menuMargin;
-    }
+  static const double _margin = NyanSpacing.space8;
 
-    // Clamp horizontally so the menu doesn't bleed off screen edges.
-    const double menuWidth = 300; // generous upper bound
-    final double left = (primary.dx - menuWidth / 2)
-        .clamp(menuMargin, screenSize.width - menuWidth - menuMargin);
+  /// The drag handles hang below the text.
+  static const double _handles = 24;
 
-    return Stack(
-      children: [
-        Positioned(
-          top: top,
-          left: left,
-          child: child,
-        ),
-      ],
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final top = insets.top + _margin;
+    final above = anchors.primaryAnchor.dy - childSize.height - _margin;
+    final below =
+        (anchors.secondaryAnchor ?? anchors.primaryAnchor).dy + _handles;
+    final maxLeft = math.max(_margin, size.width - childSize.width - _margin);
+    final maxTop =
+        math.max(top, size.height - insets.bottom - childSize.height - _margin);
+    return Offset(
+      (anchors.primaryAnchor.dx - childSize.width / 2).clamp(_margin, maxLeft),
+      (above >= top ? above : below).clamp(top, maxTop),
     );
   }
+
+  @override
+  bool shouldRelayout(_SelectionMenuLayout old) =>
+      old.anchors != anchors || old.insets != insets;
 }

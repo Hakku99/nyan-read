@@ -26,8 +26,8 @@ class ReaderSettingsManager {
 
   double _fontSize = ReaderPreferencesService.defaultFontSize;
   double _lineHeight = ReaderPreferencesService.defaultLineHeight;
-  Color _backgroundColor = NyanColors.readerPaperDefault;
-  Color _textColor = NyanColors.readerInkDefault;
+  Color _backgroundColor = NyanColors.paperLight;
+  Color _textColor = NyanColors.paperLightText;
 
   double get fontSize => _fontSize;
   double get lineHeight => _lineHeight;
@@ -39,14 +39,28 @@ class ReaderSettingsManager {
   Brightness _appBrightness;
   bool _lastFollowsTheme = true;
 
-  /// The canvas actually painted: the manual pick, or cream / Sumi when the
-  /// reader follows the app theme.
-  Color _resolveBackground() {
-    if (!preferences.backgroundFollowsTheme) return preferences.backgroundColor;
-    return _appBrightness == Brightness.dark
-        ? NyanColors.readerBgSumi
-        : NyanColors.readerPaperDefault;
+  /// What a stored background looks like on screen. The two standard ones have
+  /// moved on to the current paper; their stored values stay, because the
+  /// upgrade check in [ReaderPreferencesService] compares them.
+  static Color paintedCanvas(Color stored) => switch (stored) {
+        NyanColors.readerPaperDefault => NyanColors.paperLight,
+        NyanColors.readerBgSumi => NyanColors.paperDark,
+        _ => stored,
+      };
+
+  /// The canvas actually painted: the manual pick, or the light / dark paper
+  /// when the reader follows the app theme.
+  static Color canvasFor(
+      ReaderPreferencesService preferences, Brightness appBrightness) {
+    if (!preferences.backgroundFollowsTheme) {
+      return paintedCanvas(preferences.backgroundColor);
+    }
+    return appBrightness == Brightness.dark
+        ? NyanColors.paperDark
+        : NyanColors.paperLight;
   }
+
+  Color _resolveBackground() => canvasFor(preferences, _appBrightness);
 
   void _loadPreferences() {
     _fontSize = preferences.fontSize;
@@ -84,7 +98,8 @@ class ReaderSettingsManager {
 
   bool _updateEngineConfig() {
     final isDark = _backgroundColor.computeLuminance() < 0.5;
-    _textColor = isDark ? NyanColors.readerInkDark : NyanColors.readerInkDefault;
+    _textColor =
+        isDark ? NyanColors.paperDarkText : NyanColors.paperLightText;
 
     final config = ReaderConfig(
       backgroundColor: _backgroundColor,

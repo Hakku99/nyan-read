@@ -15,10 +15,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearance => 'Appearance';
 
   @override
-  String get themePreset => 'Theme Preset';
+  String get themePreset => 'Theme';
 
   @override
-  String get themePresetSubtitle => 'How Nyan Read looks while you read.';
+  String get themePresetSubtitle =>
+      'Colours of the shelf, settings and other pages. The reading page can have its own.';
 
   @override
   String get readingSettings => 'Reading Settings';
@@ -164,7 +165,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upgradeToPro => 'Upgrade to Pro';
 
   @override
-  String get upgradeToProSubtitle => 'Unlock Privacy Shelf and more';
+  String get upgradeToProSubtitle => 'Unlock Private Shelf and more';
 
   @override
   String get pro => 'Pro';
@@ -198,7 +199,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlocks all Pro features in this session.';
 
   @override
-  String get adminForceUnlockPrivacyShelf => 'Force Unlock Privacy Shelf';
+  String get adminForceUnlockPrivacyShelf => 'Force Unlock Private Shelf';
 
   @override
   String get adminForceUnlockPrivacyShelfSubtitle =>
@@ -237,12 +238,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookDetails => 'Book Details';
 
   @override
-  String get bookDetailsOverviewSection => 'Overview';
-
-  @override
-  String get bookDetailsSourceSection => 'Source';
-
-  @override
   String get originalPath => 'Original Path';
 
   @override
@@ -259,15 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get format => 'Format';
-
-  @override
-  String get bookFormatEpub => 'EPUB';
-
-  @override
-  String get bookFormatTxt => 'TXT';
-
-  @override
-  String get bookFormatPdf => 'PDF';
 
   @override
   String get privacy => 'Privacy';
@@ -295,9 +281,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookDetailsSourceSummaryImported => 'Imported file';
-
-  @override
-  String get bookDetailsFullTitle => 'Full Title';
 
   @override
   String get fileLocation => 'File Location';
@@ -365,9 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLaunchEmail => 'Could not launch email client';
 
   @override
-  String failedToOpenEmail(String error) {
-    return 'Failed to open email: $error';
-  }
+  String get failedToOpenEmail => 'The email app could not be opened.';
 
   @override
   String get addNote => 'Add Note';
@@ -379,7 +360,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addNoteHint => 'Add a note...';
 
   @override
-  String get deleteNote => 'Delete Note';
+  String get deleteHighlight => 'Delete highlight';
+
+  @override
+  String get deleteHighlightTitle => 'Delete this highlight?';
+
+  @override
+  String get deleteHighlightBody =>
+      'The note on it goes too, and neither can be brought back.';
 
   @override
   String get delete => 'Delete';
@@ -484,10 +472,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortAddedDescSub => 'Newest first';
 
   @override
-  String get lockPrivacyShelf => 'Lock Privacy Shelf';
+  String get lockPrivacyShelf => 'Lock Private Shelf';
 
   @override
-  String get unlockPrivacyShelf => 'Unlock Privacy Shelf';
+  String get unlockPrivacyShelf => 'Unlock Private Shelf';
 
   @override
   String deleteBooksTitle(int count) {
@@ -523,7 +511,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alsoDeleteFilesFromDeviceDesc =>
-      'The original EPUB/PDF files will be permanently removed, not just the shelf entries.';
+      'The original files are deleted for good, not just taken off the shelf.';
 
   @override
   String get deleteButton => 'Delete';
@@ -556,13 +544,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importFiles => 'Import Files';
 
   @override
+  String booksSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count selected',
+      one: '$count selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readingNow => 'Reading now';
+
+  @override
+  String importBooksTo(String shelf) {
+    return 'Added to the $shelf. TXT, EPUB and PDF.';
+  }
+
+  @override
   String get importBooksTitle => 'Import Books';
-
-  @override
-  String get importBooksSubtitle => 'Add more books to your shelf.';
-
-  @override
-  String get importBooksEmptySubtitle => 'Add your first book to get started.';
 
   @override
   String get importFilesSubtitle => 'Browse and open .txt, .epub or .pdf';
@@ -588,13 +589,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shelfFilterNoMatches => 'No books match this filter';
-
-  @override
-  String get supportedFormats => 'Supported Formats';
-
-  @override
-  String get supportedFormatsSubtitle =>
-      'Plain text, e-book, and document files.';
 
   @override
   String get supportedFormatsDescription =>
@@ -629,7 +623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyShelfMessage => 'It\'s empty here. Import a book?';
 
   @override
-  String get privacyShelfLocked => 'Privacy Shelf Locked';
+  String get privacyShelfLocked => 'Private Shelf Locked';
 
   @override
   String get setPrivacyPassword => 'Set Privacy Password';
@@ -644,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordsDoNotMatch => 'Passwords do not match';
 
   @override
-  String get unlockPrivacyShelfTitle => 'Unlock Privacy Shelf';
+  String get unlockPrivacyShelfTitle => 'Unlock Private Shelf';
 
   @override
   String get invalidPassword => 'Invalid Password';
@@ -653,7 +647,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unlock => 'Unlock';
 
   @override
-  String get pinEyebrow => 'Privacy Shelf';
+  String get pinEyebrow => 'Private Shelf';
 
   @override
   String get pinEnter => 'Enter your PIN';
@@ -755,7 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lineHeight => 'Line Height';
 
   @override
-  String get themeCream => 'Cream';
+  String get themeCream => 'Off-white';
 
   @override
   String get themeSepia => 'Sepia';
@@ -793,9 +787,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSoftwareDimModeActive => 'Screen dim active';
 
   @override
-  String get readerBrightnessHint => 'Adjust the reading light';
-
-  @override
   String get readerWarmth => 'Warmth';
 
   @override
@@ -817,12 +808,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerTypographyFineTuneSubtitle => 'Font size and line height';
 
   @override
-  String get readerFontSizeHint => 'Larger or smaller';
-
-  @override
-  String get readerLineHeightHint => 'Line spacing rhythm';
-
-  @override
   String get readerBrightnessDim => 'Dim';
 
   @override
@@ -832,7 +817,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerBrightnessBright => 'Bright';
 
   @override
-  String get readerWarmthLow => 'Low';
+  String get readerWarmthLow => 'Off';
 
   @override
   String get readerWarmthMedium => 'Medium';
@@ -986,14 +971,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bookmarksSavedCount(int count) {
-    return '$count saved';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks',
+      one: '1 bookmark',
+    );
+    return '$_temp0';
   }
 
   @override
   String get noBookmarksYet => 'No bookmarks yet';
-
-  @override
-  String get bookmarkContextTitle => 'Reading marks';
 
   @override
   String get bookmarkContextDescription =>
@@ -1007,22 +995,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkEmptyHint => 'Tap the bookmark while reading to save one.';
 
   @override
-  String get bookmarkNoteTag => 'Note';
-
-  @override
   String bookmarkName(int index) {
     return 'Bookmark #$index';
   }
 
   @override
-  String failedToDeleteBookmark(String error) {
-    return 'Failed to delete bookmark: $error';
-  }
-
-  @override
-  String notesAndHighlightsTitle(int count) {
-    return 'Notes & Highlights ($count)';
-  }
+  String get failedToDeleteBookmark =>
+      'The bookmark could not be deleted. Please try again.';
 
   @override
   String get noHighlightsYet => 'No highlights yet';
@@ -1049,18 +1028,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reading from storage failed. Please try again.';
 
   @override
-  String failedToSaveNote(String error) {
-    return 'Failed to save note: $error';
-  }
+  String get failedToSaveNote =>
+      'The note could not be saved. Please try again.';
 
   @override
   String get longPressToCreateHighlight =>
       'Long-press on text to create highlights';
-
-  @override
-  String highlightName(int index) {
-    return 'Highlight #$index';
-  }
 
   @override
   String paragraphIndex(int index) {
@@ -1068,13 +1041,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get themeCreamLight => 'Cream Light';
+  String get themeCreamLight => 'Off-white';
 
   @override
   String get themeCreamLightHint => 'Warm paper — the default';
 
   @override
-  String get themeSumiDark => 'Sumi Dark';
+  String get themeSumiDark => 'Sumi';
 
   @override
   String get themeSumiDarkHint => 'Ink night for low light';
@@ -1096,12 +1069,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageTurnUpDownHint => 'Turn pages vertically';
-
-  @override
-  String get languageEnglishHint => 'English';
-
-  @override
-  String get languageChineseHint => 'Chinese · 简体中文';
 
   @override
   String get timeToday => 'Today';
@@ -1221,9 +1188,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing to restore: no matching books, or your local progress is newer.';
 
   @override
-  String importFailed(String error) {
-    return 'Import failed: $error';
-  }
+  String get importFailed => 'Import failed. Check the file and try again.';
 
   @override
   String importNothingSucceeded(int count) {
@@ -1266,9 +1231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportSaved => 'Export saved to device';
 
   @override
-  String exportFailed(String error) {
-    return 'Export failed: $error';
-  }
+  String get exportFailed => 'Export failed. Please try again.';
 
   @override
   String get searchHint => 'Search title or author';
@@ -1314,19 +1277,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String errorDeletingBooks(String error) {
-    return 'Error deleting books: $error';
-  }
+  String get errorDeletingBooks =>
+      'Could not delete the books. Please try again.';
 
   @override
-  String undoFailed(String error) {
-    return 'Undo failed: $error';
-  }
+  String get undoFailed => 'Undo failed. Please try again.';
 
   @override
-  String errorMovingBooks(String error) {
-    return 'Error moving books: $error';
-  }
+  String get errorMovingBooks => 'Could not move the books. Please try again.';
 
   @override
   String get timeEarlier => 'Earlier';
@@ -1337,14 +1295,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notesContextTitle => 'Reading notes';
-
-  @override
   String get notesContextDescription =>
-      'Tap to return, long-press to edit, swipe left to delete.';
+      'Tap to return to the text. Swipe left to delete.';
 
   @override
-  String get notesEmptyTitle => 'No reading notes yet';
+  String get notesContextDescriptionEdit =>
+      'Tap to edit. Swipe left to delete.';
+
+  @override
+  String get notesEmptyTitle => 'No highlights yet';
 
   @override
   String get notesEmptyDescription =>
@@ -1358,9 +1317,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteTagLabel => 'Note';
 
   @override
-  String failedToDeleteHighlight(String error) {
-    return 'Failed to delete highlight: $error';
-  }
+  String get failedToDeleteHighlight =>
+      'The highlight could not be deleted. Please try again.';
 
   @override
   String get keepScreenOn => 'Keep Screen On';
@@ -1498,9 +1456,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readerSearchFailed => 'Search failed. Please try again.';
 
   @override
-  String get languageTraditionalHint => 'Chinese · Traditional';
-
-  @override
   String get pinUnlockBiometrics => 'Unlock with biometrics';
 
   @override
@@ -1618,6 +1573,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfPasswordEnter => 'Enter password';
 
   @override
+  String get pdfPasswordOpen => 'Open';
+
+  @override
   String get pdfPasswordWrong => 'That password doesn\'t open this PDF.';
 
   @override
@@ -1699,6 +1657,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookmarkRemoved => 'Bookmark removed';
 
   @override
+  String highlightsRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count highlights deleted',
+      one: 'Highlight deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookmarksRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bookmarks deleted',
+      one: 'Bookmark deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get bookmarkFailed =>
       'The bookmark could not be changed. Please try again.';
 
@@ -1728,4 +1708,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get highlightOrange => 'Orange highlight';
+
+  @override
+  String get discardChangesTitle => 'Discard your changes?';
+
+  @override
+  String get discardChangesBody => 'What you changed here has not been saved.';
+
+  @override
+  String get discardChanges => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get restReminderTitle => 'Rest your eyes';
+
+  @override
+  String get restReminderBody =>
+      'Look away from the page and into the distance for a moment.';
+
+  @override
+  String get restReminderRemaining => 'Remaining';
 }

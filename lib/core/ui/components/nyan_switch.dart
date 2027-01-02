@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/nyan_spacing.dart';
 import '../nyan_theme_context.dart';
 
 /// Spec-matched toggle switch (`primitives.jsx` `NyanSwitch`).
 ///
 /// Track: 44×26pt pill. Thumb: 20×20pt surface circle with 3pt inset.
-/// OFF track = `nyan.divider`. ON track = `nyan.primary`.
+/// OFF track = `nyan.switchOff`. ON track = `nyan.primary`.
 /// Null [onChanged] renders the switch in a non-interactive (disabled) state.
 class NyanSwitch extends StatelessWidget {
   const NyanSwitch({
@@ -26,14 +27,17 @@ class NyanSwitch extends StatelessWidget {
       toggled: value,
       enabled: enabled,
       child: GestureDetector(
+        behavior: nyan.paper ? HitTestBehavior.opaque : null,
         onTap: enabled ? () => onChanged!(!value) : null,
-        child: AnimatedContainer(
+        child: _tapTarget(
+          nyan.paper,
+          AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: 44,
           height: 26,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            color: (value ? nyan.primary : nyan.divider)
+            color: (value ? nyan.primary : nyan.switchOff)
                 .withValues(alpha: enabled ? 1.0 : 0.45),
           ),
           child: AnimatedAlign(
@@ -46,7 +50,7 @@ class NyanSwitch extends StatelessWidget {
                 width: 20,
                 height: 20,
                 decoration: BoxDecoration(
-                  color: nyan.surface,
+                  color: nyan.paper && value ? nyan.onPrimary : nyan.surface,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
@@ -59,8 +63,17 @@ class NyanSwitch extends StatelessWidget {
               ),
             ),
           ),
+          ),
         ),
       ),
     );
   }
+
+  /// §4.4: 44pt to touch, whatever the size of the track.
+  static Widget _tapTarget(bool expand, Widget track) => expand
+      ? SizedBox(
+          height: NyanSpacing.minTapTarget,
+          child: Center(widthFactor: 1, child: track),
+        )
+      : track;
 }

@@ -20,42 +20,71 @@ class BookCoverCache {
   static const String dirName = 'covers';
   static const int _maxBytes = 100 * 1024 * 1024;
 
+  @visibleForTesting
+  static Future<Directory> Function() cacheRoot = getApplicationCacheDirectory;
+
   static Future<File> _fileFor(String bookId) async {
-    final cacheDir = await getApplicationCacheDirectory();
+    final cacheDir = await cacheRoot();
     return File(path.join(cacheDir.path, dirName, '$bookId.jpg'));
   }
 
-  /// Returns the cached cover JPEG, or null on miss. A hit refreshes the
-  /// file's mtime so LRU eviction sees it as recently used.
-  static Future<Uint8List?> read(String bookId) async {
+  /// What is known about the cover of [bookId]: null when nothing is, a null
+  /// cover when the book was found to have none.
+  static Future<({File? cover})?> lookUp(String bookId) async {
     try {
       final file = await _fileFor(bookId);
       if (!await file.exists()) return null;
-      final bytes = await file.readAsBytes();
-      if (bytes.isEmpty) return null;
       // Touch for LRU; failure is harmless (eviction just sees it older).
       try {
         await file.setLastModified(DateTime.now());
       } catch (_) {}
-      return bytes;
+      return (cover: await file.length() > 0 ? file : null);
     } catch (e) {
-      debugPrint('[BookCoverCache] read failed: $e');
+      debugPrint('[BookCoverCache] look-up failed: ${e.runtimeType}');
       return null;
     }
   }
 
+  static Future<void> remove(String bookId) async {
+    try {
+      final file = await _fileFor(bookId);
+      if (await file.exists()) await file.delete();
+    } catch (e) {
+      debugPrint('[BookCoverCache] remove failed: ${e.runtimeType}');
+    }
+  }
+
+  /// Deletes the covers of books that are not in [liveIds]. Run with the full
+  /// shelf, public and private.
+  static Future<void> sweepOrphans(Iterable<String> liveIds) async {
+    try {
+      final dir = Directory(path.join((await cacheRoot()).path, dirName));
+      if (!await dir.exists()) return;
+      final live = liveIds.toSet();
+      for (final entry in await dir.list().toList()) {
+        if (entry is File &&
+            !live.contains(path.basenameWithoutExtension(entry.path))) {
+          await entry.delete();
+        }
+      }
+    } catch (e) {
+      debugPrint('[BookCoverCache] sweep failed: ${e.runtimeType}');
+    }
+  }
+
   /// Persists [jpegBytes] for [bookId] and prunes the cache directory back
-  /// under the 100 MB budget (oldest-mtime-first, in a helper isolate).
+  /// under the 100 MB budget (oldest-mtime-first, in a helper isolate). Empty
+  /// bytes stand for a book without a cover.
   static Future<void> write(String bookId, Uint8List jpegBytes) async {
-    if (jpegBytes.isEmpty) return;
     try {
       final file = await _fileFor(bookId);
       await file.parent.create(recursive: true);
       await file.writeAsBytes(jpegBytes, flush: true);
+      if (jpegBytes.isEmpty) return;
       final dirPath = file.parent.path;
       await Isolate.run(() => _evictLruSync(dirPath, _maxBytes, null));
     } catch (e) {
-      debugPrint('[BookCoverCache] write failed: $e');
+      debugPrint('[BookCoverCache] write failed: ${e.runtimeType}');
     }
   }
 

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../theme/nyan_colors.dart';
 import '../../theme/nyan_radius.dart';
+import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
 import '../../theme/theme_presets.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 
 /// A single selectable option for [showNyanOptionSheet].
 class NyanOptionItem<T> {
@@ -61,13 +63,16 @@ Future<T?> showNyanOptionSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     backgroundColor: Colors.transparent,
+    barrierColor: context.nyanTheme.paper ? null : context.nyanTheme.scrim,
     isScrollControlled: true,
-    builder: (_) => NyanOptionSheet<T>(
-      title: title,
-      subtitle: subtitle,
-      options: options,
-      currentValue: currentValue,
-      isActionSheet: isActionSheet,
+    builder: (_) => NyanFloating(
+      builder: (_) => NyanOptionSheet<T>(
+        title: title,
+        subtitle: subtitle,
+        options: options,
+        currentValue: currentValue,
+        isActionSheet: isActionSheet,
+      ),
     ),
   );
 }
@@ -109,12 +114,13 @@ class NyanOptionSheet<T> extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + bottomInset),
       child: Container(
         decoration: BoxDecoration(
-          // Spec: `background: var(--nyan-surface)` (surfaces.jsx NyanOptionSheet).
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.sheet),
-          border: nyan.brightness == Brightness.dark
-              ? Border.all(color: nyan.divider, width: 1)
+          color: nyan.surfaceRaised,
+          borderRadius: BorderRadius.circular(
+              nyan.paper ? NyanRadius.paperDialog : NyanRadius.sheet),
+          border: nyan.brightness == Brightness.dark || nyan.paper
+              ? Border.all(color: nyan.floatingEdge, width: 1)
               : null,
+          boxShadow: NyanShadows.lightCard(nyan),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -157,8 +163,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
                           title,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            // Spec: `font: "600 18px/1.2"` — One Paper sheet title.
-                            fontSize: 18,
+                            fontSize: NyanTypography.heading,
                             fontWeight: FontWeight.w600,
                             height: 1.2,
                             letterSpacing: -0.1,
@@ -171,7 +176,7 @@ class NyanOptionSheet<T> extends StatelessWidget {
                             subtitle!,
                             style: TextStyle(
                               fontFamily: NyanTypography.uiFontFamily,
-                              fontSize: NyanTypography.meta,
+                              fontSize: NyanTypography.label,
                               fontWeight: FontWeight.w400,
                               height: 1.38,
                               color: nyan.textSecondary,
@@ -181,17 +186,18 @@ class NyanOptionSheet<T> extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // Close button — 32×32, NyanRadius.chip, textMuted icon.
                   SizedBox(
-                    width: 32,
-                    height: 32,
+                    width: NyanSpacing.minTapTarget,
+                    height: NyanSpacing.minTapTarget,
                     child: IconButton(
+                      tooltip:
+                          MaterialLocalizations.of(context).closeButtonTooltip,
                       padding: EdgeInsets.zero,
                       iconSize: 16,
-                      icon: Icon(NyanIcons.close, color: nyan.textMuted),
+                      icon: Icon(NyanIcons.close, color: nyan.textSecondary),
                       style: IconButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(NyanRadius.chip),
+                          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
                         ),
                       ),
                       onPressed: () => Navigator.of(context).pop(),
@@ -203,24 +209,27 @@ class NyanOptionSheet<T> extends StatelessWidget {
 
             // ── Options list ─────────────────────────────────────────────
             // Bottom safe-area is already absorbed by the outer Padding margin.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                NyanSpacing.space12,
-                0,
-                NyanSpacing.space12,
-                NyanSpacing.space16,
-              ),
-              child: Column(
-                children: [
-                  for (final item in options)
-                    isActionSheet
-                        ? _ActionRow(item: item, nyan: nyan)
-                        : _RadioRow<T>(
-                            item: item,
-                            nyan: nyan,
-                            isSelected: item.value == currentValue,
-                          ),
-                ],
+            // Scrolls where the options do not fit (landscape, large text).
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  NyanSpacing.space12,
+                  0,
+                  NyanSpacing.space12,
+                  NyanSpacing.space16,
+                ),
+                child: Column(
+                  children: [
+                    for (final item in options)
+                      isActionSheet
+                          ? _ActionRow(item: item, nyan: nyan)
+                          : _RadioRow<T>(
+                              item: item,
+                              nyan: nyan,
+                              isSelected: item.value == currentValue,
+                            ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -245,18 +254,18 @@ class _RadioRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final radius = BorderRadius.circular(NyanRadius.paperControl);
+    final row = Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+        borderRadius: radius,
         onTap: () => Navigator.of(context).pop(item.value),
         child: Container(
-          // Spec: selected row = `color-mix(in srgb, primary 8%, transparent)`.
           decoration: BoxDecoration(
             color: isSelected
-                ? nyan.primary.withValues(alpha: 0.08)
+                ? nyan.primary.withValues(alpha: 0.12)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+            borderRadius: radius,
           ),
           padding: const EdgeInsets.all(NyanSpacing.space12),
           constraints: const BoxConstraints(minHeight: 56),
@@ -285,14 +294,14 @@ class _RadioRow<T> extends StatelessWidget {
                       item.label,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.body,
+                        fontSize: NyanTypography.row,
                         fontWeight: isSelected
                             ? FontWeight.w600
                             : FontWeight.w500,
                         height: 1.2,
-                        color: isSelected
-                            ? nyan.primaryDeep
-                            : nyan.textPrimary,
+                        color: !isSelected
+                            ? nyan.textPrimary
+                            : nyan.primaryDeep,
                       ),
                     ),
                     if (item.hint != null) ...[
@@ -301,8 +310,7 @@ class _RadioRow<T> extends StatelessWidget {
                         item.hint!,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          // Spec: 12.5pt — between meta(13) and caption(11).
-                          fontSize: 12.5,
+                          fontSize: NyanTypography.small,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
                           color: nyan.textSecondary,
@@ -313,13 +321,15 @@ class _RadioRow<T> extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: NyanSpacing.space12),
-              // Radio indicator — 22×22 circle.
-              _RadioIndicator(isSelected: isSelected, nyan: nyan),
+              if (isSelected)
+                Icon(NyanIcons.check, size: 20, color: nyan.primaryDeep),
             ],
           ),
         ),
       ),
     );
+    // The tick is a picture; say it too.
+    return MergeSemantics(child: Semantics(selected: isSelected, child: row));
   }
 }
 
@@ -357,7 +367,7 @@ class _ActionRow<T> extends StatelessWidget {
                       item.label,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.body,
+                        fontSize: NyanTypography.row,
                         fontWeight: FontWeight.w500,
                         height: 1.2,
                         color: nyan.textPrimary,
@@ -369,7 +379,7 @@ class _ActionRow<T> extends StatelessWidget {
                         item.hint!,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: 12.5,
+                          fontSize: NyanTypography.small,
                           fontWeight: FontWeight.w400,
                           height: 1.3,
                           color: nyan.textSecondary,
@@ -444,42 +454,6 @@ class _IconTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(NyanRadius.chip),
       ),
       child: Icon(icon, size: 18, color: nyan.primary),
-    );
-  }
-}
-
-class _RadioIndicator extends StatelessWidget {
-  const _RadioIndicator({required this.isSelected, required this.nyan});
-
-  final bool isSelected;
-  final NyanTheme nyan;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: isSelected
-              ? nyan.primary
-              : nyan.divider.withValues(alpha: 0.8),
-          width: 2,
-        ),
-      ),
-      child: isSelected
-          ? Center(
-              child: Container(
-                width: 11,
-                height: 11,
-                decoration: BoxDecoration(
-                  color: nyan.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            )
-          : null,
     );
   }
 }

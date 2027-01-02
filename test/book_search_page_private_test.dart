@@ -24,6 +24,9 @@ class _FakeVm extends Fake with ChangeNotifier implements BookshelfViewModel {
   @override
   List<Book> get privateBooks => const [];
 
+  @override
+  bool isSourceMissing(Book book) => false;
+
   void replacePublic(List<Book> books) {
     publicBooks = books;
     notifyListeners();

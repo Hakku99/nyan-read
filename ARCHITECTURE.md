@@ -79,7 +79,7 @@ Migrations are append-only (`ALTER TABLE`), never drop user tables (`AGENTS.md` 
 | SQLite | Books, positions, bookmarks, highlights (all user-created data) |
 | SharedPreferences | UI config only (font size, theme, brightness, sort prefs) — debounced for slider input |
 | `flutter_secure_storage` | Salted PIN hash (salt, iterations) and retry-lockout state only; there is no encryption key |
-| Disk cache | Book covers (`covers/`, LRU, ≤100 MB) and working copies of books opened through Android content URIs (`book_copies/`, LRU, ≤500 MB) |
+| Disk cache | Covers found in the books (`covers/`, LRU, ≤100 MB, an empty file = none found; filled by `OwnBookCovers` one book at a time, deleted with the book) and working copies of books opened through Android content URIs (`book_copies/`, LRU, ≤500 MB) |
 
 ## 6. Feature Flags (Free vs Pro)
 

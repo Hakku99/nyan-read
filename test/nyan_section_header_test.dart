@@ -29,33 +29,16 @@ void main() {
 
   // ── Text style ─────────────────────────────────────────────────────────────
   group('NyanSectionHeader text style', () {
-    testWidgets('font size is NyanTypography.caption (11)', (tester) async {
+    testWidgets('font size is NyanTypography.label (13)', (tester) async {
       await pumpHeader(tester);
       final text = tester.widget<Text>(find.text('OVERVIEW'));
-      expect(text.style?.fontSize, NyanTypography.caption);
+      expect(text.style?.fontSize, NyanTypography.label);
     });
 
     testWidgets('font weight is w500', (tester) async {
       await pumpHeader(tester);
       final text = tester.widget<Text>(find.text('OVERVIEW'));
       expect(text.style?.fontWeight, FontWeight.w500);
-    });
-
-    testWidgets('letter spacing is 0.22', (tester) async {
-      await pumpHeader(tester);
-      final text = tester.widget<Text>(find.text('OVERVIEW'));
-      expect(text.style?.letterSpacing, 0.22);
-    });
-
-    testWidgets('line height is 1.0 (spec: line-height 1.0 eyebrow caption)',
-        (tester) async {
-      await pumpHeader(tester);
-      final text = tester.widget<Text>(find.text('OVERVIEW'));
-      expect(
-        text.style?.height,
-        1.0,
-        reason: 'eyebrowStyle sets line-height: 1.0',
-      );
     });
 
     testWidgets('color is primaryDeep', (tester) async {
@@ -110,12 +93,11 @@ void main() {
 
   // ── Default padding ────────────────────────────────────────────────────────
   group('NyanSectionHeader default padding', () {
-    testWidgets('default padding matches spec (t16 l0 r0 b8)', (tester) async {
+    testWidgets('default padding is 20 above and 8 below', (tester) async {
       await pumpHeader(tester);
       final padding = tester.widget<Padding>(find.byType(Padding).first);
-      // Spec: `padding: "16px 0 8px"` = top:16, sides:0, bottom:8.
       // Horizontal padding is the parent ListView/Column's responsibility.
-      expect(padding.padding, const EdgeInsets.fromLTRB(0, 16, 0, 8));
+      expect(padding.padding, const EdgeInsets.fromLTRB(0, 20, 0, 8));
     });
 
     testWidgets('custom padding overrides default', (tester) async {

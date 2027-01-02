@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
 import '../nyan_theme_context.dart';
 
-/// Olive eyebrow section header above grouped cards.
-/// Uses [NyanTypography.eyebrowStyle] (11pt / w500 / primaryDeep) per
-/// `_chrome.jsx` SectionHdr.
+/// Small heading above a group of rows.
 ///
-/// Pass `withLeadingDot: true` to add a small olive dot before the title — a
-/// quietly distinctive accent used by Book Details, opt-out by default so the
-/// Settings page renders unchanged.
+/// [withLeadingDot] sets a small dot before the title.
 class NyanSectionHeader extends StatelessWidget {
   const NyanSectionHeader({
     super.key,
@@ -26,24 +23,27 @@ class NyanSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
 
-    // Spec (_chrome.jsx SectionHdr): 11px/w500/primaryDeep/lh1.0 eyebrow caption.
-    // NyanTypography.eyebrowStyle already encodes these values.
     final titleWidget = Text(
       title.toUpperCase(),
-      style: NyanTypography.eyebrowStyle(nyan.primaryDeep),
+      style: TextStyle(
+        fontFamily: NyanTypography.uiFontFamily,
+        fontSize: NyanTypography.label,
+        fontWeight: FontWeight.w500,
+        height: 1.2,
+        color: nyan.primaryDeep,
+      ),
     );
 
     return Padding(
-      // Spec: `padding: "16px 0 8px"` — top:16, sides:0, bottom:8.
       // Horizontal padding is provided by the parent (ListView or Column).
       padding: padding ??
-          const EdgeInsets.fromLTRB(0, 16, 0, 8),
+          const EdgeInsets.only(
+              top: NyanSpacing.space20, bottom: NyanSpacing.space8),
       child: withLeadingDot
           ? Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Spec: 5×5 circle, var(--nyan-primary), gap: 6px.
                 Container(
                   width: 5,
                   height: 5,

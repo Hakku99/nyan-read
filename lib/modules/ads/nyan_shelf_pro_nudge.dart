@@ -17,7 +17,7 @@ class NyanShelfProNudge extends StatelessWidget {
 
   static const _features = [
     'Remove all sponsored placements',
-    'Unlock the private Privacy Shelf',
+    'Unlock the private shelf',
   ];
 
   @override

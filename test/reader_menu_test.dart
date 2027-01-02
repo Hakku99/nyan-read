@@ -405,18 +405,14 @@ void main() {
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
 
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -427,7 +423,6 @@ void main() {
 
     final loc = AppLocalizations.of(tester.element(find.byType(ReaderMenu)))!;
 
-    expect(find.text(loc.readingSettings), findsWidgets);
     expect(find.text('Reset Display'), findsOneWidget);
     expect(find.byIcon(NyanIcons.refresh), findsOneWidget);
     // One Paper display panel: brightness knob with slider + follow-system
@@ -462,18 +457,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -535,18 +526,14 @@ void main() {
       ),
     );
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -593,18 +580,14 @@ void main() {
       ),
     );
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -639,18 +622,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -704,18 +683,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -748,18 +723,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -800,18 +771,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),
@@ -839,8 +806,6 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
@@ -863,7 +828,6 @@ void main() {
                         alignment: Alignment.bottomCenter,
                         child: ReaderMenu(
                           controller: mockController,
-                          scaffoldKey: scaffoldKey,
                           brightnessController: brightnessController,
                         ),
                       ),
@@ -902,18 +866,14 @@ void main() {
 
     final mockController = MockReaderController();
     final mockThemeManager = MockThemeManager();
-    final scaffoldKey = GlobalKey<ScaffoldState>();
-
     await tester.pumpWidget(
       MaterialApp(
           theme: mockThemeManager.currentThemeData,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            key: scaffoldKey,
             body: ReaderMenu(
               controller: mockController,
-              scaffoldKey: scaffoldKey,
               brightnessController: brightnessController,
             ),
           ),

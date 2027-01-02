@@ -87,20 +87,20 @@ void main() {
   }
 
   group('background follows app theme', () {
-    test('fresh install resolves cream in light and Sumi in dark', () async {
+    test('fresh install resolves the light and the dark paper', () async {
       final (_, _, light) = await build({});
-      expect(light.backgroundColor, NyanColors.readerPaperDefault);
+      expect(light.backgroundColor, NyanColors.paperLight);
       final (_, _, dark) = await build({}, app: Brightness.dark);
-      expect(dark.backgroundColor, NyanColors.readerBgSumi);
+      expect(dark.backgroundColor, NyanColors.paperDark);
     });
 
     test('setAppBrightness re-resolves and reconfigures the engine', () async {
       final (_, engine, manager) = await build({});
       engine.configs.clear();
       manager.setAppBrightness(Brightness.dark);
-      expect(manager.backgroundColor, NyanColors.readerBgSumi);
-      expect(engine.configs.single.backgroundColor, NyanColors.readerBgSumi);
-      expect(engine.configs.single.textColor, NyanColors.readerInkDark);
+      expect(manager.backgroundColor, NyanColors.paperDark);
+      expect(engine.configs.single.backgroundColor, NyanColors.paperDark);
+      expect(engine.configs.single.textColor, NyanColors.paperDarkText);
     });
 
     test('a manual pick stops following and survives a theme flip', () async {
@@ -116,7 +116,7 @@ void main() {
       final (prefs, _, manager) = await build({}, app: Brightness.dark);
       manager.setBackground(NyanColors.readerBgSepia);
       manager.setBackgroundFollowsTheme(true);
-      expect(manager.backgroundColor, NyanColors.readerBgSumi);
+      expect(manager.backgroundColor, NyanColors.paperDark);
       expect(prefs.backgroundColor, NyanColors.readerBgSepia);
     });
 
@@ -135,7 +135,7 @@ void main() {
         preferences: prefs,
       );
       manager.setBackgroundFollowsTheme(true);
-      expect(manager.backgroundColor, NyanColors.readerPaperDefault);
+      expect(manager.backgroundColor, NyanColors.paperLight);
       expect(notified, 1);
     });
 
@@ -175,10 +175,10 @@ void main() {
       manager.resetBackground();
       expect(prefs.backgroundFollowsTheme, isTrue);
       expect(prefs.backgroundColor, NyanColors.readerPaperDefault);
-      expect(manager.backgroundColor, NyanColors.readerBgSumi);
+      expect(manager.backgroundColor, NyanColors.paperDark);
       // Turning follow off now yields the default, not the old Sepia.
       manager.setBackgroundFollowsTheme(false);
-      expect(manager.backgroundColor, NyanColors.readerPaperDefault);
+      expect(manager.backgroundColor, NyanColors.paperLight);
     });
 
     test('resetBackground persists both keys', () async {

@@ -44,14 +44,14 @@ class NyanOnePaperSheet extends StatelessWidget {
     final isDark = nyan.brightness == Brightness.dark;
 
     // --grabber: primary @ 36% light / 50% dark (colors_and_type.css)
-    final grabberColor =
-        nyan.primary.withValues(alpha: isDark ? 0.50 : 0.36);
+    final grabberColor = nyan.primary.withValues(alpha: isDark ? 0.50 : 0.36);
     // --chrome-edge: invisible in light, divider ring in Sumi Dark v3 ladder.
-    final chromeEdge = isDark ? nyan.divider : Colors.transparent;
+    final chromeEdge = isDark || nyan.paper ? nyan.floatingEdge : Colors.transparent;
     // Surface: use the topmost elevation tier in dark (surfaceRaised = #2E342B).
     final surface = isDark ? nyan.surfaceRaised : nyan.surface;
 
-    final borderRadius = BorderRadius.circular(NyanRadius.sheet);
+    final borderRadius = BorderRadius.circular(
+        nyan.paper ? NyanRadius.paperDialog : NyanRadius.sheet);
 
     return DecoratedBox(
       decoration: BoxDecoration(

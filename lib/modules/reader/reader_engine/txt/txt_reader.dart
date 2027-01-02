@@ -16,6 +16,7 @@ import '../../../../core/models/highlight.dart';
 import '../../../../core/services/reader_preferences_service.dart';
 import '../../../../core/utils/book_source_access.dart';
 import '../../widgets/highlightable_text.dart';
+import '../../widgets/reader_footer_text.dart';
 import '../reader_engine.dart';
 import '../text_search.dart';
 import '../text_layout_anchor.dart';
@@ -964,39 +965,25 @@ class TxtReaderEngine
                                     : Row(
                                   children: [
                                     Expanded(
-                                      child: Text(
+                                      child: ReaderFooterText(
                                         '${progressPercent.round()}%',
+                                        canvas: config.backgroundColor,
                                         textAlign: TextAlign.left,
-                                        style: TextStyle(
-                                          color: config.textColor
-                                              .withValues(alpha: 0.6),
-                                          fontSize: 10,
-                                        ),
                                       ),
                                     ),
                                     Expanded(
                                       flex: 2,
-                                      child: Text(
+                                      child: ReaderFooterText(
                                         chapterTitle,
+                                        canvas: config.backgroundColor,
                                         textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: config.textColor
-                                              .withValues(alpha: 0.6),
-                                          fontSize: 10,
-                                        ),
                                       ),
                                     ),
                                     Expanded(
-                                      child: Text(
+                                      child: ReaderFooterText(
                                         '$page / $total',
+                                        canvas: config.backgroundColor,
                                         textAlign: TextAlign.right,
-                                        style: TextStyle(
-                                          color: config.textColor
-                                              .withValues(alpha: 0.6),
-                                          fontSize: 10,
-                                        ),
                                       ),
                                     ),
                                   ],
@@ -1354,7 +1341,9 @@ class TxtReaderEngine
       if (scroll.isScrollingNotifier.value) scroll.jumpTo(scroll.pixels);
       return;
     }
-    if (_config.pageTurnMode == PageTurnMode.tap) {
+    // Scroll positions keep animating under "reduce motion" on their own.
+    if (_config.pageTurnMode == PageTurnMode.tap ||
+        WidgetsBinding.instance.disableAnimations) {
       scroll.jumpTo(target);
     } else {
       await scroll.animateTo(target,
@@ -1577,7 +1566,7 @@ class TxtReaderEngine
       _estimatedPaginationKey = paginationKey;
       _pageInfoNotifier.value++;
     } catch (e) {
-      debugPrint('Pagination error: $e');
+      debugPrint('Pagination error: ${e.runtimeType}');
     } finally {
       _inFlightPaginationKeys.remove(paginationKey);
     }

@@ -53,21 +53,25 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
+    final fontSize = nyan.paper ? NyanTypography.row : 15.0;
     final hasText = widget.controller.text.isNotEmpty;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 140),
       height: 44,
       decoration: BoxDecoration(
-        color: nyan.surface,
-        borderRadius: BorderRadius.circular(NyanRadius.control),
+        color: nyan.paper ? nyan.surfaceRaised : nyan.surface,
+        borderRadius: BorderRadius.circular(
+            nyan.paper ? NyanRadius.paperControl : NyanRadius.control),
         border: Border.all(
           color: _focused
-              ? nyan.primary
-              : nyan.divider.withValues(alpha: 0.50),
+              ? nyan.primary.withValues(alpha: nyan.paper ? 0.4 : 1)
+              : nyan.paper
+                  ? nyan.floatingEdge
+                  : nyan.divider.withValues(alpha: 0.50),
           width: 1.5,
         ),
-        boxShadow: _focused
+        boxShadow: _focused && !nyan.paper
             ? [
                 BoxShadow(
                   color: nyan.primary.withValues(alpha: 0.12),
@@ -92,7 +96,7 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
               focusNode: widget.focusNode,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: 15,
+                fontSize: fontSize,
                 fontWeight: FontWeight.w400,
                 height: 1.0,
                 color: nyan.textPrimary,
@@ -101,7 +105,7 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
                 hintText: widget.hint,
                 hintStyle: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: 15,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.w400,
                   height: 1.0,
                   color: nyan.textMuted,
@@ -112,6 +116,8 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
+                // The box around it is the field.
+                filled: nyan.paper ? false : null,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,
               ),
@@ -133,7 +139,9 @@ class _NyanSearchFieldState extends State<NyanSearchField> {
                     height: _kClearGlyphSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: nyan.textPrimary.withValues(alpha: 0.12),
+                      color: nyan.paper
+                          ? nyan.textSecondary
+                          : nyan.textPrimary.withValues(alpha: 0.12),
                     ),
                     child: Icon(
                       NyanIcons.close,

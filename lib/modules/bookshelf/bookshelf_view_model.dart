@@ -7,7 +7,9 @@ import 'package:path/path.dart' as path;
 import '../../core/models/book.dart';
 import '../../core/services/database_service.dart';
 import '../../core/services/bookshelf_preferences_service.dart';
+import '../../core/utils/book_cover_cache.dart';
 import '../../core/utils/book_cover_store.dart';
+import '../../core/utils/own_book_covers.dart';
 import '../../core/utils/book_source_access.dart';
 import '../../core/utils/book_source_platform.dart';
 
@@ -189,8 +191,8 @@ class BookshelfViewModel extends ChangeNotifier {
 
   /// The in-progress book opened most recently, independent of the shelf's
   /// sort order. A null `lastReadAt` counts as "never opened" and loses to any
-  /// timestamp; ties keep the shelf's sort order. Falls back to the first book
-  /// so the hero never disappears on a shelf with nothing in progress.
+  /// timestamp; ties keep the shelf's sort order. Null with nothing in progress:
+  /// a book nobody opened is not being read.
   static Book? resolveContinueReadingBook(List<Book> books) {
     Book? best;
     for (final book in books) {
@@ -203,7 +205,7 @@ class BookshelfViewModel extends ChangeNotifier {
         best = book;
       }
     }
-    return best ?? (books.isEmpty ? null : books.first);
+    return best;
   }
 
   // --- Interaction State ---
@@ -217,6 +219,7 @@ class BookshelfViewModel extends ChangeNotifier {
   List<Map<String, dynamic>> _lastDeletedBookMaps = [];
   List<Map<String, dynamic>> _lastDeletedBookmarkMaps = [];
   List<Map<String, dynamic>> _lastDeletedHighlightMaps = [];
+  Map<String, String> _lastDeletedChapterNames = {};
 
   // Physical file deletion is deferred past the undo toast so "Undo" can
   // still bring the book back with a working source. Committed when the
@@ -280,7 +283,13 @@ class BookshelfViewModel extends ChangeNotifier {
             [for (final b in _publicBooks.followedBy(_privateBooks)) b.contentSignature]));
         unawaited(BookCoverStore.sweepOrphans(
             [for (final b in _publicBooks.followedBy(_privateBooks)) b.coverPath]));
+        final ids = {
+          for (final b in _publicBooks.followedBy(_privateBooks)) b.id,
+        };
+        unawaited(BookCoverCache.sweepOrphans(ids));
+        unawaited(_prefs.forgetChapterNames((id) => !ids.contains(id)));
       }
+      unawaited(_findMissingSources());
     } catch (e) {
       debugPrint('Shelf load failed (${e.runtimeType})');
       _error = e.toString();
@@ -288,6 +297,28 @@ class BookshelfViewModel extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  // --- Books whose file is gone ---
+  Set<String> _missingSources = const {};
+
+  bool isSourceMissing(Book book) => _missingSources.contains(book.id);
+
+  /// Only plain paths: asking a content provider about every book is slow, and
+  /// opening one says so anyway.
+  Future<void> _findMissingSources() async {
+    final missing = <String>{};
+    for (final book in _publicBooks.followedBy(_privateBooks)) {
+      if (!book.isFilePathSource) continue;
+      try {
+        if (!await File(book.sourceLocator).exists()) missing.add(book.id);
+      } catch (_) {
+        missing.add(book.id); // A path the system refuses cannot be opened.
+      }
+    }
+    if (_disposed || setEquals(missing, _missingSources)) return;
+    _missingSources = missing;
+    notifyListeners();
   }
 
   void toggleSelectionMode({bool? active, String? initialBookId}) {
@@ -375,6 +406,11 @@ class BookshelfViewModel extends ChangeNotifier {
     try {
       await _db.deleteBooksWithAssociatedData(idsToDelete);
       await _dropCachedCopies(selectedBooks);
+      _lastDeletedChapterNames = {
+        for (final id in idsToDelete)
+          if (_prefs.chapterNameOf(id) case final name?) id: name,
+      };
+      await _prefs.forgetChapterNames(idsToDelete.contains);
 
       // Independent of the "also delete files" toggle: the grant is ours to
       // give back either way (Android silently evicts the oldest grants once
@@ -427,6 +463,7 @@ class BookshelfViewModel extends ChangeNotifier {
     final bookmarks = List<Map<String, dynamic>>.from(_lastDeletedBookmarkMaps);
     final highlights =
         List<Map<String, dynamic>>.from(_lastDeletedHighlightMaps);
+    final chapterNames = _lastDeletedChapterNames;
     _clearUndoSnapshot();
 
     // Before the restore, so a kill mid-restore cannot replay the deletion.
@@ -439,6 +476,9 @@ class BookshelfViewModel extends ChangeNotifier {
         bookmarks: bookmarks,
         highlights: highlights,
       );
+      for (final entry in chapterNames.entries) {
+        await _prefs.setChapterName(entry.key, entry.value);
+      }
       await loadBooks();
     } catch (e) {
       _error = e.toString();
@@ -491,6 +531,7 @@ class BookshelfViewModel extends ChangeNotifier {
       throw StateError('Private books survived erase');
     }
     await _dropCachedCopies(books);
+    await _prefs.forgetChapterNames(ids.contains);
     await _releaseGrants(_collectReleasableGrants(books));
 
     if (pathsToDelete.isNotEmpty) {
@@ -512,13 +553,14 @@ class BookshelfViewModel extends ChangeNotifier {
   /// Reclaims the SAF copy cache entries of [deleted]. Not deferred past the
   /// undo window: an undone book just re-copies on its next open. Signatures
   /// still held by a surviving book are kept.
-  Future<void> _dropCachedCopies(List<Book> deleted) {
+  Future<void> _dropCachedCopies(List<Book> deleted) async {
     final gone = {for (final b in deleted) b.id};
     final kept = {
       for (final b in _publicBooks.followedBy(_privateBooks))
         if (!gone.contains(b.id)) b.contentSignature,
     };
-    return BookSourceAccess.removeCachedCopies([
+    await OwnBookCovers.forget(gone);
+    await BookSourceAccess.removeCachedCopies([
       for (final b in deleted)
         if (!kept.contains(b.contentSignature)) b.contentSignature,
     ]);
@@ -528,6 +570,7 @@ class BookshelfViewModel extends ChangeNotifier {
     _lastDeletedBookMaps = [];
     _lastDeletedBookmarkMaps = [];
     _lastDeletedHighlightMaps = [];
+    _lastDeletedChapterNames = {};
   }
 
   /// Runs the deferred physical deletion (if any) and invalidates the undo
@@ -572,7 +615,7 @@ class BookshelfViewModel extends ChangeNotifier {
       try {
         await BookSourcePlatform.releasePersistedPermission(uri);
       } catch (e) {
-        debugPrint('Failed to release persisted permission: $e');
+        debugPrint('Failed to release persisted permission: ${e.runtimeType}');
       }
     }
   }
@@ -593,7 +636,7 @@ class BookshelfViewModel extends ChangeNotifier {
     try {
       await _prefs.setPendingFileDeletions(locators);
     } catch (e) {
-      debugPrint('Failed to persist pending file deletions: $e');
+      debugPrint('Failed to persist pending file deletions: ${e.runtimeType}');
     }
   }
 
@@ -626,7 +669,7 @@ class BookshelfViewModel extends ChangeNotifier {
       }
     } catch (e) {
       // Keep the list for the next launch rather than risk a wrong release.
-      debugPrint('Skipping grant recovery, shelf unreadable: $e');
+      debugPrint('Skipping grant recovery, shelf unreadable: ${e.runtimeType}');
       return;
     }
     await _releaseGrants([
@@ -647,12 +690,18 @@ class BookshelfViewModel extends ChangeNotifier {
     try {
       await _prefs.setPendingGrantReleases(uris);
     } catch (e) {
-      debugPrint('Failed to persist pending grant releases: $e');
+      debugPrint('Failed to persist pending grant releases: ${e.runtimeType}');
     }
   }
 
+  bool _disposed = false;
+
+  /// Where the reader last was in [book], for the "reading now" card.
+  String? chapterNameOf(Book book) => _prefs.chapterNameOf(book.id);
+
   @override
   void dispose() {
+    _disposed = true;
     // Honour the user's "also delete files" choice even if the shelf page
     // goes away before the grace window elapses.
     unawaited(_commitPendingFileDeletions());

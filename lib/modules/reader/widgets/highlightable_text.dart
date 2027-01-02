@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
+import '../../../core/theme/nyan_colors.dart';
 import 'text_selection_menu.dart';
 import 'reader_selectable_text.dart';
 import 'reader_text_gestures.dart';
@@ -264,6 +265,9 @@ class _HighlightableTextState extends State<HighlightableText> {
     // boundary and style each piece by what covers it. A recognizer belongs to
     // the highlight or link, not the piece.
     final text = widget.text;
+    final onDark = widget.backgroundColor.computeLuminance() < 0.5;
+    // Yellow is about as light as sepia and differs in hue only.
+    final underlined = widget.backgroundColor == NyanColors.readerBgSepia;
     final placed = <Highlight>[];
     var highlightedTo = 0;
     for (final highlight in paragraphHighlights) {
@@ -318,7 +322,16 @@ class _HighlightableTextState extends State<HighlightableText> {
           }
           style = style.copyWith(
             backgroundColor:
-                parseHighlightColor(highlight.colorCode).withValues(alpha: 0.4),
+                highlightFill(highlight.colorCode, onDark: onDark),
+            decoration: underlined
+                ? TextDecoration.combine([
+                    TextDecoration.underline,
+                    if (style.decoration case final own?) own,
+                  ])
+                : null,
+            decorationColor:
+                underlined ? highlightLine(highlight.colorCode) : null,
+            decorationThickness: underlined ? 1 : null,
           );
           // A link inside a highlight stays a link.
           recognizer ??= _acquireRecognizer(
@@ -415,6 +428,8 @@ class _HighlightableTextState extends State<HighlightableText> {
             );
           }
           editableTextState.hideToolbar();
+          // Done with it: the handles would stay over the text.
+          editableTextState.widget.focusNode.unfocus();
         },
         onCopy: () {
           if (selectedText.isNotEmpty) {

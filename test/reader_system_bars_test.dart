@@ -46,6 +46,70 @@ void main() {
 
   const shown = EdgeInsets.only(top: 24, bottom: 48);
 
+  testWidgets('the book underneath does not bring back what the new one hid',
+      (tester) async {
+    Future<void> pages({required bool below, bool? above}) =>
+        tester.pumpWidget(Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 800)),
+            child: Stack(children: [
+              for (final (key, hidden) in [('below', below), ('above', above)])
+                if (hidden != null)
+                  ReaderSystemBars(
+                      key: ValueKey(key),
+                      hidden: hidden,
+                      immersive: true,
+                      child: const SizedBox()),
+            ]),
+          ),
+        ));
+
+    await pages(below: true);
+    await pages(below: true, above: true);
+    await pages(below: false, above: true);
+    expect(modes.last, contains('immersiveSticky'));
+    await pages(below: false, above: false);
+    expect(modes.last, contains('edgeToEdge'));
+    // Back in the first book.
+    await pages(below: true);
+    expect(modes.last, contains('immersiveSticky'));
+    await tester.pumpWidget(const SizedBox());
+    expect(modes.last, contains('edgeToEdge'));
+  });
+
+  testWidgets('a book opened over another one gets the same text area',
+      (tester) async {
+    final areas = <String, EdgeInsets>{};
+    Future<void> pages(EdgeInsets insets, {required bool second}) =>
+        tester.pumpWidget(Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQueryData(
+                size: const Size(400, 800),
+                padding: insets,
+                viewPadding: insets),
+            child: Stack(children: [
+              for (final key in ['below', if (second) 'above'])
+                ReaderSystemBars(
+                  key: ValueKey(key),
+                  hidden: true,
+                  immersive: true,
+                  child: Builder(builder: (context) {
+                    areas[key] = ReaderSystemBars.bodyInsetsOf(context);
+                    return const SizedBox();
+                  }),
+                ),
+            ]),
+          ),
+        ));
+
+    await pages(shown, second: false);
+    await pages(const EdgeInsets.only(top: 24), second: true);
+    expect(areas['above'], areas['below']);
+    expect(areas['above']!.bottom, ReaderSystemBars.immersiveBottom);
+  });
+
   testWidgets('text area stays put while the bars come and go', (tester) async {
     await pump(tester, hidden: true, insets: shown);
     expect(modes.last, contains('immersiveSticky'));

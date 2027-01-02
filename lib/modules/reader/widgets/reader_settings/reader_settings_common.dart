@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../core/theme/nyan_radius.dart';
 import '../../../../core/theme/nyan_spacing.dart';
 import '../../../../core/theme/nyan_typography.dart';
+import '../../../../core/ui/components/nyan_switch.dart';
 import '../../../../core/ui/nyan_theme_context.dart';
 
 /// Minimum / maximum for reader typography controls (matches layout auto-scale range).
@@ -12,12 +13,7 @@ const double kReaderFontSizeMax = 32.0;
 const double kReaderLineHeightMin = 1.1;
 const double kReaderLineHeightMax = 2.5;
 
-/// Spec-aligned Knob container wrapping each reader-settings control group.
-/// Background: [NyanTheme.overlayField]; radius: [NyanRadius.cardNested] (16pt);
-/// padding: 14pt (`reader.jsx` `Knob { padding: 14 }`).
-/// Header: bold 15px label left + optional 13px meta hint right.
-///
-/// Source: `components/reader.jsx` `Knob`.
+/// One group of options: a name, an optional hint, and the controls.
 class ReaderSettingsKnob extends StatelessWidget {
   const ReaderSettingsKnob({
     super.key,
@@ -30,24 +26,15 @@ class ReaderSettingsKnob extends StatelessWidget {
   final String? hint;
   final Widget child;
 
-  // Spec: `reader.jsx` Knob { padding: 14 }.
-  static const double _kPadding = 14.0;
-  // Spec: 600 / 15px label.
-  static const double _kLabelSize = 15.0;
-  // Spec: marginBottom 11px between label row and control children.
-  static const double _kHeaderGap = 11.0;
-
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     return Container(
       decoration: BoxDecoration(
-        // Nested inside the floating dock-sheet → lift to overlayField so the
-        // tray reads as a raised inset, not a near-black hole (Sumi v6).
-        color: nyan.overlayField,
-        borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+        color: nyan.surfaceMuted,
+        borderRadius: BorderRadius.circular(NyanRadius.paperControl),
       ),
-      padding: const EdgeInsets.all(_kPadding),
+      padding: const EdgeInsets.all(NyanSpacing.space12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -66,7 +53,7 @@ class ReaderSettingsKnob extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    fontSize: _kLabelSize,
+                    fontSize: NyanTypography.row,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
                     color: nyan.textPrimary,
@@ -75,6 +62,8 @@ class ReaderSettingsKnob extends StatelessWidget {
               ),
               if (hint != null)
                 Flexible(
+                  // Names are short, hints are sentences.
+                  flex: 2,
                   child: Padding(
                     padding: const EdgeInsets.only(left: NyanSpacing.space8),
                     child: Text(
@@ -84,7 +73,7 @@ class ReaderSettingsKnob extends StatelessWidget {
                       textAlign: TextAlign.right,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: NyanTypography.meta,
+                        fontSize: NyanTypography.small,
                         fontWeight: FontWeight.w400,
                         height: 1.35,
                         color: nyan.textSecondary,
@@ -94,7 +83,7 @@ class ReaderSettingsKnob extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: _kHeaderGap),
+          const SizedBox(height: NyanSpacing.space8),
           child,
         ],
       ),
@@ -102,8 +91,7 @@ class ReaderSettingsKnob extends StatelessWidget {
   }
 }
 
-/// Ring thumb per spec `NyanSlider`: surface-white fill + activeColor ring @60% + soft lift.
-/// Source: `components/primitives.jsx` `NyanSlider` thumb style.
+/// A paper disc in an accent ring.
 class _NyanRingThumbShape extends SliderComponentShape {
   const _NyanRingThumbShape({
     required this.surfaceColor,
@@ -113,7 +101,6 @@ class _NyanRingThumbShape extends SliderComponentShape {
   final Color surfaceColor;
   final Color ringColor;
 
-  // Spec NyanSlider thumb: 20pt diameter (10pt radius).
   static const double _kRadius = 10.0;
 
   @override
@@ -135,38 +122,13 @@ class _NyanRingThumbShape extends SliderComponentShape {
     required double textScaleFactor,
     required Size sizeWithOverflow,
   }) {
-    final canvas = context.canvas;
-
-    // Spec: "0 1px 4px shadow@28%" lift
-    canvas.drawCircle(
-      center.translate(0, 1),
-      _kRadius,
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
-    );
-
-    // Spec: "0 0 0 1.5px ringColor@60%" — wider filled circle behind fill
-    canvas.drawCircle(
-      center,
-      _kRadius + 1.5,
-      Paint()
-        ..color = ringColor.withValues(alpha: 0.60)
-        ..style = PaintingStyle.fill,
-    );
-
-    // Surface white fill
-    canvas.drawCircle(
-      center,
-      _kRadius,
-      Paint()
-        ..color = surfaceColor
-        ..style = PaintingStyle.fill,
-    );
+    context.canvas
+      ..drawCircle(center, _kRadius, Paint()..color = ringColor)
+      ..drawCircle(center, _kRadius - 2, Paint()..color = surfaceColor);
   }
 }
 
-/// Shared slider with a floating percentage label while dragging.
+/// The slider of the reader's panels.
 class ReaderSettingsSlider extends StatefulWidget {
   const ReaderSettingsSlider({
     super.key,
@@ -176,15 +138,7 @@ class ReaderSettingsSlider extends StatefulWidget {
     this.min = 0.0,
     this.max = 1.0,
     this.divisions,
-    this.activeColor,
-    this.inactiveColor,
-    this.thumbColor,
-    this.enabled = true,
-    this.dragLabelAbove = false,
-    this.dragLabelBelowGap,
-    this.overlayRadius = 0,
-    this.horizontalStretch = 0,
-    this.edgeToEdgeTrack = false,
+    this.showPercent = false,
   });
 
   final double value;
@@ -193,19 +147,9 @@ class ReaderSettingsSlider extends StatefulWidget {
   final double min;
   final double max;
   final int? divisions;
-  final Color? activeColor;
-  final Color? inactiveColor;
-  final Color? thumbColor;
-  final bool enabled;
 
-  /// When true, drag % label sits above the track (ignored if [dragLabelBelowGap] is set).
-  final bool dragLabelAbove;
-
-  /// When non-null, drag % sits [dragLabelBelowGap] px below the track (fixed layout).
-  final double? dragLabelBelowGap;
-  final double overlayRadius;
-  final double horizontalStretch;
-  final bool edgeToEdgeTrack;
+  /// Shows the percentage below the track during a drag.
+  final bool showPercent;
 
   @override
   State<ReaderSettingsSlider> createState() => _ReaderSettingsSliderState();
@@ -216,32 +160,24 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final nyan = context.nyanTheme;
-    final effective = widget.enabled ? widget.onChanged : null;
-    final effectiveActiveColor = widget.activeColor ?? nyan.primaryDeep;
-    // Spec `NyanSlider`: inactive track = textPrimary@12% (overridable per-call).
-    final effectiveInactiveColor =
-        widget.inactiveColor ?? nyan.textPrimary.withValues(alpha: 0.12);
+    final effective = widget.onChanged;
+    final accent = nyan.primary;
+    final inactive = nyan.textPrimary.withValues(alpha: 0.10);
 
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(
-        // Spec NyanSlider: track height 6px.
         trackHeight: 6,
-        // Divisions only snap the value; the design spec has no tick dots.
+        // Divisions only snap the value; no tick dots.
         tickMarkShape: SliderTickMarkShape.noTickMark,
         thumbShape: _NyanRingThumbShape(
           surfaceColor: nyan.surface,
-          ringColor: effectiveActiveColor,
+          ringColor: accent,
         ),
-        overlayShape: RoundSliderOverlayShape(overlayRadius: widget.overlayRadius),
-        trackShape: widget.edgeToEdgeTrack
-            ? const _EdgeToEdgeRoundedSliderTrackShape()
-            : const RoundedRectSliderTrackShape(),
-        thumbColor: effectiveActiveColor,
-        overlayColor: effectiveActiveColor.withValues(alpha: 0.12),
-        activeTrackColor: effectiveActiveColor,
-        inactiveTrackColor: effectiveInactiveColor,
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
+        trackShape: const _EdgeToEdgeRoundedSliderTrackShape(),
+        activeTrackColor: accent,
+        inactiveTrackColor: inactive,
       ),
       child: Slider(
         value: widget.value,
@@ -261,67 +197,75 @@ class _ReaderSettingsSliderState extends State<ReaderSettingsSlider> {
             : null,
       ),
     );
-    final sliderChild = widget.horizontalStretch == 0
-        ? slider
-        : LayoutBuilder(
-            builder: (context, constraints) {
-              final stretchedWidth =
-                  constraints.maxWidth + (widget.horizontalStretch * 2);
-              return Align(
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: stretchedWidth,
-                  child: slider,
-                ),
-              );
-            },
-          );
-
-    final labelStyle = theme.textTheme.labelSmall?.copyWith(
-      fontSize: 10,
-      fontWeight: FontWeight.w600,
-      color: (widget.activeColor ?? theme.colorScheme.primary)
-          .withValues(alpha: 0.82),
-    );
-
-    final dragLabel = AnimatedOpacity(
-      opacity: _isDragging && effective != null ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 160),
-      child: Text(
-        '${(widget.value * 100).round()}%',
-        style: labelStyle,
-      ),
-    );
-
-    final gap = widget.dragLabelBelowGap;
-    if (gap != null) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          sliderChild,
-          SizedBox(height: gap),
-          SizedBox(
-            height: 14,
-            child: Center(child: dragLabel),
-          ),
-        ],
-      );
-    }
+    if (!widget.showPercent) return slider;
 
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
       children: [
-        sliderChild,
+        slider,
         Positioned(
-          top: widget.dragLabelAbove ? -20 : null,
-          bottom: widget.dragLabelAbove ? null : -12,
-          child: dragLabel,
+          bottom: -NyanSpacing.space4,
+          child: AnimatedOpacity(
+            opacity: _isDragging && effective != null ? 1.0 : 0.0,
+            duration: const Duration(milliseconds: 160),
+            child: Text(
+              '${(widget.value * 100).round()}%',
+              style: TextStyle(
+                fontFamily: NyanTypography.uiFontFamily,
+                fontSize: NyanTypography.small,
+                fontWeight: FontWeight.w600,
+                height: 1.0,
+                color: nyan.textPrimary,
+              ),
+            ),
+          ),
         ),
       ],
     );
   }
+}
+
+/// Label and switch; the whole row toggles, for a full-height tap target.
+class ReaderSettingsSwitchRow extends StatelessWidget {
+  const ReaderSettingsSwitchRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(!value),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: NyanTypography.uiFontFamily,
+                    fontSize: NyanTypography.label,
+                    fontWeight: FontWeight.w400,
+                    height: 1.35,
+                    color: context.nyanTheme.textPrimary,
+                  ),
+                ),
+              ),
+              NyanSwitch(value: value, onChanged: onChanged),
+            ],
+          ),
+        ),
+      );
 }
 
 /// Uses the whole available width for track rect to align sliders with

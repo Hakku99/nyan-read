@@ -9,9 +9,12 @@ library;
 
 import 'dart:async';
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nyan_read/core/utils/book_cover_cache.dart';
 import 'package:nyan_read/core/services/biometric_service.dart';
 import 'package:nyan_read/core/services/bookshelf_preferences_service.dart';
 import 'package:nyan_read/core/services/database_service.dart';
@@ -83,6 +86,8 @@ void main() {
   late PrivacyLockService service;
 
   setUp(() async {
+    // No disk here: a widget test's clock does not wait for one.
+    BookCoverCache.cacheRoot = () async => throw const FileSystemException();
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
     db = _FakeDb()..books['p1'] = _row('p1', isPrivate: true);

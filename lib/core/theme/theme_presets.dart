@@ -54,6 +54,10 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
   final Color fabBackground;
   final Color fabForeground;
 
+  /// True on the look of AGENTS.md §4. Shared components draw both looks while
+  /// pages move over one by one; remove this once all of them have.
+  final bool paper;
+
   static const Color creamRecess = NyanColors.creamSurfaceMuted;
 
   const NyanTheme({
@@ -84,9 +88,12 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
     required this.errorAccentColor,
     required this.fabBackground,
     required this.fabForeground,
+    this.paper = false,
   });
 
-  Color get onPrimary => brightness == Brightness.dark
+  Color get onPrimary => paper
+      ? primaryButtonForeground
+      : brightness == Brightness.dark
       ? NyanColors.inkNightOnPrimary
       : NyanColors.white;
   Color get onSecondary => NyanColors.white;
@@ -96,8 +103,33 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       ? NyanColors.white.withValues(alpha: 0.08)
       : divider;
 
+  /// Edge of what floats over the page (dialogs, sheets, popovers): soft, as
+  /// the raised paper and its shadow already tell the layers apart.
+  Color get floatingEdge =>
+      paper ? Color.lerp(surface, textPrimary, 0.09)! : divider;
+
+  /// Track of a switch that is off. Outside the reader it is kept faint on
+  /// purpose: off asks for no attention, and the thumb's side shows the state.
+  Color get switchOff => paper
+      ? borderColor
+      : Color.lerp(
+          divider,
+          brightness == Brightness.dark
+              ? NyanColors.paperDarkBorder
+              : NyanColors.paperLightBorder,
+          0.3,
+        )!;
+
+  /// Dims the page below a dialog or a sheet.
+  Color get scrim => brightness == Brightness.dark
+      ? NyanColors.readerScrim
+      : NyanColors.sheetScrim;
+
   ThemeData get themeData {
     final transparentSurface = surface.withValues(alpha: 0);
+    final inputRadius = paper ? NyanRadius.paperControl : NyanRadius.input;
+    final sheetRadius = paper ? NyanRadius.paperDialog : NyanRadius.sheet;
+    final panelRadius = paper ? NyanRadius.paperDialog : NyanRadius.panel;
     final softError = brightness == Brightness.dark
         ? errorSecondaryTextColor
         : errorPrimaryTextColor;
@@ -146,7 +178,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
         foregroundColor: fabForeground,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
+          borderRadius: BorderRadius.circular(inputRadius),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -155,7 +187,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
           foregroundColor: primaryButtonForeground,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(NyanRadius.input),
+            borderRadius: BorderRadius.circular(inputRadius),
           ),
           padding: const EdgeInsets.symmetric(
             horizontal: NyanSpacing.space24,
@@ -171,7 +203,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
           foregroundColor: brightness == Brightness.dark ? primary : onPrimary,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(NyanRadius.input),
+            borderRadius: BorderRadius.circular(inputRadius),
             side: brightness == Brightness.dark
                 ? BorderSide(color: primary.withValues(alpha: 0.5), width: 1)
                 : BorderSide.none,
@@ -185,7 +217,8 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primary,
-          textStyle: const TextStyle(fontWeight: FontWeight.bold),
+          textStyle: TextStyle(
+              fontWeight: paper ? FontWeight.w600 : FontWeight.bold),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -194,24 +227,27 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surface,
+        // Told from the paper by its tone, not by a line.
+        fillColor: paper ? surfaceMuted : surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: NyanSpacing.space16,
           vertical: NyanSpacing.space12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
+          borderRadius: BorderRadius.circular(inputRadius),
           borderSide: BorderSide(color: divider),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
+          borderRadius: BorderRadius.circular(inputRadius),
           borderSide: BorderSide(color: divider),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.input),
+          borderRadius: BorderRadius.circular(inputRadius),
           borderSide: BorderSide(color: primary, width: 1.5),
         ),
         labelStyle: TextStyle(color: textSecondary),
+        // Without an outline there is no line for a label to sit on.
+        floatingLabelBehavior: paper ? FloatingLabelBehavior.never : null,
         hintStyle: TextStyle(color: textSecondary.withValues(alpha: 0.7)),
       ),
       // Dialogs and sheets sit on the highest elevation tier (surfaceRaised).
@@ -221,14 +257,14 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
         backgroundColor: surfaceRaised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(NyanRadius.sheet),
+            top: Radius.circular(sheetRadius),
           ),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceRaised,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(NyanRadius.panel),
+          borderRadius: BorderRadius.circular(panelRadius),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -245,8 +281,18 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       textTheme: NyanTypography.textTheme(
         textMain: textPrimary,
         textSecondary: textSecondary,
+        meta: paper ? NyanTypography.small : NyanTypography.meta,
       ),
       iconTheme: IconThemeData(color: textPrimary),
+      // Left out, a selection keeps the colour of the app's own theme, which
+      // can be a light one around a dark page.
+      textSelectionTheme: paper
+          ? TextSelectionThemeData(
+              cursorColor: primary,
+              selectionHandleColor: primary,
+              selectionColor: primary.withValues(alpha: 0.3),
+            )
+          : null,
       shadowColor: textPrimary,
     );
   }
@@ -280,6 +326,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
     Color? errorAccentColor,
     Color? fabBackground,
     Color? fabForeground,
+    bool? paper,
   }) {
     return NyanTheme(
       preset: preset ?? this.preset,
@@ -313,6 +360,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
       errorAccentColor: errorAccentColor ?? this.errorAccentColor,
       fabBackground: fabBackground ?? this.fabBackground,
       fabForeground: fabForeground ?? this.fabForeground,
+      paper: paper ?? this.paper,
     );
   }
 
@@ -359,6 +407,7 @@ class NyanTheme extends ThemeExtension<NyanTheme> {
           Color.lerp(errorAccentColor, other.errorAccentColor, t)!,
       fabBackground: Color.lerp(fabBackground, other.fabBackground, t)!,
       fabForeground: Color.lerp(fabForeground, other.fabForeground, t)!,
+      paper: t < 0.5 ? paper : other.paper,
     );
   }
 }
@@ -432,6 +481,108 @@ final Map<ThemePreset, NyanTheme> themePresets = {
     fabForeground: NyanColors.inkNightOnPrimary,
   ),
 };
+
+/// The reader's look (AGENTS.md §4.2.1) on a page of colour [canvas]: bars,
+/// panels and dialogs are the same paper as the text.
+NyanTheme readerNyanTheme(Color canvas) {
+  final dark = canvas.computeLuminance() < 0.5;
+  final standard =
+      canvas == NyanColors.paperLight || canvas == NyanColors.paperDark;
+  final text = dark ? NyanColors.paperDarkText : NyanColors.paperLightText;
+  final primary =
+      dark ? NyanColors.paperDarkPrimary : NyanColors.paperLightPrimary;
+  final onPrimary =
+      dark ? NyanColors.paperDarkOnPrimary : NyanColors.paperLightOnPrimary;
+  // The table's greys are made for its own two papers. On sepia they miss the
+  // contrast they need, and the muted fill cannot be told from the page.
+  Color grey(Color color) =>
+      standard ? color : Color.lerp(color, text, 0.2)!;
+  final error =
+      grey(dark ? NyanColors.paperDarkError : NyanColors.paperLightError);
+  final secondary = grey(dark
+      ? NyanColors.paperDarkTextSecondary
+      : NyanColors.paperLightTextSecondary);
+  final muted = !standard
+      ? Color.lerp(canvas, text, 0.08)!
+      : dark
+          ? NyanColors.paperDarkMuted
+          : NyanColors.paperLightMuted;
+  final raised = switch (canvas) {
+    NyanColors.paperLight => NyanColors.paperLightRaised,
+    NyanColors.paperDark => NyanColors.paperDarkRaised,
+    NyanColors.readerBgSepia => NyanColors.readerBgSepiaRaised,
+    NyanColors.readerBgCharcoal => NyanColors.readerBgCharcoalRaised,
+    _ => dark
+        ? Color.lerp(canvas, text, 0.08)!
+        : Color.lerp(canvas, NyanColors.paperLightRaised, 0.6)!,
+  };
+  final base =
+      themePresets[dark ? ThemePreset.sumiDark : ThemePreset.creamLight]!;
+  return base.copyWith(
+    paper: true,
+    primary: primary,
+    primaryDeep: dark ? primary : NyanColors.paperLightPrimaryDeep,
+    accent: primary,
+    surface: canvas,
+    surfaceRaised: raised,
+    surfaceMuted: muted,
+    overlayField: muted,
+    divider: muted,
+    background: !standard
+        ? canvas
+        : dark
+            ? NyanColors.paperDarkBackground
+            : NyanColors.paperLightBackground,
+    textPrimary: text,
+    textSecondary: secondary,
+    textMuted: secondary,
+    borderColor:
+        grey(dark ? NyanColors.paperDarkBorder : NyanColors.paperLightBorder),
+    primaryButtonBackground: primary,
+    primaryButtonForeground: onPrimary,
+    fabBackground: primary,
+    fabForeground: onPrimary,
+    successColor: primary,
+    warningColor: error,
+    infoColor: secondary,
+    errorPrimaryTextColor: error,
+    errorSecondaryTextColor: error,
+    errorAccentColor: error,
+    errorBackgroundColor: muted,
+  );
+}
+
+/// [nyan] for what lies on a raised layer.
+NyanTheme floatingNyanTheme(NyanTheme nyan) {
+  // Already on one: a prompt over a dialog.
+  if (nyan.surface == nyan.surfaceRaised) return nyan;
+  final dark = nyan.brightness == Brightness.dark;
+  // Dark insets go down to the page. Going further up would leave small print
+  // and edges on them with too little contrast.
+  final inset = dark ? nyan.surface : nyan.surfaceMuted;
+  return nyan.copyWith(
+    surface: nyan.surfaceRaised,
+    surfaceMuted: inset,
+    overlayField: inset,
+    divider: inset,
+    errorBackgroundColor: inset,
+    borderColor: dark
+        ? Color.lerp(nyan.borderColor, nyan.textPrimary, 0.15)!
+        : nyan.borderColor,
+  );
+}
+
+final _floatingThemes = <Color, ThemeData>{};
+
+/// [floatingNyanTheme] as [ThemeData], kept per paper.
+ThemeData floatingThemeData(NyanTheme nyan) =>
+    _floatingThemes[nyan.surface] ??= floatingNyanTheme(nyan).themeData;
+
+final _readerThemes = <Color, ThemeData>{};
+
+/// [readerNyanTheme] as [ThemeData]; kept, as it is asked for on every build.
+ThemeData readerThemeData(Color canvas) =>
+    _readerThemes[canvas] ??= readerNyanTheme(canvas).themeData;
 
 NyanTheme resolveNyanTheme(ThemeData theme) {
   return theme.extension<NyanTheme>() ?? themePresets[ThemePreset.creamLight]!;

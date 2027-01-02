@@ -62,9 +62,9 @@ void main() {
     expect(BookshelfViewModel.resolveContinueReadingBook(books)!.id, 'zeta');
   });
 
-  test('continue reading falls back to first book / null', () {
-    expect(BookshelfViewModel.resolveContinueReadingBook([b('x', 0, null)])!.id,
-        'x');
+  test('a book nobody opened is not being read', () {
+    expect(BookshelfViewModel.resolveContinueReadingBook([b('x', 0, null)]),
+        isNull);
     expect(BookshelfViewModel.resolveContinueReadingBook([]), isNull);
   });
 

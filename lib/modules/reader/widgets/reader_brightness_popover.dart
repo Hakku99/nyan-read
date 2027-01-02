@@ -5,6 +5,7 @@ import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/theme/theme_presets.dart';
+import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -32,10 +33,12 @@ class ReaderBrightnessPopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!visible) return const SizedBox.shrink();
+    return NyanFloating(builder: _buildCard);
+  }
 
+  Widget _buildCard(BuildContext context) {
     final nyan = context.nyanTheme;
     final loc = AppLocalizations.of(context)!;
-    final isDark = nyan.brightness == Brightness.dark;
 
     return Positioned.fill(
       child: GestureDetector(
@@ -60,11 +63,9 @@ class ReaderBrightnessPopover extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(NyanSpacing.space20),
                   decoration: BoxDecoration(
-                    color: nyan.surfaceRaised,
-                    borderRadius: BorderRadius.circular(NyanRadius.sheet),
-                    border: Border.all(
-                      color: isDark ? nyan.divider : Colors.transparent,
-                    ),
+                    color: nyan.surface,
+                    borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
+                    border: Border.all(color: nyan.floatingEdge),
                     boxShadow: NyanShadows.lightCard(nyan),
                   ),
                   child: Column(
@@ -90,44 +91,26 @@ class ReaderBrightnessPopover extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
-            color: nyan.primary.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(NyanRadius.control),
+            color: nyan.surfaceMuted,
+            borderRadius: BorderRadius.circular(NyanRadius.paperControl),
           ),
           alignment: Alignment.center,
-          child: Icon(NyanIcons.sun, size: 20, color: nyan.primaryDeep),
+          child: Icon(NyanIcons.sun, size: 20, color: nyan.textPrimary),
         ),
         const SizedBox(width: NyanSpacing.space12),
         Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                loc.readerBrightness,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.1,
-                  height: 1.15,
-                  color: nyan.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                loc.readerBrightnessHint,
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.2,
-                  color: nyan.textMuted,
-                ),
-              ),
-            ],
+          child: Text(
+            loc.readerBrightness,
+            style: TextStyle(
+              fontFamily: NyanTypography.uiFontFamily,
+              fontSize: NyanTypography.row,
+              fontWeight: FontWeight.w600,
+              height: 1.15,
+              color: nyan.textPrimary,
+            ),
           ),
         ),
         const SizedBox(width: NyanSpacing.space8),
@@ -137,10 +120,10 @@ class ReaderBrightnessPopover extends StatelessWidget {
             '${(v.clamp(0.0, 1.0) * 100).round()}%',
             style: TextStyle(
               fontFamily: NyanTypography.monoFontFamily,
-              fontSize: 18,
+              fontSize: NyanTypography.row,
               fontWeight: FontWeight.w600,
               height: 1.0,
-              color: nyan.primaryDeep,
+              color: nyan.textPrimary,
             ),
           ),
         ),
@@ -151,22 +134,20 @@ class ReaderBrightnessPopover extends StatelessWidget {
   Widget _sliderRow(NyanTheme nyan) {
     return Row(
       children: [
-        Icon(NyanIcons.moon, size: 18, color: nyan.textMuted),
+        Icon(NyanIcons.moon, size: 20, color: nyan.textSecondary),
         const SizedBox(width: NyanSpacing.space12),
         Expanded(
           child: ValueListenableBuilder<double>(
             valueListenable: controller.uiBrightnessValue,
             builder: (context, v, _) => ReaderSettingsSlider(
               value: v.clamp(0.0, 1.0),
-              activeColor: nyan.primaryDeep,
-              inactiveColor: nyan.surfaceMuted,
-              thumbColor: nyan.primaryDeep,
               onChanged: controller.setFromSlider,
+              onChangeEnd: controller.commitFromSlider,
             ),
           ),
         ),
         const SizedBox(width: NyanSpacing.space12),
-        Icon(NyanIcons.sun, size: 18, color: nyan.textMuted),
+        Icon(NyanIcons.sun, size: 20, color: nyan.textSecondary),
       ],
     );
   }

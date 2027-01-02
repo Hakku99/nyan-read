@@ -25,7 +25,8 @@ void main() {
               label: label,
               selected: selected,
               icon: icon,
-              onPressed: onPressed,
+              // Null is its own look: out of use.
+              onPressed: onPressed ?? () {},
             ),
           ),
         ),

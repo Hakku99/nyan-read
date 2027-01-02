@@ -19,6 +19,9 @@ The reader is organized as a small layered system:
    - `ReadingProgressManager` owns progress polling, save cadence, and restore.
    - `ContentMetaManager` owns chapters, current chapter sync, bookmarks, highlights, and snippet backfill.
    - `ReaderSettingsManager` owns reader typography/theme settings and persistence.
+     Stored background colours are ids: `paintedCanvas` decides what the standard two look like.
+   - Reader chrome, its dialogs and the search page use `readerThemeData(canvas)` (AGENTS.md §4). Pages pushed over
+     the book that still have the old look get the app theme in the canvas's brightness.
 
 4. Engine contract layer
    - `ReaderEngine` defines the shared engine lifecycle and navigation contract.
@@ -370,6 +373,8 @@ Navigation and restore (01A/02, 2026-10-19):
   pixel motion. It does not pass negative alignment to `ItemScrollController`
   or import dependency internals. Adjacent turns avoid the positioned list's
   two-list `scrollTo` transition.
+- While the system disables animations, every engine jumps to the same target in
+  swipe mode too: scroll positions ignore that setting on their own.
 - Restore synchronously establishes an index anchor and applies its saved
   leading-edge pixel offset before the next paint. Pre-attachment targets stay
   in the engine and are applied once metrics become available; the initial

@@ -1,15 +1,16 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
-import '../../../core/ui/nyan_icons.dart';
+import '../../../core/ui/components/nyan_primary_button.dart';
+import '../../../core/ui/nyan_theme_context.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Full-screen eye-rest nudge shown over the reader after the configured
-/// reading interval. The scrim is the same dark wash in both themes so white
-/// text always reads correctly against it — intentionally ignores NyanTheme
-/// background colours here (same as the design spec's deliberate choice).
+/// reading interval. The page is put away for the while: the point is not to
+/// read.
 ///
 /// [remaining] counts down from [total] (seconds). [onSkip] is called when
 /// the user taps "Continue reading" before the countdown completes; the reader
@@ -26,221 +27,123 @@ class RestReminderOverlay extends StatelessWidget {
   final int total;
   final VoidCallback onSkip;
 
-  // Spec hardcodes this matcha green in both cream and dark themes — the rest
-  // overlay has its own scrim so the ring must always read on dark.
-  static const Color _kRingColor = Color(0xFFA9B690);
+  static const double _ringSize = 168;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Dark scrim + blur — same gradient in both themes so white reads.
-        BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xBD1C201E), // rgba(28,32,30,.74)
-                  Color(0xD1141715), // rgba(20,23,21,.82)
-                ],
-              ),
-            ),
-            child: const SizedBox.expand(),
-          ),
-        ),
+    final nyan = context.nyanTheme;
+    final loc = AppLocalizations.of(context)!;
+    TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
+          fontFamily: NyanTypography.uiFontFamily,
+          fontSize: size,
+          fontWeight: weight,
+          height: 1.4,
+          color: color,
+        );
 
-        // Content column — centred, not scrollable.
-        SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // ── Countdown ring ───────────────────────────────────────
-                  SizedBox(
-                    width: 168,
-                    height: 168,
-                    child: Stack(
-                      alignment: Alignment.center,
+    return Material(
+      color: nyan.background,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(NyanSpacing.space24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox.square(
+                  dimension: _ringSize,
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      progress: remaining / total,
+                      ringColor: nyan.primary,
+                      trackColor: nyan.surfaceMuted,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        CustomPaint(
-                          size: const Size(168, 168),
-                          painter: _RingPainter(
-                            progress: remaining / total,
-                            ringColor: _kRingColor,
-                          ),
+                        Text(
+                          '${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
+                          style: style(NyanTypography.title, FontWeight.w600,
+                                  nyan.textPrimary)
+                              .copyWith(fontFeatures: const [
+                            // The digits must not sway as they count.
+                            FontFeature.tabularFigures(),
+                          ]),
                         ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              '${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
-                              style: const TextStyle(
-                                fontFamily: NyanTypography.uiFontFamily,
-                                // light weight keeps the countdown calm
-                                fontSize: NyanTypography.restReminderTimer,
-                                fontWeight: FontWeight.w300,
-                                height: 1.0,
-                                letterSpacing: -1,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            const Text(
-                              'REMAINING',
-                              style: TextStyle(
-                                fontFamily: NyanTypography.uiFontFamily,
-                                fontSize: NyanTypography.caption, // 11pt
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.6,
-                                color: Color(0x99FFFFFF), // white@60%
-                              ),
-                            ),
-                          ],
+                        Text(
+                          loc.restReminderRemaining,
+                          style: style(NyanTypography.small, FontWeight.w400,
+                              nyan.textSecondary),
                         ),
                       ],
                     ),
                   ),
-
-                  const SizedBox(height: 28),
-
-                  // ── Title ────────────────────────────────────────────────
-                  const Text(
-                    'Rest your eyes',
+                ),
+                const SizedBox(height: NyanSpacing.space24),
+                Text(
+                  loc.restReminderTitle,
+                  textAlign: TextAlign.center,
+                  style: style(NyanTypography.heading, FontWeight.w600,
+                      nyan.textPrimary),
+                ),
+                const SizedBox(height: NyanSpacing.space8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: Text(
+                    loc.restReminderBody,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: NyanTypography.restReminderTitle, // 21pt
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
-                      letterSpacing: -0.2,
-                      color: Colors.white,
-                    ),
+                    style: style(NyanTypography.label, FontWeight.w400,
+                        nyan.textSecondary),
                   ),
-
-                  const SizedBox(height: 9),
-
-                  // ── Body ─────────────────────────────────────────────────
-                  const SizedBox(
-                    width: 244,
-                    child: Text(
-                      'Eyes off the page for a bit — go watch the world go by.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 14, // matches reader error view
-                        fontWeight: FontWeight.w400,
-                        height: 1.55,
-                        color: Color(0xB8FFFFFF), // white@72%
-                      ),
-                    ),
+                ),
+                const SizedBox(height: NyanSpacing.space32),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: NyanPrimaryButton(
+                    label: loc.continueReading,
+                    onPressed: onSkip,
                   ),
-
-                  const SizedBox(height: 30),
-
-                  // ── "Continue reading" button ────────────────────────────
-                  // Stadium 999 is a deliberate choice for this
-                  // full-screen overlay CTA.
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onSkip,
-                        child: Container(
-                          height: 46,
-                          padding: const EdgeInsets.symmetric(horizontal: 22),
-                          decoration: BoxDecoration(
-                            color: const Color(0xEBFFFFFF), // white@92%
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                NyanIcons.fastForward,
-                                size: 15,
-                                color: Color(0xFF3A3A36),
-                              ),
-                              SizedBox(width: 7),
-                              Text(
-                                'Continue reading',
-                                style: TextStyle(
-                                  fontFamily: NyanTypography.uiFontFamily,
-                                  fontSize: NyanTypography.buttonCompact, // 14pt
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.0,
-                                  color: Color(0xFF3A3A36),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }
 
-// ── Ring painter ──────────────────────────────────────────────────────────────
-
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress, required this.ringColor});
+  const _RingPainter({
+    required this.progress,
+    required this.ringColor,
+    required this.trackColor,
+  });
 
-  final double progress; // 0.0–1.0 (fraction of rest time remaining)
+  /// Fraction of the rest time remaining.
+  final double progress;
   final Color ringColor;
+  final Color trackColor;
 
-  static const double _strokeWidth = 9;
-  static const double _radius = 64;
+  static const double _strokeWidth = 8;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    const sweepAngle = 2 * math.pi;
-
-    // Track arc — full circle, white@18%.
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: _radius),
-      -math.pi / 2,
-      sweepAngle,
-      false,
-      Paint()
-        ..color = const Color(0x2DFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _strokeWidth
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Progress arc — covers the remaining fraction, matcha primary.
+    final rect = (Offset.zero & size).deflate(_strokeWidth / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _strokeWidth
+      ..strokeCap = StrokeCap.round;
+    canvas.drawOval(rect, paint..color = trackColor);
     if (progress > 0) {
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: _radius),
-        -math.pi / 2,
-        sweepAngle * progress,
-        false,
-        Paint()
-          ..color = ringColor
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = _strokeWidth
-          ..strokeCap = StrokeCap.round,
-      );
+      canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress, false,
+          paint..color = ringColor);
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.ringColor != ringColor;
+      old.progress != progress ||
+      old.ringColor != ringColor ||
+      old.trackColor != trackColor;
 }

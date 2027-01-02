@@ -10,8 +10,6 @@ void main() {
   Future<void> pumpSlider(
     WidgetTester tester, {
     double value = 0.5,
-    Color? activeColor,
-    Color? inactiveColor,
     ValueChanged<double>? onChanged,
     ValueChanged<double>? onChangeEnd,
   }) async {
@@ -23,8 +21,6 @@ void main() {
             value: value,
             onChanged: onChanged ?? (_) {},
             onChangeEnd: onChangeEnd,
-            activeColor: activeColor,
-            inactiveColor: inactiveColor,
           ),
         ),
       ),

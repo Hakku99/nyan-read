@@ -13,8 +13,10 @@ import 'package:nyan_read/core/services/reader_preferences_service.dart';
 import 'package:nyan_read/core/services/reading_reminder_service.dart';
 import 'package:nyan_read/core/services/riverpod_providers.dart';
 import 'package:nyan_read/core/theme/nyan_colors.dart';
+import 'package:nyan_read/core/theme/theme_presets.dart';
 import 'package:nyan_read/core/ui/nyan_icons.dart';
 import 'package:nyan_read/l10n/app_localizations.dart';
+import 'package:nyan_read/modules/bookmark/bookmark_list_page.dart';
 import 'package:nyan_read/modules/reader/controllers/reader_controller_provider.dart';
 import 'package:nyan_read/modules/reader/reader_engine/page_turn_request.dart';
 import 'package:nyan_read/modules/reader/reader_engine/reader_engine.dart';
@@ -135,6 +137,22 @@ void main() {
     expect(chrome(), Brightness.dark);
   });
 
+  testWidgets('pages that have not moved to the new look keep the old one',
+      (tester) async {
+    await openReader(tester, canvas: NyanColors.readerBgCharcoal);
+    NyanTheme look(Type page) =>
+        Theme.of(tester.element(find.byType(page))).extension<NyanTheme>()!;
+    expect(look(OnePaperDock).paper, isTrue);
+    expect(look(OnePaperDock).surface, NyanColors.readerBgCharcoal);
+
+    await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bookmarks'));
+    await tester.pumpAndSettle();
+    expect(look(BookmarkListPage).paper, isFalse);
+    expect(look(BookmarkListPage).brightness, Brightness.dark);
+  });
+
   testWidgets('every top-bar button has a name; the bookmark one has two',
       (tester) async {
     await openReader(tester);
@@ -172,7 +190,7 @@ void main() {
       theme: MockThemeManager().currentThemeData,
       home: Scaffold(
         body: ReaderSettingsThemePanel(
-          currentBackground: NyanColors.readerPaperDefault,
+          currentBackground: NyanColors.paperLight,
           onSelectBackground: (_) => picks++,
           followsAppTheme: true,
           onToggleFollowsAppTheme: (_) {},
@@ -180,7 +198,7 @@ void main() {
         ),
       ),
     ));
-    await tester.tap(find.text('Cream'));
+    await tester.tap(find.text('Off-white'));
     expect(picks, 0);
     await tester.tap(find.text('Sepia'));
     expect(picks, 1);
@@ -265,6 +283,13 @@ void main() {
     await tester.tapAt(tester.getCenter(find.byType(ReaderPage)));
     await tester.pumpAndSettle();
     final topBar = tester.getRect(find.byTooltip('Brightness'));
+    // Bars and cards are one kind of layer (AGENTS.md §4.3).
+    Color paperAround(Finder inside) =>
+        Theme.of(tester.element(inside)).colorScheme.surface;
+    final page = Theme.of(tester.element(find.byType(OnePaperDock)));
+    final bar = paperAround(find.byTooltip('Brightness'));
+    expect(bar, isNot(page.colorScheme.surface));
+    expect(paperAround(find.byType(DockFooter)), bar);
 
     await tester.tap(find.byIcon(NyanIcons.sun));
     await tester.pumpAndSettle();
@@ -274,6 +299,11 @@ void main() {
         matching: find.byType(Slider)));
     expect(tester.getRect(find.text('Brightness')).top,
         greaterThan(topBar.bottom));
+    expect(
+        paperAround(find.descendant(
+            of: find.byType(ReaderBrightnessPopover),
+            matching: find.byType(Slider))),
+        bar);
     expect(slider.bottom, lessThan(1200 * .3));
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

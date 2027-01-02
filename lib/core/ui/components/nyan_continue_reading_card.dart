@@ -6,272 +6,165 @@ import '../../theme/nyan_radius.dart';
 import '../../theme/nyan_shadows.dart';
 import '../../theme/nyan_spacing.dart';
 import '../../theme/nyan_typography.dart';
-import 'nyan_book_cover_art.dart';
-import 'nyan_primary_button.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
-import '../../theme/theme_presets.dart';
+import 'nyan_book_cover.dart';
+import 'nyan_reading_progress.dart';
 
-/// Collapsible "Continue Reading" hero card — bundle3.jsx ContinueCard spec.
-///
-/// Always-visible header: book icon + "Continue Reading" eyebrow + rotating caret.
-/// Collapsed header also shows book title + progress %.
-/// Expanded body: 56×72 cover thumbnail, title/author, inline progress bar + %, full-width CTA.
+/// "Reading now" (AGENTS.md §4.3): cover, title, chapter and progress, nothing
+/// else. A tap goes on reading; [onToggleCollapse] folds it to one line.
 class NyanContinueReadingCard extends StatelessWidget {
-  final Book book;
-  final VoidCallback? onContinue;
-  final String? buttonLabel;
-  final bool collapsed;
-  final VoidCallback? onToggleCollapse;
-
-  // Legacy params — kept for call-site compat, not used in the layout.
-  final String? progressLabel;
-  final bool compact;
-
   const NyanContinueReadingCard({
     super.key,
     required this.book,
-    this.onContinue,
-    this.buttonLabel,
+    this.chapter,
     this.collapsed = false,
-    this.onToggleCollapse,
-    this.progressLabel,
-    this.compact = false,
+    required this.onContinue,
+    required this.onToggleCollapse,
   });
+
+  final Book book;
+
+  /// Unknown until the book was read once since this was first kept.
+  final String? chapter;
+  final bool collapsed;
+
+  /// Null while the card cannot be used; it stays as it is then.
+  final VoidCallback? onContinue;
+  final VoidCallback? onToggleCollapse;
+
+  static const double _coverWidth = 64;
 
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final progress = book.currentProgress.clamp(0.0, 1.0);
-    final pct = (progress * 100).round();
-    final hasAuthor = book.knownAuthor != null;
+    final loc = AppLocalizations.of(context)!;
+    final material = MaterialLocalizations.of(context);
+    final chapter = this.chapter;
 
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 200),
-      curve: const Cubic(0.33, 0.9, 0.36, 1), // ease-paper
-      alignment: Alignment.topCenter,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.cardNested), // 16pt
-          border: Border.all(
-            color: nyan.divider.withValues(alpha: 0.36),
-            width: 0.72,
-          ),
-          boxShadow: NyanShadows.subtle(nyan),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildHeader(context, nyan, pct),
-            if (!collapsed) _buildBody(context, nyan, progress, pct, hasAuthor),
-          ],
-        ),
-      ),
-    );
-  }
+    TextStyle style(double size, {FontWeight? weight, bool quiet = false}) =>
+        TextStyle(
+          fontFamily: NyanTypography.uiFontFamily,
+          fontSize: size,
+          fontWeight: weight ?? FontWeight.w400,
+          height: 1.35,
+          color: quiet ? nyan.textSecondary : nyan.textPrimary,
+        );
+    final eyebrow =
+        Text(loc.readingNow, style: style(NyanTypography.small, quiet: true));
 
-  /// Always-visible header row — tapping collapses/expands the body.
-  Widget _buildHeader(BuildContext context, NyanTheme nyan, int pct) {
-    return GestureDetector(
-      onTap: onToggleCollapse,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          NyanSpacing.space12,
-          collapsed ? 11 : NyanSpacing.space12,
-          NyanSpacing.space12,
-          collapsed ? 11 : NyanSpacing.space8,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(NyanIcons.book, size: 15, color: nyan.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.continueReading,
-                    style: TextStyle(
-                      fontFamily: NyanTypography.uiFontFamily,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      height: 1.2,
-                      letterSpacing: 0.2,
-                      color: nyan.textMuted,
-                    ),
-                  ),
-                  if (collapsed) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      book.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                        color: nyan.textPrimary,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (collapsed) ...[
-              const SizedBox(width: NyanSpacing.space8),
-              Text(
-                '$pct%',
-                style: TextStyle(
-                  fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  height: 1,
-                  color: nyan.primaryDeep,
-                ),
-              ),
-            ],
-            const SizedBox(width: NyanSpacing.space8),
-            // Caret rotates 180° when expanded
-            AnimatedRotation(
-              turns: collapsed ? 0 : 0.5,
-              duration: const Duration(milliseconds: 200),
-              curve: const Cubic(0.33, 0.9, 0.36, 1),
-              child: Icon(NyanIcons.chevronDown, size: 15, color: nyan.textMuted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Expanded body: cover + title/author/progress row + full-width CTA.
-  Widget _buildBody(
-    BuildContext context,
-    NyanTheme nyan,
-    double progress,
-    int pct,
-    bool hasAuthor,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        NyanSpacing.space12,
-        0,
-        NyanSpacing.space12,
-        NyanSpacing.space12,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Cover thumbnail: 56 × 72, 14pt radius
-              Container(
-                width: 56,
-                height: 72,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: Color.alphaBlend(
-                    nyan.primary.withValues(alpha: 0.12),
-                    nyan.surfaceMuted,
-                  ),
-                  border: Border.all(
-                    color: nyan.divider.withValues(alpha: 0.30),
-                    width: 0.5,
+    final Widget content = collapsed
+        ? Padding(
+            padding: const EdgeInsets.only(left: NyanSpacing.space12),
+            child: Row(
+              spacing: NyanSpacing.space8,
+              children: [
+                eyebrow,
+                Expanded(
+                  child: Text(
+                    book.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: style(NyanTypography.label, weight: FontWeight.w600),
                   ),
                 ),
-                alignment: Alignment.center,
-                clipBehavior: Clip.antiAlias,
-                child: NyanBookCoverArt(book: book, iconSize: 22),
-              ),
-              const SizedBox(width: NyanSpacing.space12),
-              // Title / author / progress
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      book.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                        letterSpacing: -0.1,
-                        color: nyan.textPrimary,
-                      ),
-                    ),
-                    if (hasAuthor) ...[
-                      const SizedBox(height: 2),
+                Text(
+                  NyanReadingProgress.percent(book.currentProgress),
+                  style: style(NyanTypography.small, quiet: true),
+                ),
+              ],
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.fromLTRB(NyanSpacing.space12,
+                NyanSpacing.space12, 0, NyanSpacing.space12),
+            child: Row(
+              spacing: NyanSpacing.space12,
+              children: [
+                SizedBox(width: _coverWidth, child: NyanBookCover(book: book)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      eyebrow,
                       Text(
-                        book.author,
+                        book.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w400,
-                          height: 1.3,
-                          color: nyan.textMuted,
-                        ),
+                        style:
+                            style(NyanTypography.row, weight: FontWeight.w600),
                       ),
-                    ],
-                    const SizedBox(height: NyanSpacing.space8),
-                    // Inline progress bar + percentage
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 3,
-                              backgroundColor: Color.alphaBlend(
-                                nyan.primary.withValues(alpha: 0.16),
-                                nyan.surfaceMuted,
-                              ),
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(nyan.primary),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: NyanSpacing.space8),
+                      if (chapter != null)
                         Text(
-                          '$pct%',
-                          style: TextStyle(
-                            fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            height: 1,
-                            color: nyan.primaryDeep,
-                          ),
+                          chapter,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: style(NyanTypography.small, quiet: true),
                         ),
-                      ],
+                      const SizedBox(height: NyanSpacing.space8),
+                      NyanReadingProgress(value: book.currentProgress),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+
+    return AnimatedSize(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: nyan.surface,
+          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
+          boxShadow: NyanShadows.subtle(nyan),
+        ),
+        child: Row(
+          crossAxisAlignment: collapsed
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: MergeSemantics(
+                child: Semantics(
+                  button: true,
+                  enabled: onContinue != null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onContinue,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                          minHeight: NyanSpacing.minTapTarget),
+                      child: content,
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: NyanSpacing.space12),
-          // Full-width CTA
-          NyanPrimaryButton(
-            label: buttonLabel ??
-                AppLocalizations.of(context)!.continueReading,
-            onPressed: onContinue,
-            icon: const Icon(NyanIcons.book, size: 17),
-            expanded: true,
-          ),
-        ],
+            ),
+            // Hidden, not removed, while it does nothing: the text must not
+            // move when multi-select starts.
+            Visibility.maintain(
+              visible: onToggleCollapse != null,
+              child: IconButton(
+                onPressed: onToggleCollapse,
+                tooltip: collapsed
+                    ? material.collapsedIconTapHint
+                    : material.expandedIconTapHint,
+                constraints: const BoxConstraints.tightFor(
+                    width: NyanSpacing.minTapTarget,
+                    height: NyanSpacing.minTapTarget),
+                icon: Icon(
+                  collapsed ? NyanIcons.chevronDown : NyanIcons.chevronUp,
+                  size: NyanSpacing.space20,
+                  color: nyan.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

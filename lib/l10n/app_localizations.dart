@@ -114,13 +114,13 @@ abstract class AppLocalizations {
   /// No description provided for @themePreset.
   ///
   /// In en, this message translates to:
-  /// **'Theme Preset'**
+  /// **'Theme'**
   String get themePreset;
 
   /// No description provided for @themePresetSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'How Nyan Read looks while you read.'**
+  /// **'Colours of the shelf, settings and other pages. The reading page can have its own.'**
   String get themePresetSubtitle;
 
   /// No description provided for @readingSettings.
@@ -402,7 +402,7 @@ abstract class AppLocalizations {
   /// No description provided for @upgradeToProSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf and more'**
+  /// **'Unlock Private Shelf and more'**
   String get upgradeToProSubtitle;
 
   /// No description provided for @pro.
@@ -468,7 +468,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminForceUnlockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Force Unlock Privacy Shelf'**
+  /// **'Force Unlock Private Shelf'**
   String get adminForceUnlockPrivacyShelf;
 
   /// No description provided for @adminForceUnlockPrivacyShelfSubtitle.
@@ -537,18 +537,6 @@ abstract class AppLocalizations {
   /// **'Book Details'**
   String get bookDetails;
 
-  /// No description provided for @bookDetailsOverviewSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Overview'**
-  String get bookDetailsOverviewSection;
-
-  /// No description provided for @bookDetailsSourceSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Source'**
-  String get bookDetailsSourceSection;
-
   /// No description provided for @originalPath.
   ///
   /// In en, this message translates to:
@@ -584,24 +572,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Format'**
   String get format;
-
-  /// No description provided for @bookFormatEpub.
-  ///
-  /// In en, this message translates to:
-  /// **'EPUB'**
-  String get bookFormatEpub;
-
-  /// No description provided for @bookFormatTxt.
-  ///
-  /// In en, this message translates to:
-  /// **'TXT'**
-  String get bookFormatTxt;
-
-  /// No description provided for @bookFormatPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'PDF'**
-  String get bookFormatPdf;
 
   /// No description provided for @privacy.
   ///
@@ -656,12 +626,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Imported file'**
   String get bookDetailsSourceSummaryImported;
-
-  /// No description provided for @bookDetailsFullTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Full Title'**
-  String get bookDetailsFullTitle;
 
   /// No description provided for @fileLocation.
   ///
@@ -792,8 +756,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToOpenEmail.
   ///
   /// In en, this message translates to:
-  /// **'Failed to open email: {error}'**
-  String failedToOpenEmail(String error);
+  /// **'The email app could not be opened.'**
+  String get failedToOpenEmail;
 
   /// No description provided for @addNote.
   ///
@@ -813,11 +777,23 @@ abstract class AppLocalizations {
   /// **'Add a note...'**
   String get addNoteHint;
 
-  /// No description provided for @deleteNote.
+  /// No description provided for @deleteHighlight.
   ///
   /// In en, this message translates to:
-  /// **'Delete Note'**
-  String get deleteNote;
+  /// **'Delete highlight'**
+  String get deleteHighlight;
+
+  /// No description provided for @deleteHighlightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this highlight?'**
+  String get deleteHighlightTitle;
+
+  /// No description provided for @deleteHighlightBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The note on it goes too, and neither can be brought back.'**
+  String get deleteHighlightBody;
 
   /// No description provided for @delete.
   ///
@@ -1026,13 +1002,13 @@ abstract class AppLocalizations {
   /// No description provided for @lockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Lock Privacy Shelf'**
+  /// **'Lock Private Shelf'**
   String get lockPrivacyShelf;
 
   /// No description provided for @unlockPrivacyShelf.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf'**
+  /// **'Unlock Private Shelf'**
   String get unlockPrivacyShelf;
 
   /// No description provided for @deleteBooksTitle.
@@ -1068,7 +1044,7 @@ abstract class AppLocalizations {
   /// No description provided for @alsoDeleteFilesFromDeviceDesc.
   ///
   /// In en, this message translates to:
-  /// **'The original EPUB/PDF files will be permanently removed, not just the shelf entries.'**
+  /// **'The original files are deleted for good, not just taken off the shelf.'**
   String get alsoDeleteFilesFromDeviceDesc;
 
   /// No description provided for @deleteButton.
@@ -1107,23 +1083,29 @@ abstract class AppLocalizations {
   /// **'Import Files'**
   String get importFiles;
 
+  /// No description provided for @booksSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} selected} other{{count} selected}}'**
+  String booksSelected(int count);
+
+  /// No description provided for @readingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading now'**
+  String get readingNow;
+
+  /// No description provided for @importBooksTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the {shelf}. TXT, EPUB and PDF.'**
+  String importBooksTo(String shelf);
+
   /// No description provided for @importBooksTitle.
   ///
   /// In en, this message translates to:
   /// **'Import Books'**
   String get importBooksTitle;
-
-  /// No description provided for @importBooksSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add more books to your shelf.'**
-  String get importBooksSubtitle;
-
-  /// No description provided for @importBooksEmptySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first book to get started.'**
-  String get importBooksEmptySubtitle;
 
   /// No description provided for @importFilesSubtitle.
   ///
@@ -1173,18 +1155,6 @@ abstract class AppLocalizations {
   /// **'No books match this filter'**
   String get shelfFilterNoMatches;
 
-  /// No description provided for @supportedFormats.
-  ///
-  /// In en, this message translates to:
-  /// **'Supported Formats'**
-  String get supportedFormats;
-
-  /// No description provided for @supportedFormatsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plain text, e-book, and document files.'**
-  String get supportedFormatsSubtitle;
-
   /// No description provided for @supportedFormatsDescription.
   ///
   /// In en, this message translates to:
@@ -1230,7 +1200,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShelfLocked.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Shelf Locked'**
+  /// **'Private Shelf Locked'**
   String get privacyShelfLocked;
 
   /// No description provided for @setPrivacyPassword.
@@ -1260,7 +1230,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockPrivacyShelfTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Privacy Shelf'**
+  /// **'Unlock Private Shelf'**
   String get unlockPrivacyShelfTitle;
 
   /// No description provided for @invalidPassword.
@@ -1278,7 +1248,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinEyebrow.
   ///
   /// In en, this message translates to:
-  /// **'Privacy Shelf'**
+  /// **'Private Shelf'**
   String get pinEyebrow;
 
   /// No description provided for @pinEnter.
@@ -1458,7 +1428,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeCream.
   ///
   /// In en, this message translates to:
-  /// **'Cream'**
+  /// **'Off-white'**
   String get themeCream;
 
   /// No description provided for @themeSepia.
@@ -1527,12 +1497,6 @@ abstract class AppLocalizations {
   /// **'Screen dim active'**
   String get readerSoftwareDimModeActive;
 
-  /// No description provided for @readerBrightnessHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjust the reading light'**
-  String get readerBrightnessHint;
-
   /// No description provided for @readerWarmth.
   ///
   /// In en, this message translates to:
@@ -1575,18 +1539,6 @@ abstract class AppLocalizations {
   /// **'Font size and line height'**
   String get readerTypographyFineTuneSubtitle;
 
-  /// No description provided for @readerFontSizeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Larger or smaller'**
-  String get readerFontSizeHint;
-
-  /// No description provided for @readerLineHeightHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Line spacing rhythm'**
-  String get readerLineHeightHint;
-
   /// No description provided for @readerBrightnessDim.
   ///
   /// In en, this message translates to:
@@ -1608,7 +1560,7 @@ abstract class AppLocalizations {
   /// No description provided for @readerWarmthLow.
   ///
   /// In en, this message translates to:
-  /// **'Low'**
+  /// **'Off'**
   String get readerWarmthLow;
 
   /// No description provided for @readerWarmthMedium.
@@ -1836,7 +1788,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookmarksSavedCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} saved'**
+  /// **'{count, plural, =1{1 bookmark} other{{count} bookmarks}}'**
   String bookmarksSavedCount(int count);
 
   /// No description provided for @noBookmarksYet.
@@ -1844,12 +1796,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No bookmarks yet'**
   String get noBookmarksYet;
-
-  /// No description provided for @bookmarkContextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading marks'**
-  String get bookmarkContextTitle;
 
   /// No description provided for @bookmarkContextDescription.
   ///
@@ -1869,12 +1815,6 @@ abstract class AppLocalizations {
   /// **'Tap the bookmark while reading to save one.'**
   String get bookmarkEmptyHint;
 
-  /// No description provided for @bookmarkNoteTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Note'**
-  String get bookmarkNoteTag;
-
   /// No description provided for @bookmarkName.
   ///
   /// In en, this message translates to:
@@ -1884,14 +1824,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToDeleteBookmark.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete bookmark: {error}'**
-  String failedToDeleteBookmark(String error);
-
-  /// No description provided for @notesAndHighlightsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes & Highlights ({count})'**
-  String notesAndHighlightsTitle(int count);
+  /// **'The bookmark could not be deleted. Please try again.'**
+  String get failedToDeleteBookmark;
 
   /// No description provided for @noHighlightsYet.
   ///
@@ -1926,20 +1860,14 @@ abstract class AppLocalizations {
   /// No description provided for @failedToSaveNote.
   ///
   /// In en, this message translates to:
-  /// **'Failed to save note: {error}'**
-  String failedToSaveNote(String error);
+  /// **'The note could not be saved. Please try again.'**
+  String get failedToSaveNote;
 
   /// No description provided for @longPressToCreateHighlight.
   ///
   /// In en, this message translates to:
   /// **'Long-press on text to create highlights'**
   String get longPressToCreateHighlight;
-
-  /// No description provided for @highlightName.
-  ///
-  /// In en, this message translates to:
-  /// **'Highlight #{index}'**
-  String highlightName(int index);
 
   /// No description provided for @paragraphIndex.
   ///
@@ -1950,7 +1878,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeCreamLight.
   ///
   /// In en, this message translates to:
-  /// **'Cream Light'**
+  /// **'Off-white'**
   String get themeCreamLight;
 
   /// No description provided for @themeCreamLightHint.
@@ -1962,7 +1890,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeSumiDark.
   ///
   /// In en, this message translates to:
-  /// **'Sumi Dark'**
+  /// **'Sumi'**
   String get themeSumiDark;
 
   /// No description provided for @themeSumiDarkHint.
@@ -2006,18 +1934,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn pages vertically'**
   String get pageTurnUpDownHint;
-
-  /// No description provided for @languageEnglishHint.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglishHint;
-
-  /// No description provided for @languageChineseHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese · 简体中文'**
-  String get languageChineseHint;
 
   /// No description provided for @timeToday.
   ///
@@ -2202,8 +2118,8 @@ abstract class AppLocalizations {
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
-  /// **'Import failed: {error}'**
-  String importFailed(String error);
+  /// **'Import failed. Check the file and try again.'**
+  String get importFailed;
 
   /// No description provided for @importNothingSucceeded.
   ///
@@ -2256,8 +2172,8 @@ abstract class AppLocalizations {
   /// No description provided for @exportFailed.
   ///
   /// In en, this message translates to:
-  /// **'Export failed: {error}'**
-  String exportFailed(String error);
+  /// **'Export failed. Please try again.'**
+  String get exportFailed;
 
   /// No description provided for @searchHint.
   ///
@@ -2310,20 +2226,20 @@ abstract class AppLocalizations {
   /// No description provided for @errorDeletingBooks.
   ///
   /// In en, this message translates to:
-  /// **'Error deleting books: {error}'**
-  String errorDeletingBooks(String error);
+  /// **'Could not delete the books. Please try again.'**
+  String get errorDeletingBooks;
 
   /// No description provided for @undoFailed.
   ///
   /// In en, this message translates to:
-  /// **'Undo failed: {error}'**
-  String undoFailed(String error);
+  /// **'Undo failed. Please try again.'**
+  String get undoFailed;
 
   /// No description provided for @errorMovingBooks.
   ///
   /// In en, this message translates to:
-  /// **'Error moving books: {error}'**
-  String errorMovingBooks(String error);
+  /// **'Could not move the books. Please try again.'**
+  String get errorMovingBooks;
 
   /// No description provided for @timeEarlier.
   ///
@@ -2337,22 +2253,22 @@ abstract class AppLocalizations {
   /// **'{title}'**
   String notesBookSubtitle(String title);
 
-  /// No description provided for @notesContextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading notes'**
-  String get notesContextTitle;
-
   /// No description provided for @notesContextDescription.
   ///
   /// In en, this message translates to:
-  /// **'Tap to return, long-press to edit, swipe left to delete.'**
+  /// **'Tap to return to the text. Swipe left to delete.'**
   String get notesContextDescription;
+
+  /// No description provided for @notesContextDescriptionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to edit. Swipe left to delete.'**
+  String get notesContextDescriptionEdit;
 
   /// No description provided for @notesEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No reading notes yet'**
+  /// **'No highlights yet'**
   String get notesEmptyTitle;
 
   /// No description provided for @notesEmptyDescription.
@@ -2376,8 +2292,8 @@ abstract class AppLocalizations {
   /// No description provided for @failedToDeleteHighlight.
   ///
   /// In en, this message translates to:
-  /// **'Failed to delete highlight: {error}'**
-  String failedToDeleteHighlight(String error);
+  /// **'The highlight could not be deleted. Please try again.'**
+  String get failedToDeleteHighlight;
 
   /// No description provided for @keepScreenOn.
   ///
@@ -2619,12 +2535,6 @@ abstract class AppLocalizations {
   /// **'Search failed. Please try again.'**
   String get readerSearchFailed;
 
-  /// No description provided for @languageTraditionalHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Chinese · Traditional'**
-  String get languageTraditionalHint;
-
   /// No description provided for @pinUnlockBiometrics.
   ///
   /// In en, this message translates to:
@@ -2811,6 +2721,12 @@ abstract class AppLocalizations {
   /// **'Enter password'**
   String get pdfPasswordEnter;
 
+  /// No description provided for @pdfPasswordOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pdfPasswordOpen;
+
   /// No description provided for @pdfPasswordWrong.
   ///
   /// In en, this message translates to:
@@ -2937,6 +2853,18 @@ abstract class AppLocalizations {
   /// **'Bookmark removed'**
   String get bookmarkRemoved;
 
+  /// No description provided for @highlightsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Highlight deleted} other{{count} highlights deleted}}'**
+  String highlightsRemoved(int count);
+
+  /// No description provided for @bookmarksRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Bookmark deleted} other{{count} bookmarks deleted}}'**
+  String bookmarksRemoved(int count);
+
   /// No description provided for @bookmarkFailed.
   ///
   /// In en, this message translates to:
@@ -2996,6 +2924,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Orange highlight'**
   String get highlightOrange;
+
+  /// No description provided for @discardChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your changes?'**
+  String get discardChangesTitle;
+
+  /// No description provided for @discardChangesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here has not been saved.'**
+  String get discardChangesBody;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChanges;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @restReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest your eyes'**
+  String get restReminderTitle;
+
+  /// No description provided for @restReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Look away from the page and into the distance for a moment.'**
+  String get restReminderBody;
+
+  /// No description provided for @restReminderRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get restReminderRemaining;
 }
 
 class _AppLocalizationsDelegate

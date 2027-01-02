@@ -71,9 +71,9 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
         await ref.read(privacyLockServiceRpProvider).hasPassword() &&
         await backupService.hasPrivateBooks();
   } catch (e) {
-    debugPrint('Export privacy gate check failed: $e');
+    debugPrint('Export privacy gate check failed: ${e.runtimeType}');
     if (context.mounted) {
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()), tone: NyanSnackTone.error);
+      SnackBarUtils.show(context, loc.exportFailed, tone: NyanSnackTone.error);
     }
     return;
   }
@@ -104,9 +104,10 @@ Future<void> _handleExportData(BuildContext context, WidgetRef ref) async {
       subtitle: loc.exportDataSheetSubtitle,
     );
   } catch (e) {
+    debugPrint('Data export failed: ${e.runtimeType}');
     if (context.mounted) {
       _closeDialog(context);
-      SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+      SnackBarUtils.show(context, loc.exportFailed,
           tone: NyanSnackTone.error);
     }
   }
@@ -130,7 +131,7 @@ Future<void> _handleExportLog(BuildContext context, WidgetRef ref) async {
   } catch (e) {
     debugPrint('Log export failed: ${e.runtimeType}');
     if (!context.mounted) return;
-    SnackBarUtils.show(context, loc.exportFailed(e.toString()),
+    SnackBarUtils.show(context, loc.exportFailed,
         tone: NyanSnackTone.error);
   }
 }
@@ -231,11 +232,12 @@ Future<void> _handleImportData(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return;
     showRestoreResult(context, result);
   } catch (e) {
+    debugPrint('Backup import failed: ${e.runtimeType}');
     closeDialog();
     if (!context.mounted) return;
     SnackBarUtils.show(
       context,
-      loc.importFailed(e.toString()),
+      loc.importFailed,
       tone: NyanSnackTone.error,
     );
   }
@@ -336,12 +338,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   bottom: false,
                   child: NyanPageHeader(
                     title: loc.settingsTitle,
-                    leading: NyanRecessedIconButton(
-                      icon: NyanIcons.back,
-                      tooltip:
-                          MaterialLocalizations.of(context).backButtonTooltip,
-                      onPressed: () => context.pop(),
-                    ),
                   ),
                 ),
                 Expanded(
@@ -406,44 +402,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                   loc,
                                 ),
                               ),
-                              NyanListRow(
-                                leadingIcon: NyanIcons.sun,
+                              _switchRow(
+                                icon: NyanIcons.sun,
                                 title: loc.keepScreenOn,
                                 subtitle: loc.keepScreenOnSubtitle,
-                                trailing: NyanSwitch(
-                                  value: readerPrefs.keepScreenOn,
-                                  onChanged: readerPrefs.setKeepScreenOn,
-                                ),
+                                value: readerPrefs.keepScreenOn,
+                                onChanged: readerPrefs.setKeepScreenOn,
                               ),
-                              NyanListRow(
-                                leadingIcon: NyanIcons.phone,
+                              _switchRow(
+                                icon: NyanIcons.phone,
                                 title: loc.immersiveReading,
                                 subtitle: loc.immersiveReadingSubtitle,
-                                trailing: NyanSwitch(
-                                  value: readerPrefs.immersive,
-                                  onChanged: readerPrefs.setImmersive,
-                                ),
+                                value: readerPrefs.immersive,
+                                onChanged: readerPrefs.setImmersive,
                               ),
                               // iOS and desktop keep the volume keys to
                               // themselves.
                               if (defaultTargetPlatform == TargetPlatform.android)
-                                NyanListRow(
-                                  leadingIcon: NyanIcons.pageTurnVertical,
+                                _switchRow(
+                                  icon: NyanIcons.pageTurnVertical,
                                   title: loc.volumeKeyPageTurn,
                                   subtitle: loc.volumeKeyPageTurnSubtitle,
-                                  trailing: NyanSwitch(
-                                    value: readerPrefs.volumeKeysTurnPages,
-                                    onChanged: readerPrefs.setVolumeKeysTurnPages,
-                                  ),
+                                  value: readerPrefs.volumeKeysTurnPages,
+                                  onChanged: readerPrefs.setVolumeKeysTurnPages,
                                 ),
-                              NyanListRow(
-                                leadingIcon: NyanIcons.bell,
+                              _switchRow(
+                                icon: NyanIcons.bell,
                                 title: loc.readingReminder,
                                 subtitle: loc.readingReminderSubtitle,
-                                trailing: NyanSwitch(
-                                  value: reminderService.isEnabled,
-                                  onChanged: reminderService.setEnabled,
-                                ),
+                                value: reminderService.isEnabled,
+                                onChanged: reminderService.setEnabled,
                               ),
                               if (reminderService.isEnabled)
                                 NyanListRow(
@@ -452,11 +440,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                     reminderService.intervalMinutes,
                                     loc,
                                   ),
-                                  // Spec: `padding: "12px 16px 12px 52px"` —
-                                  // 52pt left aligns the text after the icon-chip
-                                  // area (36pt chip + 12pt gap + 4pt nudge = 52).
+                                  // Under the titles: 16 + 32 (icon) + 12.
                                   contentPadding: const EdgeInsets.fromLTRB(
-                                    52,
+                                    60,
                                     NyanSpacing.space12,
                                     NyanSpacing.space16,
                                     NyanSpacing.space12,
@@ -468,25 +454,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                                     loc,
                                   ),
                                 ),
-                              StatefulBuilder(
-                                builder: (context, setLocalState) {
-                                  final bookshelfPrefs =
-                                      ref.read(bookshelfPreferencesRpProvider);
-                                  return NyanListRow(
-                                    leadingIcon: NyanIcons.delete,
-                                    title: loc.deleteFilesOnRemove,
-                                    subtitle: loc.deleteFilesOnRemoveSubtitle,
-                                    trailing: NyanSwitch(
-                                      value: bookshelfPrefs.deleteFilesOnRemove,
-                                      onChanged: (value) async {
-                                        await bookshelfPrefs
-                                            .setDeleteFilesOnRemove(value);
-                                        setLocalState(() {});
-                                      },
-                                    ),
-                                  );
-                                },
-                              ),
                             ],
                           );
                         },
@@ -506,11 +473,27 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                             onTap: () => _handleExportData(context, ref),
                           ),
                           NyanListRow(
-                            leadingIcon: NyanIcons.cloudDownload,
+                            leadingIcon: NyanIcons.download,
                             title: loc.importData,
                             subtitle: loc.importDataSubtitle,
                             showChevron: true,
                             onTap: () => _handleImportData(context, ref),
+                          ),
+                          StatefulBuilder(
+                            builder: (context, setLocalState) {
+                              final shelfPrefs =
+                                  ref.read(bookshelfPreferencesRpProvider);
+                              return _switchRow(
+                                icon: NyanIcons.delete,
+                                title: loc.deleteFilesOnRemove,
+                                subtitle: loc.deleteFilesOnRemoveSubtitle,
+                                value: shelfPrefs.deleteFilesOnRemove,
+                                onChanged: (value) async {
+                                  await shelfPrefs.setDeleteFilesOnRemove(value);
+                                  if (context.mounted) setLocalState(() {});
+                                },
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -583,6 +566,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  /// The whole row turns the switch, and is read out as one.
+  Widget _switchRow({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) =>
+      MergeSemantics(
+        child: NyanListRow(
+          leadingIcon: icon,
+          title: title,
+          subtitle: subtitle,
+          trailing: NyanSwitch(value: value, onChanged: onChanged),
+          onTap: () => onChanged(!value),
+        ),
+      );
+
   Future<void> _showLicenses(BuildContext context, AppLocalizations loc) async {
     final version = await appVersion();
     if (!context.mounted) return;
@@ -648,16 +649,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       title: loc.language,
       subtitle: loc.languageSubtitle,
       options: [
-        for (final (locale, hint) in [
-          (const Locale('en'), loc.languageEnglishHint),
-          (const Locale('zh'), loc.languageChineseHint),
-          (LanguageManager.traditionalChinese, loc.languageTraditionalHint),
-        ])
-          NyanOptionItem(
-            value: locale,
-            label: _languageNames[locale]!,
-            hint: hint,
-          ),
+        for (final MapEntry(key: locale, value: name) in _languageNames.entries)
+          NyanOptionItem(value: locale, label: name),
       ],
       currentValue: languageManager.locale,
     );
@@ -765,23 +758,16 @@ class _AboutCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
 
-    // Spec (bundle4.jsx): surface bg, r-card-nested (16pt), divider@36% border,
-    // 16pt padding, gap-14 row: 56×56 icon container + text column.
     return DecoratedBox(
       decoration: BoxDecoration(
         color: nyan.surface,
         borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-        border: Border.all(
-          color: nyan.divider.withValues(alpha: 0.36),
-          width: 0.72,
-        ),
-        boxShadow: NyanShadows.settingsGrouped(nyan),
+        boxShadow: NyanShadows.onPage(nyan),
       ),
       child: Padding(
         padding: const EdgeInsets.all(NyanSpacing.space16),
         child: Row(
           children: [
-            // Spec: 56×56, r-card-nested bg, ph-book-open 26pt in primary.
             Container(
               width: 56,
               height: 56,
@@ -794,16 +780,15 @@ class _AboutCard extends StatelessWidget {
               ),
               child: Icon(NyanIcons.book, size: 26, color: nyan.primary),
             ),
-            const SizedBox(width: 14),
-            Column(
+            const SizedBox(width: NyanSpacing.space16),
+            Expanded(child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Nyan Read',
                   style: TextStyle(
                     fontFamily: NyanTypography.uiFontFamily,
-                    // Spec: `font: "600 18px/1.2"` (bundle4.jsx About).
-                    fontSize: 18,
+                    fontSize: NyanTypography.heading,
                     fontWeight: FontWeight.w600,
                     height: 1.2,
                     color: nyan.textPrimary,
@@ -814,10 +799,10 @@ class _AboutCard extends StatelessWidget {
                   future: _version,
                   builder: (context, version) => Text(
                     'v${version.data ?? ''} · ฅ^•ﻌ•^ฅ',
+                    semanticsLabel: 'v${version.data ?? ''}',
                     style: TextStyle(
                       fontFamily: NyanTypography.uiFontFamily,
-                      // Spec: `font: "400 13px/1.3"`.
-                      fontSize: 13,
+                      fontSize: NyanTypography.small,
                       fontWeight: FontWeight.w400,
                       height: 1.3,
                       color: nyan.textSecondary,
@@ -825,7 +810,7 @@ class _AboutCard extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
+            )),
           ],
         ),
       ),

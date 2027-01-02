@@ -95,7 +95,7 @@ class ContentMetaManager {
 
       _replaceSessionHighlights(healthyHighlights);
     } catch (e) {
-      debugPrint('[ContentMetaManager] Error loading highlights: $e');
+      debugPrint('[ContentMetaManager] Error loading highlights: ${e.runtimeType}');
     }
   }
 
@@ -342,7 +342,7 @@ class ContentMetaManager {
       );
       await saveProgressFn();
     } catch (e) {
-      debugPrint('[ContentMetaManager] Error jumping to chapter: $e');
+      debugPrint('[ContentMetaManager] Error jumping to chapter: ${e.runtimeType}');
     }
   }
 
@@ -383,7 +383,7 @@ class ContentMetaManager {
         await engine.goToPosition(position);
       }
     } catch (e) {
-      debugPrint('[ContentMetaManager] Error restoring bookmark position: $e');
+      debugPrint('[ContentMetaManager] Error restoring bookmark position: ${e.runtimeType}');
     }
   }
 
@@ -492,7 +492,7 @@ class ContentMetaManager {
         }
       }
     } catch (e) {
-      debugPrint('Error backfilling snippets: $e');
+      debugPrint('Error backfilling snippets: ${e.runtimeType}');
     }
   }
 
@@ -502,7 +502,7 @@ class ContentMetaManager {
         ReadingPosition(paragraphIndex: highlight.paragraphIndex),
       );
     } catch (e) {
-      debugPrint('[ContentMetaManager] Error opening highlight: $e');
+      debugPrint('[ContentMetaManager] Error opening highlight: ${e.runtimeType}');
     }
   }
 

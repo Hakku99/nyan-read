@@ -9,6 +9,7 @@ import '../../../core/theme/nyan_shadows.dart';
 import '../../../core/theme/nyan_spacing.dart';
 import '../../../core/theme/nyan_typography.dart';
 import '../../../core/theme/theme_presets.dart';
+import '../../../core/ui/components/nyan_floating.dart';
 import '../../../core/ui/nyan_icons.dart';
 import '../../../core/ui/nyan_theme_context.dart';
 import '../../../l10n/app_localizations.dart';
@@ -24,9 +25,8 @@ const Duration _kDurChrome = Duration(milliseconds: 280);
 const Curve _kEasePaper = Cubic(0.33, 0.9, 0.36, 1.0);
 
 /// "One Paper" reader chrome — a single floating paper panel that is a **dock**
-/// when collapsed and a **sheet** when grown. Same width, inset, surface, and
-/// shadow either way; the radius eases `r-dock` (24) → `r-sheet` (28) and the
-/// body grows in place. The [footer] is always pinned at the base.
+/// when collapsed and a **sheet** when grown. Same width, inset and surface
+/// either way; the body grows in place. The [footer] is always pinned at the base.
 ///
 /// Place inside a `Stack` (it returns a [Positioned]); the parent owns the
 /// canvas recede + scrim (the depth response). Pass [visible] for immersive
@@ -49,7 +49,7 @@ class OnePaperDock extends StatelessWidget {
   /// Immersive visibility — when false the whole panel slides off the bottom.
   final bool visible;
 
-  /// When true the dock is grown into a sheet (body revealed, radius → 28).
+  /// When true the dock is grown into a sheet (body revealed).
   final bool sheetOpen;
 
   /// Always-pinned base — typically a [DockFooter].
@@ -72,27 +72,25 @@ class OnePaperDock extends StatelessWidget {
   final double maxSheetHeight;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      NyanFloating(builder: _buildDock);
+
+  Widget _buildDock(BuildContext context) {
     final nyan = context.nyanTheme;
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final isDark = nyan.brightness == Brightness.dark;
-
-    // Grabber tint (--grabber): primary @ 36% light / 50% dark.
-    final grabberColor = nyan.primary.withValues(alpha: isDark ? 0.5 : 0.36);
-    // --chrome-edge: invisible in light, a divider ring in dark.
-    final chromeEdge = isDark ? nyan.divider : Colors.transparent;
 
     final body = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxSheetHeight),
       // Grabber and title stay put; the child scrolls on its own.
       child: Padding(
         // No room at the bottom: what scrolls ends at the buttons' line.
-        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+        padding: const EdgeInsets.symmetric(horizontal: NyanSpacing.space12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Grabber — also a collapse affordance.
+            // Grabber — also a collapse affordance. So is everything above the
+            // panel, which makes up for its height.
             Semantics(
               button: true,
               label: MaterialLocalizations.of(context).closeButtonLabel,
@@ -101,11 +99,12 @@ class OnePaperDock extends StatelessWidget {
                 onTap: onGrabberTap,
                 child: Center(
                   child: Container(
-                    margin: const EdgeInsets.only(top: 10, bottom: 10),
+                    margin: const EdgeInsets.symmetric(
+                        vertical: NyanSpacing.space12),
                     width: 40,
-                    height: 5,
+                    height: 4,
                     decoration: BoxDecoration(
-                      color: grabberColor,
+                      color: nyan.primary.withValues(alpha: 0.36),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -131,10 +130,9 @@ class OnePaperDock extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.section, // 20
+                          fontSize: NyanTypography.heading,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
-                          letterSpacing: -0.2,
                           color: nyan.textPrimary,
                         ),
                       ),
@@ -145,7 +143,7 @@ class OnePaperDock extends StatelessWidget {
                         meta!,
                         style: TextStyle(
                           fontFamily: NyanTypography.uiFontFamily,
-                          fontSize: NyanTypography.meta, // 13
+                          fontSize: NyanTypography.label,
                           fontWeight: FontWeight.w400,
                           height: 1.35,
                           color: nyan.textSecondary,
@@ -171,14 +169,10 @@ class OnePaperDock extends StatelessWidget {
         curve: _kEasePaper,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          // Floats over the reader canvas (Sumi #242424 > flat surface #1E1E1E),
-          // so it must rise to surfaceRaised to out-step the page behind it.
-          color: nyan.surfaceRaised,
-          border: Border.all(color: chromeEdge, width: 1),
-          borderRadius: BorderRadius.circular(
-            sheetOpen ? NyanRadius.sheet : NyanRadius.dock,
-          ),
+          color: nyan.surface,
+          border: Border.all(color: nyan.floatingEdge),
           boxShadow: NyanShadows.lightCard(nyan),
+          borderRadius: BorderRadius.circular(NyanRadius.paperDialog),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -483,11 +477,11 @@ class _ProgressScrubberState extends State<_ProgressScrubber> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: 12,
+                            fontSize: NyanTypography.small,
                             height: 1.0,
                             fontWeight: FontWeight.w400,
                             color: target == null
-                                ? nyan.textMuted
+                                ? nyan.textSecondary
                                 : nyan.textPrimary,
                           ),
                         ),
@@ -497,7 +491,7 @@ class _ProgressScrubberState extends State<_ProgressScrubber> {
                         _percent(value),
                         style: TextStyle(
                           fontFamily: NyanTypography.monoFontFamily,
-                          fontSize: 12,
+                          fontSize: NyanTypography.small,
                           height: 1.0,
                           fontWeight: FontWeight.w500,
                           color: nyan.textSecondary,
@@ -533,7 +527,7 @@ class _ProgressScrubberState extends State<_ProgressScrubber> {
                           overlayShape: SliderComponentShape.noOverlay,
                           activeTrackColor: nyan.primary,
                           inactiveTrackColor:
-                              nyan.textPrimary.withValues(alpha: 0.11),
+                              nyan.textPrimary.withValues(alpha: 0.10),
                           thumbColor: nyan.primary,
                         ),
                         child: Slider(
@@ -584,10 +578,10 @@ class _StepCaret extends StatelessWidget {
       height: NyanSpacing.minTapTarget,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(NyanRadius.chip),
+        borderRadius: BorderRadius.circular(NyanRadius.paperControl),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(NyanRadius.chip),
+          borderRadius: BorderRadius.circular(NyanRadius.paperControl),
           child: Center(
             // Disabled = dimmed glyph (no Opacity widget — avoids saveLayer).
             child: Icon(
@@ -603,7 +597,7 @@ class _StepCaret extends StatelessWidget {
   }
 }
 
-/// One of the three dock actions: icon over label, matcha-tinted when active.
+/// One of the dock actions: icon over label, on a tint when active.
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
     required this.action,
@@ -623,7 +617,7 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
     final color = selected ? nyan.primaryDeep : nyan.textSecondary;
-    final radius = BorderRadius.circular(NyanRadius.control);
+    final radius = BorderRadius.circular(NyanRadius.paperControl);
 
     return Expanded(
       child: MergeSemantics(
@@ -640,9 +634,7 @@ class _ActionTile extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 curve: _kEasePaper,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? nyan.primary.withValues(alpha: 0.12)
-                      : Colors.transparent,
+                  color: nyan.primary.withValues(alpha: selected ? 0.12 : 0),
                   borderRadius: radius,
                 ),
                 padding: const EdgeInsets.symmetric(
@@ -660,7 +652,7 @@ class _ActionTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: NyanTypography.uiFontFamily,
-                        fontSize: 12,
+                        fontSize: NyanTypography.small,
                         height: 1.0,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w500,

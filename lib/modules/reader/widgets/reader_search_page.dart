@@ -184,8 +184,8 @@ class _ReaderSearchPageState extends State<ReaderSearchPage> {
               text,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.meta,
-                color: nyan.textMuted,
+                fontSize: NyanTypography.label,
+                color: nyan.textSecondary,
               ),
             ),
           ),
@@ -244,7 +244,7 @@ class _HitRow extends StatelessWidget {
                     text: hit.match,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: nyan.primaryDeep,
+                      color: nyan.textPrimary,
                     ),
                   ),
                   TextSpan(text: hit.after),
@@ -254,9 +254,10 @@ class _HitRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: NyanTypography.uiFontFamily,
-                fontSize: NyanTypography.body,
+                fontSize: NyanTypography.row,
                 height: 1.5,
-                color: nyan.textPrimary,
+                // Quieter than the match, which would need more than weight.
+                color: nyan.textSecondary,
               ),
             ),
             if (place.isNotEmpty) ...[
@@ -267,8 +268,8 @@ class _HitRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.meta,
-                  color: nyan.textMuted,
+                  fontSize: NyanTypography.small,
+                  color: nyan.textSecondary,
                 ),
               ),
             ],

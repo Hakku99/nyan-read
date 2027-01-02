@@ -10,6 +10,7 @@ import '../../theme/nyan_typography.dart';
 import '../../theme/theme_presets.dart';
 import '../nyan_icons.dart';
 import '../nyan_theme_context.dart';
+import 'nyan_floating.dart';
 
 /// The single shared "what just happened" surface — shown after any action
 /// completes, fails, is skipped, or is mid-flight. One card for the whole app
@@ -118,6 +119,9 @@ class NyanToastController {
     );
   }
 
+  /// On its way out; [replace] does nothing any more.
+  bool get isDismissing => _dismissNotifier.value;
+
   /// Starts the card's exit animation. Safe to call more than once.
   void triggerDismiss() {
     if (!_dismissNotifier.value) _dismissNotifier.value = true;
@@ -215,7 +219,6 @@ class NyanResponse extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
     final visual = _statusVisual(status, nyan);
     final hasDescription = description != null && description!.isNotEmpty;
 
@@ -224,15 +227,7 @@ class NyanResponse extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _kMinHeight),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: nyan.surface,
-            borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-            border: Border.all(
-              color: isDark ? nyan.divider : Colors.transparent,
-              width: 1,
-            ),
-            boxShadow: NyanShadows.subtle(nyan),
-          ),
+          decoration: _cardDecoration(nyan),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: NyanSpacing.space12,
@@ -268,7 +263,9 @@ class NyanResponse extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: NyanTypography.uiFontFamily,
-                            fontSize: NyanTypography.responseDescription,
+                            fontSize: nyan.paper
+                                ? NyanTypography.small
+                                : NyanTypography.responseDescription,
                             fontWeight: FontWeight.w400,
                             height: 1.35,
                             color: nyan.textSecondary,
@@ -350,7 +347,9 @@ class _ResponseIconTileState extends State<_ResponseIconTile>
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: visual.tile,
-        borderRadius: BorderRadius.circular(NyanRadius.chip),
+        borderRadius: BorderRadius.circular(context.nyanTheme.paper
+            ? NyanRadius.paperControl
+            : NyanRadius.chip),
       ),
       child: glyph,
     );
@@ -365,13 +364,20 @@ class _DismissButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nyan = context.nyanTheme;
+    final size = nyan.paper ? NyanSpacing.minTapTarget : _kDismissButtonSize;
     return InkWell(
       onTap: onDismiss,
-      borderRadius: BorderRadius.circular(NyanRadius.chip),
+      borderRadius: BorderRadius.circular(
+          nyan.paper ? NyanRadius.paperControl : NyanRadius.chip),
       child: SizedBox(
-        width: _kDismissButtonSize,
-        height: _kDismissButtonSize,
-        child: Icon(NyanIcons.close, size: _kDismissGlyphSize, color: nyan.textMuted),
+        width: size,
+        height: size,
+        child: Icon(NyanIcons.close,
+            size: _kDismissGlyphSize,
+            color: nyan.textMuted,
+            semanticLabel: nyan.paper
+                ? MaterialLocalizations.of(context).closeButtonLabel
+                : null),
       ),
     );
   }
@@ -400,21 +406,25 @@ class _ActionButton extends StatelessWidget {
           child: Center(
             widthFactor: 1,
             child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: nyan.paper ? 32 : 28,
+              padding: EdgeInsets.symmetric(horizontal: nyan.paper ? 12 : 10),
               decoration: BoxDecoration(
-                color: nyan.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(NyanRadius.chip),
+                color: nyan.paper
+                    ? nyan.primary
+                    : nyan.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(
+                    nyan.paper ? NyanRadius.paperControl : NyanRadius.chip),
               ),
               alignment: Alignment.center,
               child: Text(
                 label,
                 style: TextStyle(
                   fontFamily: NyanTypography.uiFontFamily,
-                  fontSize: NyanTypography.meta,
+                  fontSize:
+                      nyan.paper ? NyanTypography.label : NyanTypography.meta,
                   fontWeight: FontWeight.w600,
                   height: 1.0,
-                  color: nyan.primaryDeep,
+                  color: nyan.paper ? nyan.onPrimary : nyan.primaryDeep,
                 ),
               ),
             ),
@@ -424,6 +434,20 @@ class _ActionButton extends StatelessWidget {
     );
   }
 }
+
+BoxDecoration _cardDecoration(NyanTheme nyan) => BoxDecoration(
+      color: nyan.surface,
+      borderRadius: BorderRadius.circular(
+          nyan.paper ? NyanRadius.paperDialog : NyanRadius.cardNested),
+      border: Border.all(
+        color: nyan.paper
+            ? nyan.floatingEdge
+            : nyan.brightness == Brightness.dark
+                ? nyan.divider
+                : Colors.transparent,
+      ),
+      boxShadow: NyanShadows.subtle(nyan),
+    );
 
 // ── Overlay host ──────────────────────────────────────────────────────────────
 
@@ -501,6 +525,8 @@ class _NyanResponseOverlayState extends State<NyanResponseOverlay>
   Future<void> _beginExit() async {
     if (_exiting || _isDragging) return;
     _exiting = true;
+    // Tells whoever shows the next one that this card takes no more content.
+    widget.controller.triggerDismiss();
     _timer?.cancel();
     await _cardCtrl.reverse();
     if (mounted) widget.onClosed();
@@ -658,22 +684,15 @@ class _CardShellState extends State<_CardShell>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NyanFloating(builder: _buildCard);
+
+  Widget _buildCard(BuildContext context) {
     final nyan = context.nyanTheme;
-    final isDark = nyan.brightness == Brightness.dark;
 
     return Material(
       color: Colors.transparent,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: nyan.surface,
-          borderRadius: BorderRadius.circular(NyanRadius.cardNested),
-          border: Border.all(
-            color: isDark ? nyan.divider : Colors.transparent,
-            width: 1,
-          ),
-          boxShadow: NyanShadows.subtle(nyan),
-        ),
+        decoration: _cardDecoration(nyan),
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: NyanSpacing.space12,

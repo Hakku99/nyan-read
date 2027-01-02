@@ -31,8 +31,28 @@ class NyanShadows {
         spreadRadius: 0.75,
       );
 
+  /// Dialogs, menus and toasts on the new look (AGENTS.md §4.2.4): a tight
+  /// shadow where the sheet touches, a wide one for its height.
+  static List<BoxShadow> _floating(NyanTheme nyan) {
+    final dark = nyan.brightness == Brightness.dark;
+    final ink = dark ? Colors.black : nyan.textPrimary;
+    return [
+      BoxShadow(
+        color: ink.withValues(alpha: dark ? 0.24 : 0.04),
+        blurRadius: 4,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: ink.withValues(alpha: dark ? 0.36 : 0.10),
+        blurRadius: 28,
+        offset: const Offset(0, 8),
+      ),
+    ];
+  }
+
   /// Standard floating-chrome lift: cards, top bar, sheets, dialogs, popovers.
   static List<BoxShadow> lightCard(NyanTheme nyan) {
+    if (nyan.paper) return _floating(nyan);
     if (nyan.brightness == Brightness.dark) {
       return [
         // Spec ring token is --nyan-border (a crisper ring than --nyan-divider
@@ -67,6 +87,7 @@ class NyanShadows {
 
   /// Secondary overlays (toasts, light floating notices).
   static List<BoxShadow> subtle(NyanTheme nyan) {
+    if (nyan.paper) return _floating(nyan);
     if (nyan.brightness == Brightness.dark) {
       return [
         _ring(nyan.divider, 0.85),
@@ -86,58 +107,9 @@ class NyanShadows {
     ];
   }
 
-  /// Selection state glow — applied to grid/list covers when a card is selected
-  /// in multi-select mode.
-  ///
-  /// Source: `screens/bundle3.jsx` `SelectBookCard`:
-  ///   `0 0 0 3px color-mix(in srgb, var(--nyan-primary) 16%, transparent)`
-  static List<BoxShadow> cardSelectionGlow(NyanTheme nyan) => [
-        BoxShadow(
-          color: nyan.primary.withValues(alpha: 0.16),
-          spreadRadius: 3,
-          blurRadius: 0,
-        ),
-      ];
-
-  /// Selection badge glow — applied to the filled (selected) state of the
-  /// circular selection badge overlaid on book covers.
-  ///
-  /// Source: `screens/bundle3.jsx` `SelectCheck`:
-  ///   `0 1px 4px color-mix(in srgb, var(--nyan-select-fill) 40%, transparent)`
-  static List<BoxShadow> selectionBadgeGlow(NyanTheme nyan) => [
-        BoxShadow(
-          color: nyan.primary.withValues(alpha: 0.40),
-          offset: const Offset(0, 1),
-          blurRadius: 4,
-        ),
-      ];
-
-  /// Pinned shelf tab-strip sticky shadow — shown only when the header overlaps
-  /// scrolling content (`overlapsContent == true` in the sliver delegate).
-  ///
-  /// Source: `screens/bundle4.jsx` ShelfToolbarScreen tab wrapper:
-  ///   `box-shadow: 0 6px 14px -8px rgba(40,36,30,.22)`
-  ///
-  static List<BoxShadow> shelfPinnedHeader(NyanTheme nyan) {
-    if (nyan.brightness == Brightness.dark) {
-      return [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.32),
-          blurRadius: 14,
-          spreadRadius: -8,
-          offset: const Offset(0, 6),
-        ),
-      ];
-    }
-    return [
-      const BoxShadow(
-        color: Color.fromRGBO(40, 36, 30, 0.22),
-        blurRadius: 14,
-        spreadRadius: -8,
-        offset: Offset(0, 6),
-      ),
-    ];
-  }
+  /// Cards lying on a page. In the dark their tone alone tells them from it.
+  static List<BoxShadow> onPage(NyanTheme nyan) =>
+      nyan.brightness == Brightness.dark ? const [] : settingsGrouped(nyan);
 
   /// Settings grouped cards — ultra-soft lift (was inlined as `_SettingsCard`).
   static List<BoxShadow> settingsGrouped(NyanTheme nyan) {
